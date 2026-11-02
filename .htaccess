@@ -5,19 +5,22 @@
 
     RewriteEngine On
 
+    # Prevent recursive loops on LiteSpeed & Apache (Causes ERR_EMPTY_RESPONSE)
+    RewriteCond %{ENV:REDIRECT_STATUS} !^$
+    RewriteRule .* - [L]
+
     # Block access to hidden files (.env, .git, etc.)
     RewriteRule ^\.(?!well-known).* - [F,L]
 
-    # Block sensitive files from direct web access
+    # Block direct access to sensitive files
     RewriteRule ^(\.env|\.git|composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|vite\.config\.js|README.*|\.editorconfig) - [F,L,NC]
 
     # Block access to core Laravel code folders
     RewriteRule ^(app|bootstrap|config|database|resources|routes|tests|vendor)($|/) - [F,L,NC]
 
-    # Forward all requests to public/
-    RewriteCond %{REQUEST_URI} !^/public/
-    RewriteCond %{REQUEST_URI} !public/
-    RewriteRule ^(.*)$ public/$1 [L]
+    # Safely route to public folder without recursion
+    RewriteRule ^$ public/index.php [L]
+    RewriteRule ^((?!public/).*)$ public/$1 [L]
 </IfModule>
 
 # Security headers for shared cPanel hosting
