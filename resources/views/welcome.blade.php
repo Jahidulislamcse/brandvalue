@@ -875,8 +875,8 @@
         }
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = useBangla ? 'bn-BD' : 'en-US';
-        utterance.rate = 0.95;
-        utterance.pitch = 1.02;
+        utterance.rate = 0.98;
+        utterance.pitch = 1.0;
 
         const chosenVoice = getBestVoice(useBangla);
         if (chosenVoice) utterance.voice = chosenVoice;
@@ -896,7 +896,7 @@
         audioCancelled = false;
 
         const useBangla = voiceLangMode === 'bn';
-        const text = useBangla ? bnScript : enScript;
+        const text = useBangla ? cleanBanglaForSpeech(bnScript) : enScript;
         const langCode = useBangla ? 'bn' : 'en-US';
 
         activeVoiceBtnKey = btnKey;
@@ -909,6 +909,13 @@
         if (statusText) statusText.textContent = title;
         statusBar?.classList.remove('hidden');
         statusBar?.classList.add('flex');
+
+        // Prefer native browser Bangla voice (e.g. Microsoft Nabanita / Google Bangla) when available for smooth, gap-free speech
+        const nativeVoice = getBestVoice(useBangla);
+        if (nativeVoice && (!useBangla || nativeVoice.lang.toLowerCase().startsWith('bn') || nativeVoice.name.toLowerCase().includes('bengali') || nativeVoice.name.toLowerCase().includes('bangla'))) {
+            speakWithBrowserFallback(text, useBangla);
+            return;
+        }
 
         const chunks = splitIntoSpeechChunks(text);
         let idx = 0;
@@ -935,6 +942,25 @@
         }
 
         playNextChunk();
+    }
+
+    function cleanBanglaForSpeech(str) {
+        return String(str || '')
+            .replace(/\([^)]*\)/g, '') // Remove English parentheticals like (Package 1)
+            .replace(/Brand\s*Value/gi, 'ব্র্যান্ড ভ্যালু')
+            .replace(/PSP/gi, 'পি এস পি')
+            .replace(/PSH/gi, 'পি এস এইচ')
+            .replace(/ROI/gi, 'মাসিক লাভ')
+            .replace(/S\.O/gi, 'এস ও')
+            .replace(/T\.S\.M/gi, 'টি এস এম')
+            .replace(/S\.M/gi, 'এস এম')
+            .replace(/R\.M/gi, 'আর এম')
+            .replace(/N\.S\.M/gi, 'এন এস এম')
+            .replace(/G\.M/gi, 'জি এম')
+            .replace(/E\.D/gi, 'ই ডি')
+            .replace(/[&•★🎁🔊⏹️]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
     }
 
     function formatSpokenBanglaAmount(num) {
