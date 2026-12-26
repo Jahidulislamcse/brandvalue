@@ -6,6 +6,16 @@
     $waNumber = preg_replace('/\D+/', '', $settings['whatsapp_number'] ?? '');
     $waMessage = urlencode($settings['whatsapp_message'] ?? 'Hello!');
     $waUrl = $waNumber ? "https://wa.me/{$waNumber}?text={$waMessage}" : route('contact.index');
+
+    $rankThemes = [
+        ['card' => 'from-sky-50 to-white border-sky-200 hover:border-sky-400', 'badge' => 'bg-sky-600 text-white', 'bonus' => 'bg-sky-100 text-sky-800', 'reward' => 'bg-sky-50 border-sky-200 text-sky-900', 'btn' => 'bg-sky-600 hover:bg-sky-700 text-white'],
+        ['card' => 'from-teal-50 to-white border-teal-200 hover:border-teal-400', 'badge' => 'bg-teal-600 text-white', 'bonus' => 'bg-teal-100 text-teal-800', 'reward' => 'bg-teal-50 border-teal-200 text-teal-900', 'btn' => 'bg-teal-600 hover:bg-teal-700 text-white'],
+        ['card' => 'from-emerald-50 to-white border-emerald-200 hover:border-emerald-400', 'badge' => 'bg-emerald-600 text-white', 'bonus' => 'bg-emerald-100 text-emerald-800', 'reward' => 'bg-emerald-50 border-emerald-200 text-emerald-900', 'btn' => 'bg-emerald-600 hover:bg-emerald-700 text-white'],
+        ['card' => 'from-indigo-50 to-white border-indigo-200 hover:border-indigo-400', 'badge' => 'bg-indigo-600 text-white', 'bonus' => 'bg-indigo-100 text-indigo-800', 'reward' => 'bg-indigo-50 border-indigo-200 text-indigo-900', 'btn' => 'bg-indigo-600 hover:bg-indigo-700 text-white'],
+        ['card' => 'from-violet-50 to-white border-violet-200 hover:border-violet-400', 'badge' => 'bg-violet-600 text-white', 'bonus' => 'bg-violet-100 text-violet-800', 'reward' => 'bg-violet-50 border-violet-200 text-violet-900', 'btn' => 'bg-violet-600 hover:bg-violet-700 text-white'],
+        ['card' => 'from-amber-50 to-white border-amber-300 hover:border-amber-500', 'badge' => 'bg-amber-600 text-white', 'bonus' => 'bg-amber-100 text-amber-900', 'reward' => 'bg-amber-50 border-amber-200 text-amber-950', 'btn' => 'bg-amber-600 hover:bg-amber-700 text-white'],
+        ['card' => 'from-rose-50 via-amber-50/40 to-white border-rose-300 hover:border-rose-500', 'badge' => 'bg-gradient-to-r from-rose-600 to-amber-500 text-white', 'bonus' => 'bg-rose-100 text-rose-800', 'reward' => 'bg-rose-50 border-rose-200 text-rose-950', 'btn' => 'bg-gradient-to-r from-rose-600 to-amber-600 hover:opacity-95 text-white'],
+    ];
 @endphp
 
 <!-- Clean, High-Readability Hero -->
@@ -43,21 +53,21 @@
 <!-- 3-Step Simple Guide ("Easy to Get") -->
 <section class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-md p-5 flex items-start gap-4">
-            <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 font-extrabold flex items-center justify-center shrink-0">১</div>
+        <div class="bg-white rounded-2xl border border-sky-200 shadow-md p-5 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-sky-600 text-white font-extrabold flex items-center justify-center shrink-0">১</div>
             <div>
                 <h2 class="font-bold text-navy-900 text-base">প্যাকেজ বাছাই করুন</h2>
                 <p class="text-sm text-slate-600 mt-0.5">আপনার বাজেট অনুযায়ী ১,০০০ টাকা থেকে শুরু করে যেকোনো প্যাকেজ বেছে নিন।</p>
             </div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-md p-5 flex items-start gap-4">
+        <div class="bg-white rounded-2xl border border-emerald-200 shadow-md p-5 flex items-start gap-4">
             <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">২</div>
             <div>
                 <h2 class="font-bold text-navy-900 text-base">মাসিক লাভ ও কমিশন</h2>
                 <p class="text-sm text-slate-600 mt-0.5">প্রতি মাসে ৩% থেকে ১০% পর্যন্ত লাভ এবং টিম ও রেফার বোনাস পান।</p>
             </div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-md p-5 flex items-start gap-4">
+        <div class="bg-white rounded-2xl border border-amber-200 shadow-md p-5 flex items-start gap-4">
             <div class="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 font-extrabold flex items-center justify-center shrink-0">৩</div>
             <div>
                 <h2 class="font-bold text-navy-900 text-base">র‍্যাংক বোনাস ও পুরস্কার</h2>
@@ -67,7 +77,7 @@
     </div>
 </section>
 
-<!-- Section 1: Clean, Easy-to-Read Investment Packages -->
+<!-- Section 1: Clean, Color-Accented Investment Packages -->
 <section id="packages" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
     <div class="text-center max-w-2xl mx-auto mb-10">
         <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">
@@ -82,18 +92,19 @@
         </div>
     @else
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach($packages as $pkg)
+            @foreach($packages as $idx => $pkg)
                 @php
                     $sampleAmount = max(1000, (float) $pkg->min_amount);
                     $sampleMinProfit = ($sampleAmount * (float) $pkg->min_roi) / 100;
                     $sampleMaxProfit = ($sampleAmount * (float) $pkg->max_roi) / 100;
                     $pkgWaText = urlencode("আসসালামু আলাইকুম, আমি {$pkg->name} ({$pkg->range_label}, ROI: {$pkg->roi_label}) সম্পর্কে জানতে চাই।");
                     $pkgWaUrl = $waNumber ? "https://wa.me/{$waNumber}?text={$pkgWaText}" : route('contact.index');
+                    $pkgAccent = $pkg->is_featured ? 'border-amber-400 bg-gradient-to-b from-amber-50/70 to-white shadow-xl' : ($idx === 0 ? 'border-sky-200 bg-gradient-to-b from-sky-50/50 to-white shadow-sm hover:border-sky-400' : 'border-emerald-200 bg-gradient-to-b from-emerald-50/50 to-white shadow-sm hover:border-emerald-400');
                 @endphp
 
                 <div data-package-card="{{ $pkg->id }}"
                      onclick="selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
-                     class="package-card relative bg-white rounded-3xl p-6 sm:p-7 border-2 transition-all cursor-pointer flex flex-col justify-between {{ $pkg->is_featured ? 'border-amber-400 shadow-xl' : 'border-slate-200 shadow-sm hover:border-navy-900/40 hover:shadow-lg' }}">
+                     class="package-card relative rounded-3xl p-6 sm:p-7 border-2 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl cursor-pointer flex flex-col justify-between {{ $pkgAccent }}">
 
                     @if($pkg->is_featured)
                         <span class="absolute -top-3.5 left-6 px-3.5 py-1 rounded-full bg-amber-400 text-navy-950 text-xs font-extrabold shadow">
@@ -102,25 +113,21 @@
                     @endif
 
                     <div>
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xl font-extrabold text-navy-900">{{ $pkg->name }}</h3>
-                        </div>
+                        <h3 class="text-xl font-extrabold text-navy-900">{{ $pkg->name }}</h3>
 
-                        <!-- Main Profit Highlight -->
-                        <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="mt-4 p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                             <p class="text-xs font-semibold text-slate-500">মাসিক লাভ (Monthly ROI)</p>
                             <p class="text-3xl font-extrabold text-emerald-600 mt-0.5">{{ $pkg->roi_label }}</p>
                         </div>
 
-                        <!-- Simple Key Facts -->
                         <div class="mt-4 space-y-3 text-sm sm:text-base">
-                            <div class="flex justify-between items-center py-2 border-b border-slate-100">
-                                <span class="text-slate-500">বিনিয়োগ সীমা:</span>
+                            <div class="flex justify-between items-center py-2 border-b border-slate-200/70">
+                                <span class="text-slate-600">বিনিয়োগ সীমা:</span>
                                 <span class="font-bold text-navy-900">{{ $pkg->range_label }}</span>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100">
+                            <div class="p-3.5 rounded-xl bg-emerald-100/70 border border-emerald-200">
                                 <p class="text-xs text-emerald-800 font-semibold">সহজ উদাহরণ:</p>
-                                <p class="text-sm font-bold text-emerald-950 mt-0.5">
+                                <p class="text-sm font-extrabold text-emerald-950 mt-0.5">
                                     {{ $currency }}{{ number_format($sampleAmount) }} দিলে মাসে {{ $currency }}{{ number_format($sampleMinProfit) }} – {{ $currency }}{{ number_format($sampleMaxProfit) }}
                                 </p>
                             </div>
@@ -133,12 +140,12 @@
                     <div class="mt-6 space-y-2.5">
                         <a href="#calculator"
                            onclick="event.stopPropagation(); selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
-                           class="block w-full text-center py-3 rounded-xl font-bold text-sm transition-colors {{ $pkg->is_featured ? 'bg-navy-900 hover:bg-navy-800 text-white' : 'bg-slate-900 hover:bg-navy-900 text-white' }}">
+                           class="block w-full text-center py-3 rounded-xl font-bold text-sm transition-colors bg-navy-900 hover:bg-navy-800 text-white">
                             এই প্যাকেজের লাভ হিসাব করুন
                         </a>
                         @if($waNumber)
                             <a href="{{ $pkgWaUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()"
-                               class="block w-full text-center py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition-colors">
+                               class="block w-full text-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors">
                                 WhatsApp এ বিস্তারিত জানুন
                             </a>
                         @endif
@@ -153,7 +160,6 @@
 <section id="calculator" class="max-w-6xl mx-auto px-4 sm:px-6 pt-14">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <!-- Left: Inputs -->
             <div class="lg:col-span-6 space-y-6">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">সহজ লাভ ক্যালকুলেটর</span>
@@ -195,7 +201,6 @@
                 </div>
             </div>
 
-            <!-- Right: Big Clear Results -->
             <div class="lg:col-span-6 bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-200 space-y-5">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                     <span class="text-sm font-semibold text-slate-600">আপনার প্যাকেজ:</span>
@@ -247,7 +252,7 @@
     @else
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             @foreach($companies as $company)
-                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition-all p-6 flex flex-col justify-between">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all p-6 flex flex-col justify-between">
                     <div>
                         <div class="flex items-start justify-between gap-2">
                             <div>
@@ -281,7 +286,7 @@
                                     <span class="font-bold text-navy-900">{{ $company->sold_percent }}%</span>
                                 </div>
                                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                    <div class="h-full bg-navy-900 rounded-full" style="width: {{ $company->sold_percent }}%"></div>
+                                    <div class="h-full bg-gradient-to-r from-navy-900 to-emerald-500 rounded-full" style="width: {{ $company->sold_percent }}%"></div>
                                 </div>
                             </div>
                         @endif
@@ -309,9 +314,8 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Team Commission -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="bg-white rounded-3xl border border-indigo-200 shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-navy-900 to-indigo-900 text-white px-6 py-4 flex items-center justify-between">
                 <h3 class="font-bold text-base sm:text-lg">টিম কমিশন (Team Commission)</h3>
                 <span class="text-xs bg-amber-400 text-navy-950 font-extrabold px-2.5 py-1 rounded-full">মোট {{ $teamPayouts->sum('percentage') }}%</span>
             </div>
@@ -320,7 +324,7 @@
                     <div class="py-3 flex items-center justify-between text-sm sm:text-base">
                         <span class="font-semibold text-slate-800">{{ $payout->level_label }}</span>
                         <div class="flex items-center gap-3">
-                            <span class="comm-preview text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg" data-pct="{{ (float) $payout->percentage }}">
+                            <span class="comm-preview text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg" data-pct="{{ (float) $payout->percentage }}">
                                 {{ $currency }}{{ number_format(100000 * (float) $payout->percentage / 100) }}
                             </span>
                             <span class="font-extrabold text-navy-900 w-14 text-right">{{ $payout->percentage_label }}</span>
@@ -332,11 +336,10 @@
             </div>
         </div>
 
-        <!-- Referral Commission -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white px-6 py-4 flex items-center justify-between">
                 <h3 class="font-bold text-base sm:text-lg">রেফার কমিশন (Referral Commission)</h3>
-                <span class="text-xs bg-emerald-400 text-navy-950 font-extrabold px-2.5 py-1 rounded-full">মোট {{ $referralPayouts->sum('percentage') }}%</span>
+                <span class="text-xs bg-white text-emerald-900 font-extrabold px-2.5 py-1 rounded-full">মোট {{ $referralPayouts->sum('percentage') }}%</span>
             </div>
             <div class="p-6 divide-y divide-slate-100">
                 @forelse($referralPayouts as $payout)
@@ -357,13 +360,31 @@
     </div>
 </section>
 
-<!-- Section 3: Easy-to-Scan Leadership Ranks -->
+<!-- Section 3: Bangla-Explained, Color-Coded Leadership Ranks with Detail Modal -->
 <section id="ranks" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
-    <div class="text-center max-w-2xl mx-auto mb-10">
+    <div class="text-center max-w-3xl mx-auto mb-8">
         <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">
             {{ $settings['ranks_section_title'] ?? '৩. নেতৃত্ব পদমর্যাদা, বোনাস এবং ইনসেন্টিভ (Leadership Ranks)' }}
         </h2>
-        <p class="text-sm sm:text-base text-slate-600 mt-2">লক্ষ্য পূরণ করলে প্রতি মাসে নির্দিষ্ট বোনাস ও বিশেষ পুরস্কার পাবেন:</p>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">সহজ কথায়: আপনার ২টি টিমের (Leg A + Leg B) মোট সেলস লক্ষ্য পূরণ হলেই আপনি প্রতি মাসে ফিক্সড বেতন/বোনাস ও বিশেষ পুরস্কার পাবেন।</p>
+    </div>
+
+    <!-- Plain Bangla Guide Box -->
+    <div class="bg-gradient-to-r from-navy-900 to-indigo-900 text-white rounded-2xl p-5 sm:p-6 mb-8 shadow-md">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-white/10 rounded-xl p-4">
+                <p class="font-bold text-gold-400">১. ২টি টিম (২.৫L + ২.৫L মানে কী?)</p>
+                <p class="text-slate-200 mt-1">আপনার ২টি টিম (A ও B) থাকবে। যেমন ৫ লক্ষ লক্ষ্যে প্রতিটি টিম থেকে ২.৫ লক্ষ টাকা সেলস হতে হবে।</p>
+            </div>
+            <div class="bg-white/10 rounded-xl p-4">
+                <p class="font-bold text-emerald-300">২. মাসিক ফিক্সড বোনাস (Key Profit)</p>
+                <p class="text-slate-200 mt-1">একবার র‍্যাংক অর্জন করলে প্রতি মাসে ১,৫০০ টাকা থেকে ১,০০,০০০ টাকা পর্যন্ত ফিক্সড আয় পাবেন।</p>
+            </div>
+            <div class="bg-white/10 rounded-xl p-4">
+                <p class="font-bold text-sky-300">৩. এককালীন পুরস্কার ও ফান্ড</p>
+                <p class="text-slate-200 mt-1">প্রতিটি ধাপে পাবেন স্মার্টফোন, কক্সবাজার ট্যুর, গাড়ি-বাড়ি ফান্ড এবং কোম্পানির প্রফিট শেয়ার।</p>
+            </div>
+        </div>
     </div>
 
     @if($ranks->isEmpty())
@@ -372,34 +393,137 @@
         </div>
     @else
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            @foreach($ranks as $rank)
-                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all p-6 space-y-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="px-3 py-1 rounded-xl bg-navy-900 text-gold-400 text-xs font-extrabold">{{ $rank->rank_code }}</span>
-                        <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">মাসে {{ $rank->bonus_label }}</span>
-                    </div>
+            @foreach($ranks as $idx => $rank)
+                @php
+                    $theme = $rankThemes[$idx % count($rankThemes)];
+                    $yearlyBonus = (float) $rank->monthly_bonus * 12;
+                @endphp
+                <div onclick="openRankModal({{ $idx }})"
+                     class="bg-gradient-to-br {{ $theme['card'] }} rounded-3xl border-2 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 p-6 flex flex-col justify-between cursor-pointer">
                     <div>
-                        <h3 class="text-lg font-extrabold text-navy-900">{{ $rank->rank_name }}</h3>
-                        <p class="text-sm text-slate-600 mt-1"><span class="font-semibold text-slate-800">লক্ষ্য:</span> {{ $rank->target_label }}</p>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-xl text-xs font-extrabold {{ $theme['badge'] }}">
+                                {{ $rank->rank_code }}
+                            </span>
+                            <span class="px-3 py-1 rounded-xl text-xs font-extrabold {{ $theme['bonus'] }}">
+                                মাসে {{ $rank->bonus_label }}
+                            </span>
+                        </div>
+
+                        <h3 class="text-xl font-extrabold text-navy-900">{{ $rank->rank_name }}</h3>
+
+                        <!-- Key Profit Highlight -->
+                        <div class="mt-3 p-3 rounded-xl bg-white/90 border border-slate-200/80">
+                            <p class="text-[11px] font-semibold text-slate-500">বাৎসরিক ফিক্সড আয় (Key Profit):</p>
+                            <p class="text-base font-extrabold text-emerald-700 mt-0.5">
+                                বছরে {{ $currency }}{{ number_format($yearlyBonus) }} (মাসে {{ $rank->bonus_label }})
+                            </p>
+                        </div>
+
+                        <div class="mt-3 text-sm text-slate-700">
+                            <p class="font-bold text-navy-900">কীভাবে পাবেন (লক্ষ্য):</p>
+                            <p class="mt-0.5">{{ $rank->target_label }}</p>
+                        </div>
                     </div>
-                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-100 text-sm font-bold text-amber-900">
-                        পুরস্কার: {{ $rank->incentive }}
+
+                    <div class="mt-5 space-y-3">
+                        <div class="p-3 rounded-xl border text-sm font-bold {{ $theme['reward'] }}">
+                            🎁 পুরস্কার: {{ $rank->incentive }}
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); openRankModal({{ $idx }})"
+                                class="w-full py-2.5 rounded-xl text-xs font-bold transition-all {{ $theme['btn'] }}">
+                            বিস্তারিত ব্যাখ্যা দেখুন (View Details) &rarr;
+                        </button>
                     </div>
                 </div>
             @endforeach
         </div>
     @endif
 </section>
+
+<!-- Rank Detail Modal (Bangla Explanation + Key Profit) -->
+<div id="rank-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4" onclick="closeRankModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5 relative" onclick="event.stopPropagation()">
+        <button type="button" onclick="closeRankModal()" aria-label="Close" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+
+        <div>
+            <span id="modal-rank-code" class="inline-block px-3 py-1 rounded-xl bg-navy-900 text-gold-400 text-xs font-extrabold"></span>
+            <h3 id="modal-rank-name" class="text-2xl font-extrabold text-navy-900 mt-2"></h3>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <p class="text-xs text-emerald-700 font-semibold">মাসিক ফিক্সড বোনাস</p>
+                <p id="modal-monthly-bonus" class="text-lg font-extrabold text-emerald-900 mt-0.5"></p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                <p class="text-xs text-amber-800 font-semibold">বাৎসরিক আয় (১২ মাস)</p>
+                <p id="modal-yearly-bonus" class="text-lg font-extrabold text-amber-950 mt-0.5"></p>
+            </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-sm">
+            <p class="font-bold text-navy-900">লক্ষ্য ও শর্ত (Target Explanation):</p>
+            <p id="modal-target" class="font-semibold text-slate-700"></p>
+            <p class="text-xs text-slate-600 leading-relaxed pt-1">
+                আপনার অধীনে থাকা ২টি টিমের (লেগ A এবং লেগ B) সম্মিলিত সেলস এই লক্ষ্যে পৌঁছালেই আপনি এই পদবি ও মাসিক বোনাস অর্জন করবেন।
+            </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <p class="text-xs font-semibold text-indigo-700">বিশেষ ইনসেন্টিভ ও পুরস্কার</p>
+            <p id="modal-incentive" class="text-base font-extrabold text-indigo-950 mt-0.5"></p>
+        </div>
+
+        @if($waNumber)
+            <a id="modal-wa-link" href="{{ $waUrl }}" target="_blank" rel="noopener"
+               class="block w-full text-center py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow transition-colors">
+                WhatsApp এ এই র‍্যাংক সম্পর্কে জানুন
+            </a>
+        @endif
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script>
     const packagesData = @json($packages->values());
+    const ranksData = @json($ranks->values());
     const currencySymbol = @json($currency);
+    const waNumberBase = @json($waNumber);
     let selectedMonths = 6;
 
     function formatBD(num) {
         return Math.round(num).toLocaleString('en-IN');
+    }
+
+    function openRankModal(idx) {
+        const rank = ranksData[idx];
+        if (!rank) return;
+
+        const yearly = parseFloat(rank.monthly_bonus || 0) * 12;
+        document.getElementById('modal-rank-code').textContent = rank.rank_code;
+        document.getElementById('modal-rank-name').textContent = rank.rank_name;
+        document.getElementById('modal-monthly-bonus').textContent = rank.bonus_label;
+        document.getElementById('modal-yearly-bonus').textContent = `${currencySymbol}${formatBD(yearly)}`;
+        document.getElementById('modal-target').textContent = rank.target_label;
+        document.getElementById('modal-incentive').textContent = `🎁 ${rank.incentive}`;
+
+        const waLink = document.getElementById('modal-wa-link');
+        if (waLink && waNumberBase) {
+            const msg = encodeURIComponent(`আসসালামু আলাইকুম, আমি ${rank.rank_code} (${rank.rank_name}) র‍্যাংক, বোনাস (${rank.bonus_label}) এবং পুরস্কার (${rank.incentive}) সম্পর্কে বিস্তারিত জানতে চাই।`);
+            waLink.href = `https://wa.me/${waNumberBase}?text=${msg}`;
+        }
+
+        const modal = document.getElementById('rank-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeRankModal() {
+        const modal = document.getElementById('rank-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
     }
 
     function selectPackage(pkgId, minAmount) {
