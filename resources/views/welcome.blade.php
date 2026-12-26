@@ -28,11 +28,11 @@
 
                     @if($slide->image_path)
                         <img src="{{ route('media.show', $slide->image_path) }}" alt="{{ $slide->title }}"
-                             class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none">
-                        <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/60 to-navy-950/70 pointer-events-none"></div>
+                             class="absolute inset-0 w-full h-full object-cover opacity-95 pointer-events-none">
+                        <div class="absolute inset-0 bg-gradient-to-t from-navy-950/55 via-navy-950/25 to-navy-950/35 pointer-events-none"></div>
                     @endif
 
-                    <div class="relative max-w-5xl mx-auto text-center space-y-5 w-full">
+                    <div class="relative max-w-5xl mx-auto text-center space-y-5 w-full drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
                         @if($slide->badge)
                             <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-400 text-xs sm:text-sm font-semibold">
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
