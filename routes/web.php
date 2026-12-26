@@ -1,10 +1,63 @@
 <?php
 
-use App\Http\Controllers\ComingSoonController;
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CompanyController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\PackageController;
+use App\Http\Controllers\Admin\PayoutController;
+use App\Http\Controllers\Admin\RankController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
-// Public Coming Soon Landing Page
-Route::get('/', [ComingSoonController::class, 'index'])->name('home');
+// Public Routes
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
-// Early Access / Launch Notification Subscription
-Route::post('/subscribe', [ComingSoonController::class, 'subscribe'])->name('subscribe');
+// Admin Authentication
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+
+    // Protected Admin Panel Routes
+    Route::middleware('admin')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Site Settings (WhatsApp, Hero, Brand, Section Titles, Contact Info)
+        Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+
+        // Companies & Share Portfolio
+        Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
+        Route::post('/companies', [CompanyController::class, 'store'])->name('companies.store');
+        Route::put('/companies/{company}', [CompanyController::class, 'update'])->name('companies.update');
+        Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
+
+        // Investment Packages
+        Route::get('/packages', [PackageController::class, 'index'])->name('packages.index');
+        Route::post('/packages', [PackageController::class, 'store'])->name('packages.store');
+        Route::put('/packages/{package}', [PackageController::class, 'update'])->name('packages.update');
+        Route::delete('/packages/{package}', [PackageController::class, 'destroy'])->name('packages.destroy');
+
+        // Marketing Payouts (Team & Referral)
+        Route::get('/payouts', [PayoutController::class, 'index'])->name('payouts.index');
+        Route::post('/payouts', [PayoutController::class, 'store'])->name('payouts.store');
+        Route::put('/payouts/{payout}', [PayoutController::class, 'update'])->name('payouts.update');
+        Route::delete('/payouts/{payout}', [PayoutController::class, 'destroy'])->name('payouts.destroy');
+
+        // Leadership Ranks
+        Route::get('/ranks', [RankController::class, 'index'])->name('ranks.index');
+        Route::post('/ranks', [RankController::class, 'store'])->name('ranks.store');
+        Route::put('/ranks/{rank}', [RankController::class, 'update'])->name('ranks.update');
+        Route::delete('/ranks/{rank}', [RankController::class, 'destroy'])->name('ranks.destroy');
+
+        // Visitor Contact Messages & Attachments
+        Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+        Route::patch('/messages/{message}/toggle', [MessageController::class, 'toggleRead'])->name('messages.toggle');
+        Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
+    });
+});

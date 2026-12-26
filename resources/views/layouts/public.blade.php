@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>@yield('title', ($settings['brand_name'] ?? 'Brand Value') . ' — ' . ($settings['project_title'] ?? 'Investment Plan'))</title>
+    <meta name="description" content="{{ $settings['hero_description'] ?? '' }}">
+
+    <!-- Fonts: Plus Jakarta Sans & Hind Siliguri (Bangla + English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Hind Siliguri"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#102a4e',
+                            900: '#0b1d3a',
+                            950: '#061124',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif; }
+    </style>
+    @stack('head')
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    @php
+        $brandName = $settings['brand_name'] ?? 'Brand Value';
+        $projectTitle = $settings['project_title'] ?? 'PSP & PSH Entrepreneur Project';
+        $waNumber = preg_replace('/\D+/', '', $settings['whatsapp_number'] ?? '');
+        $waMessage = urlencode($settings['whatsapp_message'] ?? 'Hello!');
+        $waUrl = $waNumber ? "https://wa.me/{$waNumber}?text={$waMessage}" : '#';
+    @endphp
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md border-b border-white/10 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Brand -->
+                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow-md group-hover:scale-105 transition-transform">
+                        BV
+                    </div>
+                    <div>
+                        <span class="block text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">{{ $brandName }}</span>
+                        <span class="block text-[11px] text-gold-400 font-medium tracking-wide">{{ $projectTitle }}</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-200">
+                    <a href="{{ route('home') }}#companies" class="hover:text-gold-400 transition-colors">Companies</a>
+                    <a href="{{ route('home') }}#packages" class="hover:text-gold-400 transition-colors">Packages & ROI</a>
+                    <a href="{{ route('home') }}#payouts" class="hover:text-gold-400 transition-colors">Payouts</a>
+                    <a href="{{ route('home') }}#ranks" class="hover:text-gold-400 transition-colors">Ranks</a>
+                    <a href="{{ route('home') }}#calculator" class="hover:text-gold-400 transition-colors">ROI Calculator</a>
+                    <a href="{{ route('contact.index') }}" class="hover:text-gold-400 transition-colors {{ request()->routeIs('contact.*') ? 'text-gold-400 font-semibold' : '' }}">Contact Us</a>
+                </nav>
+
+                <!-- Desktop Actions -->
+                <div class="hidden md:flex items-center gap-3">
+                    @if($waNumber)
+                        <a href="{{ $waUrl }}" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-md transition-all">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.953-.125-.453-.141-1.047-.344-1.797-.672-3.141-1.359-5.188-4.547-5.344-4.75-.156-.203-1.281-1.703-1.281-3.25s.813-2.313 1.094-2.625c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.313.328-.141.641.172.313.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.438 1.5.313.156.5.125.688-.078.188-.203.781-.906 1-1.219.219-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>
+                            <span>WhatsApp</span>
+                        </a>
+                    @endif
+                    <a href="{{ route('admin.login') }}" class="px-3.5 py-2 rounded-xl border border-white/20 hover:border-gold-400 text-xs font-semibold text-slate-200 hover:text-gold-400 transition-colors">
+                        Admin
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10 focus:outline-none" aria-label="Toggle Menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-navy-950 border-t border-white/10 px-4 py-4 space-y-2 text-sm">
+            <a href="{{ route('home') }}#companies" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Companies & Shares</a>
+            <a href="{{ route('home') }}#packages" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Packages & Monthly ROI</a>
+            <a href="{{ route('home') }}#payouts" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Marketing Payouts</a>
+            <a href="{{ route('home') }}#ranks" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Leadership Ranks</a>
+            <a href="{{ route('home') }}#calculator" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">ROI Calculator</a>
+            <a href="{{ route('contact.index') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gold-400 font-semibold">Contact Us</a>
+            <div class="pt-2 flex gap-2">
+                @if($waNumber)
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-500 text-white font-semibold">WhatsApp</a>
+                @endif
+                <a href="{{ route('admin.login') }}" class="px-4 py-2.5 rounded-xl border border-white/20 text-slate-200 font-semibold">Admin</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="flex-grow">
+        @yield('content')
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-950 text-slate-300 border-t border-white/10 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                <div>
+                    <h3 class="text-lg font-bold text-white">{{ $brandName }}</h3>
+                    <p class="text-sm text-gold-400 mt-1">{{ $projectTitle }}</p>
+                    <p class="text-xs text-slate-400 mt-2">{{ $settings['project_subtitle'] ?? '' }}</p>
+                </div>
+                <div class="text-sm space-y-1.5">
+                    <h4 class="font-semibold text-white mb-2">Contact Information</h4>
+                    @if(!empty($settings['contact_email']))
+                        <p>Email: <a href="mailto:{{ $settings['contact_email'] }}" class="text-gold-400 hover:underline">{{ $settings['contact_email'] }}</a></p>
+                    @endif
+                    @if(!empty($settings['contact_phone']))
+                        <p>Phone: {{ $settings['contact_phone'] }}</p>
+                    @endif
+                    @if(!empty($settings['contact_address']))
+                        <p>Address: {{ $settings['contact_address'] }}</p>
+                    @endif
+                </div>
+                <div class="flex flex-col sm:flex-row md:flex-col gap-3 md:items-end">
+                    <a href="{{ route('contact.index') }}" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 text-sm font-bold transition-colors">
+                        Send Message / Attachment
+                    </a>
+                    @if($waNumber)
+                        <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
+                            {{ $settings['whatsapp_button_label'] ?? 'Chat on WhatsApp' }}
+                        </a>
+                    @endif
+                </div>
+            </div>
+            <div class="border-t border-white/10 mt-8 pt-6 text-center text-xs text-slate-400">
+                {{ $settings['footer_text'] ?? '© ' . date('Y') . ' ' . $brandName }}
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button (Dynamic) -->
+    @if($waNumber)
+        <a href="{{ $waUrl }}" target="_blank" rel="noopener"
+           aria-label="Contact via WhatsApp"
+           title="{{ $settings['whatsapp_button_label'] ?? 'Chat on WhatsApp' }}"
+           class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-2xl shadow-emerald-500/40 hover:scale-105 transition-all">
+            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.953-.125-.453-.141-1.047-.344-1.797-.672-3.141-1.359-5.188-4.547-5.344-4.75-.156-.203-1.281-1.703-1.281-3.25s.813-2.313 1.094-2.625c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.313.328-.141.641.172.313.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.438 1.5.313.156.5.125.688-.078.188-.203.781-.906 1-1.219.219-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>
+            <span class="hidden sm:inline text-sm font-bold">{{ $settings['whatsapp_button_label'] ?? 'Chat on WhatsApp' }}</span>
+        </a>
+    @endif
+
+    <script>
+        document.getElementById('mobile-menu-btn')?.addEventListener('click', function () {
+            document.getElementById('mobile-menu')?.classList.toggle('hidden');
+        });
+    </script>
+    @stack('scripts')
+</body>
+</html>

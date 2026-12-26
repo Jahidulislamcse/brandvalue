@@ -1,0 +1,244 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Company;
+use App\Models\InvestmentPackage;
+use App\Models\LeadershipRank;
+use App\Models\MarketingPayout;
+use App\Models\SiteSetting;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class InvestmentPlanSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // 1. Default Admin Account
+        User::updateOrCreate(
+            ['email' => 'admin@brandvalue.com'],
+            [
+                'name' => 'Brand Value Admin',
+                'password' => Hash::make('admin1234'),
+                'is_admin' => true,
+            ]
+        );
+
+        // 2. Site Settings (Dynamic — nothing hardcoded)
+        $settings = [
+            ['key' => 'brand_name', 'value' => 'Brand Value', 'group' => 'general', 'label' => 'Brand Name', 'type' => 'text'],
+            ['key' => 'project_title', 'value' => 'PSP & PSH Entrepreneur Project', 'group' => 'general', 'label' => 'Project Title', 'type' => 'text'],
+            ['key' => 'project_subtitle', 'value' => 'মার্কেটিং ও ইনভেস্টমেন্ট প্ল্যান', 'group' => 'general', 'label' => 'Project Subtitle', 'type' => 'text'],
+            ['key' => 'currency_symbol', 'value' => '৳', 'group' => 'general', 'label' => 'Currency Symbol', 'type' => 'text'],
+            ['key' => 'footer_text', 'value' => '© 2026 Brand Value — PSP & PSH Entrepreneur Project. All rights reserved.', 'group' => 'general', 'label' => 'Footer Copyright Text', 'type' => 'text'],
+
+            ['key' => 'hero_badge', 'value' => 'PSP & PSH Entrepreneur Project', 'group' => 'hero', 'label' => 'Hero Badge Text', 'type' => 'text'],
+            ['key' => 'hero_headline', 'value' => 'Build Sustainable Wealth With Structured ROI & Share Growth', 'group' => 'hero', 'label' => 'Hero Headline', 'type' => 'text'],
+            ['key' => 'hero_description', 'value' => 'Join our transparent entrepreneur investment ecosystem featuring monthly ROI packages, 5-layer team & referral payouts, leadership rank rewards, and live portfolio company shares.', 'group' => 'hero', 'label' => 'Hero Description', 'type' => 'textarea'],
+
+            ['key' => 'packages_section_title', 'value' => '১. ইনভেস্টমেন্ট প্যাকেজ এবং মাসিক আর.ও.আই (Monthly ROI)', 'group' => 'sections', 'label' => 'Packages Section Title', 'type' => 'text'],
+            ['key' => 'payouts_section_title', 'value' => '২. মার্কেটিং পে-আউট (Marketing Payout)', 'group' => 'sections', 'label' => 'Payouts Section Title', 'type' => 'text'],
+            ['key' => 'ranks_section_title', 'value' => '৩. নেতৃত্ব পদমর্যাদা, বোনাস এবং ইনসেন্টিভ (Leadership Ranks)', 'group' => 'sections', 'label' => 'Ranks Section Title', 'type' => 'text'],
+            ['key' => 'companies_section_title', 'value' => 'পোর্টফোলিও কোম্পানি ও শেয়ার পারফরম্যান্স (Companies & Share Growth)', 'group' => 'sections', 'label' => 'Companies Section Title', 'type' => 'text'],
+
+            ['key' => 'whatsapp_number', 'value' => '8801700000000', 'group' => 'whatsapp', 'label' => 'WhatsApp Number (with country code, digits only e.g. 8801700000000)', 'type' => 'text'],
+            ['key' => 'whatsapp_message', 'value' => 'Hello! I want to learn more about the PSP & PSH Entrepreneur Project investment plan.', 'group' => 'whatsapp', 'label' => 'Default WhatsApp Message', 'type' => 'textarea'],
+            ['key' => 'whatsapp_button_label', 'value' => 'Chat on WhatsApp', 'group' => 'whatsapp', 'label' => 'WhatsApp Button Label', 'type' => 'text'],
+
+            ['key' => 'contact_email', 'value' => 'info@brandvalue.com', 'group' => 'contact', 'label' => 'Contact Email', 'type' => 'email'],
+            ['key' => 'contact_phone', 'value' => '+880 1700-000000', 'group' => 'contact', 'label' => 'Display Phone Number', 'type' => 'text'],
+            ['key' => 'contact_address', 'value' => 'Dhaka, Bangladesh', 'group' => 'contact', 'label' => 'Office Address', 'type' => 'text'],
+        ];
+
+        foreach ($settings as $setting) {
+            SiteSetting::updateOrCreate(['key' => $setting['key']], $setting);
+        }
+        SiteSetting::clearCache();
+
+        // 3. Investment Packages (from plan image)
+        if (InvestmentPackage::count() === 0) {
+            $packages = [
+                [
+                    'name' => 'প্যাকেজ ১ (Package 1)',
+                    'min_amount' => 1000,
+                    'max_amount' => 50000,
+                    'range_label' => '১,০০০ - ৫০,০০০ টাকা',
+                    'min_roi' => 3.00,
+                    'max_roi' => 5.00,
+                    'roi_label' => '৩% - ৫%',
+                    'description' => 'Ideal starter tier for new entrepreneurs looking for steady monthly returns.',
+                    'is_featured' => false,
+                    'is_active' => true,
+                    'sort_order' => 1,
+                ],
+                [
+                    'name' => 'প্যাকেজ ২ (Package 2)',
+                    'min_amount' => 50000,
+                    'max_amount' => 150000,
+                    'range_label' => '৫০,০০০ - ১.৫ লক্ষ টাকা',
+                    'min_roi' => 5.00,
+                    'max_roi' => 7.00,
+                    'roi_label' => '৫% - ৭%',
+                    'description' => 'Most popular growth package with balanced monthly ROI and team leverage.',
+                    'is_featured' => true,
+                    'is_active' => true,
+                    'sort_order' => 2,
+                ],
+                [
+                    'name' => 'প্যাকেজ ৩ (Package 3)',
+                    'min_amount' => 150000,
+                    'max_amount' => null,
+                    'range_label' => '১.৫ লক্ষ+ টাকা',
+                    'min_roi' => 7.00,
+                    'max_roi' => 10.00,
+                    'roi_label' => '৭% - ১০%',
+                    'description' => 'Executive tier unlocking maximum monthly ROI and priority leadership benefits.',
+                    'is_featured' => false,
+                    'is_active' => true,
+                    'sort_order' => 3,
+                ],
+            ];
+
+            foreach ($packages as $pkg) {
+                InvestmentPackage::create($pkg);
+            }
+        }
+
+        // 4. Marketing Payouts (Team Commission & Referral Commission from plan image)
+        if (MarketingPayout::count() === 0) {
+            $payouts = [
+                // Team Commission
+                ['type' => 'team', 'level_label' => '১ (1st Layer)', 'percentage' => 5.00, 'percentage_label' => '৫%', 'sort_order' => 1],
+                ['type' => 'team', 'level_label' => '২ (2nd Layer)', 'percentage' => 8.00, 'percentage_label' => '৮%', 'sort_order' => 2],
+                ['type' => 'team', 'level_label' => '৩ (3rd Layer)', 'percentage' => 3.00, 'percentage_label' => '৩%', 'sort_order' => 3],
+                ['type' => 'team', 'level_label' => '৪ (4th Layer)', 'percentage' => 2.00, 'percentage_label' => '২%', 'sort_order' => 4],
+                ['type' => 'team', 'level_label' => '৫ (5th Layer)', 'percentage' => 1.00, 'percentage_label' => '১%', 'sort_order' => 5],
+
+                // Referral Commission
+                ['type' => 'referral', 'level_label' => 'জেনারেশন ১ (1st Gen)', 'percentage' => 5.00, 'percentage_label' => '৫%', 'sort_order' => 1],
+                ['type' => 'referral', 'level_label' => 'জেনারেশন ২ (2nd Gen)', 'percentage' => 2.00, 'percentage_label' => '২%', 'sort_order' => 2],
+                ['type' => 'referral', 'level_label' => 'জেনারেশন ৩ (3rd Gen)', 'percentage' => 1.00, 'percentage_label' => '১%', 'sort_order' => 3],
+                ['type' => 'referral', 'level_label' => 'জেনারেশন ৪ (4th Gen)', 'percentage' => 0.50, 'percentage_label' => '০.৫০%', 'sort_order' => 4],
+                ['type' => 'referral', 'level_label' => 'জেনারেশন ৫ (5th Gen)', 'percentage' => 0.50, 'percentage_label' => '০.৫০%', 'sort_order' => 5],
+            ];
+
+            foreach ($payouts as $payout) {
+                MarketingPayout::create($payout);
+            }
+        }
+
+        // 5. Leadership Ranks (from plan image)
+        if (LeadershipRank::count() === 0) {
+            $ranks = [
+                [
+                    'rank_code' => '১. S.O',
+                    'rank_name' => 'Sales Officer',
+                    'target_label' => '৫ লক্ষ মোট লক্ষ্য (২.৫L + ২.৫L)',
+                    'monthly_bonus' => 1500,
+                    'bonus_label' => '১,৫০০ টাকা',
+                    'incentive' => 'স্মার্টফোন',
+                    'sort_order' => 1,
+                ],
+                [
+                    'rank_code' => '২. T.S.M',
+                    'rank_name' => 'Team Sales Manager',
+                    'target_label' => '১০ লক্ষ মোট লক্ষ্য (৫L + ৫L, min 5L single leg)',
+                    'monthly_bonus' => 3000,
+                    'bonus_label' => '৩,০০০ টাকা',
+                    'incentive' => 'কক্সবাজার ট্যুর',
+                    'sort_order' => 2,
+                ],
+                [
+                    'rank_code' => '৩. S.M',
+                    'rank_name' => 'Sales Manager',
+                    'target_label' => '২০ লক্ষ মোট লক্ষ্য (১০L + ১০L, min 10L single leg)',
+                    'monthly_bonus' => 6000,
+                    'bonus_label' => '৬,০০০ টাকা',
+                    'incentive' => 'ট্যুর ফান্ড',
+                    'sort_order' => 3,
+                ],
+                [
+                    'rank_code' => '৪. R.M',
+                    'rank_name' => 'Regional Manager',
+                    'target_label' => '৪০ লক্ষ মোট লক্ষ্য (২০L + ২০L)',
+                    'monthly_bonus' => 12000,
+                    'bonus_label' => '১২,০০০ টাকা',
+                    'incentive' => 'গাড়ি ফান্ড',
+                    'sort_order' => 4,
+                ],
+                [
+                    'rank_code' => '৫. N.S.M',
+                    'rank_name' => 'National Sales Manager',
+                    'target_label' => '১ কোটি মোট লক্ষ্য (৫০L + ৫০L)',
+                    'monthly_bonus' => 25000,
+                    'bonus_label' => '২৫,০০০ টাকা',
+                    'incentive' => 'বাড়ি ফান্ড',
+                    'sort_order' => 5,
+                ],
+                [
+                    'rank_code' => '৬. G.M',
+                    'rank_name' => 'General Manager',
+                    'target_label' => '২ কোটি মোট লক্ষ্য (১ কোটি + ১ কোটি)',
+                    'monthly_bonus' => 50000,
+                    'bonus_label' => '৫০,০০০ টাকা',
+                    'incentive' => '১% কোম্পানির প্রফিট শেয়ার',
+                    'sort_order' => 6,
+                ],
+                [
+                    'rank_code' => '৭. E.D',
+                    'rank_name' => 'Executive Director',
+                    'target_label' => '৫ কোটি মোট লক্ষ্য (২.৫ কোটি + ২.৫ কোটি)',
+                    'monthly_bonus' => 100000,
+                    'bonus_label' => '১,০০,০০০ টাকা (১ লক্ষ)',
+                    'incentive' => 'বিদেশ ভ্রমণ ফান্ড ও কোম্পানির ২% প্রফিট শেয়ার',
+                    'sort_order' => 7,
+                ],
+            ];
+
+            foreach ($ranks as $rank) {
+                LeadershipRank::create($rank);
+            }
+        }
+
+        // 6. Initial Portfolio Companies (Admin can add/edit/delete dynamically)
+        if (Company::count() === 0) {
+            $companies = [
+                [
+                    'name' => 'PSP Agro & Tech Ltd.',
+                    'sector' => 'AgriTech & Supply Chain',
+                    'share_value' => 1250.00,
+                    'total_shares' => 10000,
+                    'shares_sold' => 7450,
+                    'growth_percent' => 18.40,
+                    'description' => 'High-yield sustainable agriculture and cold-chain distribution network.',
+                    'sort_order' => 1,
+                ],
+                [
+                    'name' => 'PSH Retail & Commerce',
+                    'sector' => 'E-Commerce & FMCG',
+                    'share_value' => 850.00,
+                    'total_shares' => 15000,
+                    'shares_sold' => 11200,
+                    'growth_percent' => 14.75,
+                    'description' => 'Fast-growing omnichannel consumer goods and franchise retail brand.',
+                    'sort_order' => 2,
+                ],
+                [
+                    'name' => 'BrandValue Digital Ventures',
+                    'sector' => 'FinTech & Software',
+                    'share_value' => 2100.00,
+                    'total_shares' => 8000,
+                    'shares_sold' => 5600,
+                    'growth_percent' => 24.10,
+                    'description' => 'Enterprise digital infrastructure, payment solutions, and SaaS platforms.',
+                    'sort_order' => 3,
+                ],
+            ];
+
+            foreach ($companies as $company) {
+                Company::create($company);
+            }
+        }
+    }
+}

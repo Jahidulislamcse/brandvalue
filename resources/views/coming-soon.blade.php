@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $brandName }} — {{ $tagline }}</title>
+    <title>Brand Value — {{ $tagline }}</title>
     <meta name="description" content="{{ $description }}">
 
     <!-- OpenGraph / Social Meta Tags -->
@@ -150,8 +150,8 @@
                     </div>
                 </div>
                 <div class="flex flex-col">
-                    <span class="text-xl font-bold tracking-tight text-white light:text-slate-900">{{ $brandName }}</span>
-                    <span class="text-[10px] uppercase tracking-widest text-brand-400 font-mono font-semibold">Bogura Official</span>
+                    <span class="text-xl font-bold tracking-tight text-white light:text-slate-900">Brand Value</span>
+                    <span class="text-[10px] uppercase tracking-widest text-brand-400 font-mono font-semibold">Brand Value Official</span>
                 </div>
             </a>
 
