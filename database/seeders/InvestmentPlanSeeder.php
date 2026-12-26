@@ -29,6 +29,9 @@ class InvestmentPlanSeeder extends Seeder
         // 2. Site Settings (Dynamic — nothing hardcoded)
         $settings = [
             ['key' => 'brand_name', 'value' => 'Brand Value', 'group' => 'general', 'label' => 'Brand Name', 'type' => 'text'],
+            ['key' => 'logo_initials', 'value' => 'BV', 'group' => 'general', 'label' => 'Logo Initials (shown if no logo image uploaded)', 'type' => 'text'],
+            ['key' => 'site_logo', 'value' => null, 'group' => 'general', 'label' => 'Website Logo (PNG/JPG/SVG/WEBP)', 'type' => 'image'],
+            ['key' => 'site_favicon', 'value' => null, 'group' => 'general', 'label' => 'Website Favicon (PNG/ICO/SVG)', 'type' => 'image'],
             ['key' => 'project_title', 'value' => 'PSP & PSH Entrepreneur Project', 'group' => 'general', 'label' => 'Project Title', 'type' => 'text'],
             ['key' => 'project_subtitle', 'value' => 'মার্কেটিং ও ইনভেস্টমেন্ট প্ল্যান', 'group' => 'general', 'label' => 'Project Subtitle', 'type' => 'text'],
             ['key' => 'currency_symbol', 'value' => '৳', 'group' => 'general', 'label' => 'Currency Symbol', 'type' => 'text'],
