@@ -68,13 +68,13 @@
                 </a>
 
                 <!-- Desktop Nav -->
-                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-200">
-                    <a href="{{ route('home') }}#companies" class="hover:text-gold-400 transition-colors">Companies</a>
-                    <a href="{{ route('home') }}#packages" class="hover:text-gold-400 transition-colors">Packages & ROI</a>
-                    <a href="{{ route('home') }}#payouts" class="hover:text-gold-400 transition-colors">Payouts</a>
-                    <a href="{{ route('home') }}#ranks" class="hover:text-gold-400 transition-colors">Ranks</a>
-                    <a href="{{ route('home') }}#calculator" class="hover:text-gold-400 transition-colors">ROI Calculator</a>
-                    <a href="{{ route('contact.index') }}" class="hover:text-gold-400 transition-colors {{ request()->routeIs('contact.*') ? 'text-gold-400 font-semibold' : '' }}">Contact Us</a>
+                <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-200">
+                    <a href="{{ route('home') }}#packages" class="hover:text-gold-400 transition-colors">প্যাকেজ</a>
+                    <a href="{{ route('home') }}#calculator" class="hover:text-gold-400 transition-colors">লাভ হিসাব</a>
+                    <a href="{{ route('home') }}#companies" class="hover:text-gold-400 transition-colors">কোম্পানি</a>
+                    <a href="{{ route('home') }}#payouts" class="hover:text-gold-400 transition-colors">কমিশন</a>
+                    <a href="{{ route('home') }}#ranks" class="hover:text-gold-400 transition-colors">র‍্যাংক</a>
+                    <a href="{{ route('contact.index') }}" class="hover:text-gold-400 transition-colors {{ request()->routeIs('contact.*') ? 'text-gold-400' : '' }}">যোগাযোগ</a>
                 </nav>
 
                 <!-- Desktop Actions -->
@@ -102,12 +102,12 @@
 
         <!-- Mobile Menu -->
         <div id="mobile-menu" class="hidden md:hidden bg-navy-950 border-t border-white/10 px-4 py-4 space-y-2 text-sm">
-            <a href="{{ route('home') }}#companies" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Companies & Shares</a>
-            <a href="{{ route('home') }}#packages" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Packages & Monthly ROI</a>
-            <a href="{{ route('home') }}#payouts" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Marketing Payouts</a>
-            <a href="{{ route('home') }}#ranks" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Leadership Ranks</a>
-            <a href="{{ route('home') }}#calculator" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">ROI Calculator</a>
-            <a href="{{ route('contact.index') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-gold-400 font-semibold">Contact Us</a>
+            <a href="{{ route('home') }}#packages" class="block py-2.5 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-medium">ইনভেস্টমেন্ট প্যাকেজ</a>
+            <a href="{{ route('home') }}#calculator" class="block py-2.5 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-medium">সহজ লাভ ক্যালকুলেটর</a>
+            <a href="{{ route('home') }}#companies" class="block py-2.5 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-medium">কোম্পানি ও শেয়ার</a>
+            <a href="{{ route('home') }}#payouts" class="block py-2.5 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-medium">টিম ও রেফার কমিশন</a>
+            <a href="{{ route('home') }}#ranks" class="block py-2.5 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-medium">লিডারশিপ র‍্যাংক</a>
+            <a href="{{ route('contact.index') }}" class="block py-2.5 px-3 rounded-lg hover:bg-white/5 text-gold-400 font-semibold">যোগাযোগ করুন</a>
             <div class="pt-2 flex gap-2">
                 @if($waNumber)
                     <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-500 text-white font-semibold">WhatsApp</a>
