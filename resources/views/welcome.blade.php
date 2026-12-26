@@ -148,7 +148,7 @@
             </button>
             <button type="button" id="voice-lang-toggle" onclick="toggleVoiceLang()"
                     class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition-colors">
-                Voice: বাংলা (Auto)
+                Voice: বাংলা
             </button>
         </div>
     </div>
@@ -756,22 +756,24 @@
 
     calculateRoi();
 
-    // Convincing Voice Script Engine (Web Speech API)
+    // Convincing Voice Script Engine (Bangla Default + Web Speech API)
     const brandTitle = @json($settings['brand_name'] ?? 'Brand Value');
-    let voiceLangMode = 'auto'; // 'auto' (prefers Bangla, falls back to English), 'bn', 'en'
+    let voiceLangMode = 'bn'; // Default to Bangla script
     let activeVoiceBtnKey = null;
+
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
 
     function toggleVoiceLang() {
         const btn = document.getElementById('voice-lang-toggle');
-        if (voiceLangMode === 'auto') {
+        if (voiceLangMode === 'bn') {
             voiceLangMode = 'en';
             if (btn) btn.textContent = 'Voice: English';
-        } else if (voiceLangMode === 'en') {
+        } else {
             voiceLangMode = 'bn';
             if (btn) btn.textContent = 'Voice: বাংলা';
-        } else {
-            voiceLangMode = 'auto';
-            if (btn) btn.textContent = 'Voice: বাংলা (Auto)';
         }
         stopVoice();
     }
@@ -780,7 +782,9 @@
         if (!('speechSynthesis' in window)) return null;
         const voices = window.speechSynthesis.getVoices();
         if (preferBangla) {
-            return voices.find(v => v.lang.toLowerCase().startsWith('bn')) || null;
+            return voices.find(v => v.lang.toLowerCase().startsWith('bn'))
+                || voices.find(v => v.name.toLowerCase().includes('bengali') || v.name.toLowerCase().includes('bangla'))
+                || null;
         }
         return voices.find(v => v.lang.toLowerCase().startsWith('en')) || voices[0] || null;
     }
@@ -820,7 +824,7 @@
         stopVoice();
 
         const bnVoice = getBestVoice(true);
-        const useBangla = voiceLangMode === 'bn' || (voiceLangMode === 'auto' && bnVoice !== null);
+        const useBangla = voiceLangMode === 'bn';
         const text = useBangla ? bnScript : enScript;
 
         const utterance = new SpeechSynthesisUtterance(text);
