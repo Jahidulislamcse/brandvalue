@@ -21,7 +21,7 @@ class SettingController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $request->validate([
-            'files.*' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,gif,webp,svg,ico'],
+            'files.*' => ['nullable', 'file', 'max:5120', 'extensions:jpg,jpeg,png,gif,webp,svg,ico'],
         ]);
 
         $data = $request->input('settings', []);

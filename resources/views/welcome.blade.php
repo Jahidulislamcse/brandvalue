@@ -27,7 +27,7 @@
                      class="hero-slide {{ $sIdx === 0 ? 'opacity-100 z-10 relative' : 'opacity-0 z-0 absolute inset-0 pointer-events-none' }} transition-opacity duration-700 bg-gradient-to-br {{ $slide->bg_gradient ?? 'from-navy-950 via-navy-900 to-indigo-950' }} py-16 sm:py-24 px-4 sm:px-6 min-h-[420px] sm:min-h-[480px] flex items-center">
 
                     @if($slide->image_path)
-                        <img src="{{ asset('storage/' . $slide->image_path) }}" alt="{{ $slide->title }}"
+                        <img src="{{ route('media.show', $slide->image_path) }}" alt="{{ $slide->title }}"
                              class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none">
                         <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/60 to-navy-950/70 pointer-events-none"></div>
                     @endif

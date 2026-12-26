@@ -12,6 +12,14 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+// Serve uploaded public storage files reliably (works even if cPanel blocks symlinks)
+Route::get('/media/{path}', function (string $path) {
+    $cleanPath = ltrim(str_replace('..', '', $path), '/');
+    abort_unless(Storage::disk('public')->exists($cleanPath), 404);
+    return Storage::disk('public')->response($cleanPath);
+})->where('path', '.*')->name('media.show');
 
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');

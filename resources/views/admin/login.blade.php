@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin Login — {{ $settings['brand_name'] ?? 'Brand Value' }}</title>
     @if(!empty($settings['site_favicon']))
-        <link rel="icon" href="{{ asset('storage/' . $settings['site_favicon']) }}">
+        <link rel="icon" href="{{ route('media.show', $settings['site_favicon']) }}">
     @endif
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -13,7 +13,7 @@
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
         <div class="text-center mb-6">
             @if(!empty($settings['site_logo']))
-                <img src="{{ asset('storage/' . $settings['site_logo']) }}" alt="{{ $settings['brand_name'] ?? 'Logo' }}" class="h-12 w-auto mx-auto mb-3 rounded-xl">
+                <img src="{{ route('media.show', $settings['site_logo']) }}" alt="{{ $settings['brand_name'] ?? 'Logo' }}" class="h-12 w-auto mx-auto mb-3 rounded-xl">
             @else
                 <div class="w-12 h-12 rounded-xl bg-amber-400 text-[#0b1d3a] font-extrabold text-xl flex items-center justify-center mx-auto mb-3">{{ $settings['logo_initials'] ?? 'BV' }}</div>
             @endif

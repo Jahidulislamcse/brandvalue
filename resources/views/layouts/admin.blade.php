@@ -7,7 +7,7 @@
     @php $siteSettings = \App\Models\SiteSetting::allMap(); @endphp
     <title>@yield('title', 'Admin Panel') — {{ $siteSettings['brand_name'] ?? 'Brand Value' }}</title>
     @if(!empty($siteSettings['site_favicon']))
-        <link rel="icon" href="{{ asset('storage/' . $siteSettings['site_favicon']) }}">
+        <link rel="icon" href="{{ route('media.show', $siteSettings['site_favicon']) }}">
     @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
         <div class="p-6 border-b border-white/10">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
                 @if(!empty($siteSettings['site_logo']))
-                    <img src="{{ asset('storage/' . $siteSettings['site_logo']) }}" alt="{{ $siteSettings['brand_name'] ?? 'Logo' }}" class="h-9 w-auto rounded-lg">
+                    <img src="{{ route('media.show', $siteSettings['site_logo']) }}" alt="{{ $siteSettings['brand_name'] ?? 'Logo' }}" class="h-9 w-auto rounded-lg">
                 @else
                     <div class="w-9 h-9 rounded-lg bg-amber-400 text-[#0b1d3a] font-extrabold flex items-center justify-center">{{ $siteSettings['logo_initials'] ?? 'BV' }}</div>
                 @endif

@@ -88,7 +88,7 @@
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Replace Image (Optional)</label>
                     <input name="image" type="file" accept="image/*" class="w-full text-xs text-slate-600">
                     @if($slide->image_path)
-                        <img src="{{ asset('storage/' . $slide->image_path) }}" alt="Slide" class="h-12 mt-2 rounded border">
+                        <img src="{{ route('media.show', $slide->image_path) }}" alt="Slide" class="h-12 mt-2 rounded border">
                     @endif
                 </div>
                 <div>

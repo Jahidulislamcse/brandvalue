@@ -102,4 +102,37 @@ class InvestmentPlanTest extends TestCase
         $home->assertSee('Dynamic Test Corp');
         $home->assertSee('https://wa.me/8801899123456');
     }
+
+    public function test_admin_can_upload_logo_and_ico_favicon_and_serve_via_media_route(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::where('email', 'admin@brandvalue.com')->first();
+        $this->actingAs($admin);
+
+        $logo = UploadedFile::fake()->image('logo.png', 200, 60);
+        $favicon = UploadedFile::fake()->create('favicon.ico', 10, 'image/x-icon');
+
+        $response = $this->post('/admin/settings', [
+            'files' => [
+                'site_logo' => $logo,
+                'site_favicon' => $favicon,
+            ],
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasNoErrors();
+
+        $logoPath = SiteSetting::getValue('site_logo');
+        $faviconPath = SiteSetting::getValue('site_favicon');
+
+        $this->assertNotEmpty($logoPath);
+        $this->assertNotEmpty($faviconPath);
+
+        Storage::disk('public')->assertExists($logoPath);
+        Storage::disk('public')->assertExists($faviconPath);
+
+        $this->get('/media/' . $logoPath)->assertStatus(200);
+        $this->get('/media/' . $faviconPath)->assertStatus(200);
+    }
 }

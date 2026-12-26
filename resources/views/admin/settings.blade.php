@@ -24,7 +24,7 @@
                             <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
                                 @if($setting->value)
                                     <div class="shrink-0">
-                                        <img src="{{ asset('storage/' . $setting->value) }}" alt="{{ $setting->label }}" class="h-14 w-auto rounded-lg border border-slate-200 bg-white p-1">
+                                        <img src="{{ route('media.show', $setting->value) }}" alt="{{ $setting->label }}" class="h-14 w-auto rounded-lg border border-slate-200 bg-white p-1">
                                     </div>
                                 @endif
                                 <div class="flex-1 space-y-2">

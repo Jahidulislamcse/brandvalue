@@ -51,13 +51,13 @@
                 <div class="mt-5 pt-4 border-t border-slate-100">
                     <p class="text-xs font-bold text-slate-500 uppercase mb-2">Attachment: {{ $msg->attachment_original_name }}</p>
                     @if($msg->is_image)
-                        <a href="{{ asset('storage/' . $msg->attachment_path) }}" target="_blank" class="inline-block">
-                            <img src="{{ asset('storage/' . $msg->attachment_path) }}" alt="{{ $msg->attachment_original_name }}"
+                        <a href="{{ route('media.show', $msg->attachment_path) }}" target="_blank" class="inline-block">
+                            <img src="{{ route('media.show', $msg->attachment_path) }}" alt="{{ $msg->attachment_original_name }}"
                                  class="max-h-64 rounded-xl border border-slate-200 shadow-sm hover:opacity-90 transition-opacity">
                         </a>
                     @endif
                     <div class="mt-2">
-                        <a href="{{ asset('storage/' . $msg->attachment_path) }}" target="_blank" download="{{ $msg->attachment_original_name }}"
+                        <a href="{{ route('media.show', $msg->attachment_path) }}" target="_blank" download="{{ $msg->attachment_original_name }}"
                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0b1d3a] text-white text-xs font-semibold hover:bg-[#102a4e]">
                             Download / Open Attachment
                         </a>

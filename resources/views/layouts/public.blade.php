@@ -8,7 +8,7 @@
     <title>@yield('title', ($settings['brand_name'] ?? 'Brand Value') . ' — ' . ($settings['project_title'] ?? 'Investment Plan'))</title>
     <meta name="description" content="{{ $settings['hero_description'] ?? '' }}">
     @if(!empty($settings['site_favicon']))
-        <link rel="icon" href="{{ asset('storage/' . $settings['site_favicon']) }}">
+        <link rel="icon" href="{{ route('media.show', $settings['site_favicon']) }}">
     @endif
 
     <!-- Fonts: Plus Jakarta Sans & Hind Siliguri (Bangla + English) -->
@@ -62,7 +62,7 @@
                 <!-- Brand -->
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
                     @if(!empty($settings['site_logo']))
-                        <img src="{{ asset('storage/' . $settings['site_logo']) }}" alt="{{ $brandName }}" class="h-10 w-auto max-w-[160px] object-contain rounded-lg">
+                        <img src="{{ route('media.show', $settings['site_logo']) }}" alt="{{ $brandName }}" class="h-10 w-auto max-w-[160px] object-contain rounded-lg">
                     @else
                         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-600 flex items-center justify-center text-navy-950 font-extrabold text-lg shadow-md group-hover:scale-105 transition-transform">
                             {{ $settings['logo_initials'] ?? 'BV' }}
