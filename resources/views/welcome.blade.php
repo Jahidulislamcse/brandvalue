@@ -140,6 +140,17 @@
             {{ $settings['packages_section_title'] ?? '১. ইনভেস্টমেন্ট প্যাকেজ এবং মাসিক আর.ও.আই (Monthly ROI)' }}
         </h2>
         <p class="text-sm sm:text-base text-slate-600 mt-2">প্রতিটি প্যাকেজে কত টাকা বিনিয়োগে মাসে কত লাভ পাবেন তা সহজভাবে দেওয়া হলো:</p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onclick="playOverviewVoice()" data-voice-btn="overview"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold shadow transition-all">
+                <span>🔊</span>
+                <span class="voice-label">পুরো প্ল্যান ভয়েসে শুনুন (Listen Overview)</span>
+            </button>
+            <button type="button" id="voice-lang-toggle" onclick="toggleVoiceLang()"
+                    class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition-colors">
+                Voice: বাংলা (Auto)
+            </button>
+        </div>
     </div>
 
     @if($packages->isEmpty())
@@ -194,6 +205,13 @@
                     </div>
 
                     <div class="mt-6 space-y-2.5">
+                        <button type="button"
+                                data-voice-btn="pkg-{{ $pkg->id }}"
+                                onclick="event.stopPropagation(); playPackageVoice({{ $pkg->id }})"
+                                class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                            <span>🔊</span>
+                            <span class="voice-label">ভয়েস শুনুন (Play Voice Guide)</span>
+                        </button>
                         <a href="#calculator"
                            onclick="event.stopPropagation(); selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
                            class="block w-full text-center py-3 rounded-xl font-bold text-sm transition-colors bg-navy-900 hover:bg-navy-800 text-white">
@@ -281,12 +299,19 @@
                     </div>
                 </div>
 
-                @if($waNumber)
-                    <a href="{{ $waUrl }}" target="_blank" rel="noopener"
-                       class="block w-full text-center py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow transition-colors">
-                        WhatsApp এ এই প্ল্যান নিয়ে কথা বলুন
-                    </a>
-                @endif
+                <div class="space-y-2.5">
+                    <button type="button" data-voice-btn="calculator" onclick="playCalculatorVoice()"
+                            class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                        <span>🔊</span>
+                        <span class="voice-label">এই লাভের হিসাব ভয়েসে শুনুন</span>
+                    </button>
+                    @if($waNumber)
+                        <a href="{{ $waUrl }}" target="_blank" rel="noopener"
+                           class="block w-full text-center py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow transition-colors">
+                            WhatsApp এ এই প্ল্যান নিয়ে কথা বলুন
+                        </a>
+                    @endif
+                </div>
             </div>
         </div>
     </div>
@@ -539,6 +564,18 @@
         @endif
     </div>
 </div>
+
+<!-- Floating Voice Status Bar (Visible while speaking) -->
+<div id="voice-status-bar" class="fixed bottom-5 left-5 z-50 hidden items-center gap-3 bg-navy-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-gold-400/40 max-w-xs sm:max-w-sm">
+    <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+    <div class="min-w-0 flex-1">
+        <p class="text-[11px] text-gold-400 font-bold uppercase tracking-wider">Voice Guide Playing</p>
+        <p id="voice-status-text" class="text-xs font-semibold truncate">Playing...</p>
+    </div>
+    <button type="button" onclick="stopVoice()" class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shrink-0">
+        Stop
+    </button>
+</div>
 @endsection
 
 @push('scripts')
@@ -718,5 +755,142 @@
     });
 
     calculateRoi();
+
+    // Convincing Voice Script Engine (Web Speech API)
+    const brandTitle = @json($settings['brand_name'] ?? 'Brand Value');
+    let voiceLangMode = 'auto'; // 'auto' (prefers Bangla, falls back to English), 'bn', 'en'
+    let activeVoiceBtnKey = null;
+
+    function toggleVoiceLang() {
+        const btn = document.getElementById('voice-lang-toggle');
+        if (voiceLangMode === 'auto') {
+            voiceLangMode = 'en';
+            if (btn) btn.textContent = 'Voice: English';
+        } else if (voiceLangMode === 'en') {
+            voiceLangMode = 'bn';
+            if (btn) btn.textContent = 'Voice: বাংলা';
+        } else {
+            voiceLangMode = 'auto';
+            if (btn) btn.textContent = 'Voice: বাংলা (Auto)';
+        }
+        stopVoice();
+    }
+
+    function getBestVoice(preferBangla) {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        if (preferBangla) {
+            return voices.find(v => v.lang.toLowerCase().startsWith('bn')) || null;
+        }
+        return voices.find(v => v.lang.toLowerCase().startsWith('en')) || voices[0] || null;
+    }
+
+    function resetVoiceButtons() {
+        document.querySelectorAll('[data-voice-btn]').forEach(btn => {
+            const label = btn.querySelector('.voice-label');
+            if (!label) return;
+            const key = btn.dataset.voiceBtn;
+            if (key === 'overview') label.textContent = 'পুরো প্ল্যান ভয়েসে শুনুন (Listen Overview)';
+            else if (key === 'calculator') label.textContent = 'এই লাভের হিসাব ভয়েসে শুনুন';
+            else label.textContent = 'ভয়েস শুনুন (Play Voice Guide)';
+        });
+        document.getElementById('voice-status-bar')?.classList.add('hidden');
+        document.getElementById('voice-status-bar')?.classList.remove('flex');
+        activeVoiceBtnKey = null;
+    }
+
+    function stopVoice() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+        resetVoiceButtons();
+    }
+
+    function speakScript(btnKey, title, bnScript, enScript) {
+        if (!('speechSynthesis' in window)) {
+            alert('Your browser does not support voice playback.');
+            return;
+        }
+
+        if (activeVoiceBtnKey === btnKey) {
+            stopVoice();
+            return;
+        }
+
+        stopVoice();
+
+        const bnVoice = getBestVoice(true);
+        const useBangla = voiceLangMode === 'bn' || (voiceLangMode === 'auto' && bnVoice !== null);
+        const text = useBangla ? bnScript : enScript;
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = useBangla ? 'bn-BD' : 'en-US';
+        utterance.rate = 0.95;
+        utterance.pitch = 1.02;
+
+        const chosenVoice = useBangla ? bnVoice : getBestVoice(false);
+        if (chosenVoice) utterance.voice = chosenVoice;
+
+        activeVoiceBtnKey = btnKey;
+        const btn = document.querySelector(`[data-voice-btn="${btnKey}"]`);
+        const label = btn?.querySelector('.voice-label');
+        if (label) label.textContent = '⏹️ ভয়েস থামান (Stop Voice)';
+
+        const statusBar = document.getElementById('voice-status-bar');
+        const statusText = document.getElementById('voice-status-text');
+        if (statusText) statusText.textContent = title;
+        statusBar?.classList.remove('hidden');
+        statusBar?.classList.add('flex');
+
+        utterance.onend = resetVoiceButtons;
+        utterance.onerror = resetVoiceButtons;
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function playOverviewVoice() {
+        const bn = `আসসালামু আলাইকুম! ${brandTitle} এর পিএসপি এবং পিএসএইচ এন্ট্রাপ্রেনার প্রজেক্টে আপনাকে স্বাগতম। এখানে মাত্র ১ হাজার টাকা থেকে বিনিয়োগ শুরু করে প্রতি মাসে ৩ থেকে ১০ শতাংশ পর্যন্ত নিয়মিত মাসিক লাভ পাওয়া যায়। পাশাপাশি ৫ লেয়ার টিম ও রেফারেল কমিশন এবং ৭টি লিডারশিপ র‍্যাংকে রয়েছে মাসিক ফিক্সড বোনাস, স্মার্টফোন, ট্যুর, গাড়ি ও বাড়ি ফান্ড। আজই আপনার পছন্দের প্যাকেজটি বেছে নিন অথবা হোয়াটসঅ্যাপে আমাদের সাথে কথা বলুন।`;
+        const en = `Welcome to ${brandTitle}, PSP and PSH Entrepreneur Project! Start investing from just 1,000 Taka and earn 3% to 10% monthly ROI. Plus, unlock 5-layer team and referral commissions and 7 leadership ranks with monthly fixed bonuses, smartphone, tour, car and house funds. Select a package below or chat with us on WhatsApp today!`;
+        speakScript('overview', `${brandTitle} Overview`, bn, en);
+    }
+
+    function playPackageVoice(pkgId) {
+        const pkg = packagesData.find(p => p.id === pkgId);
+        if (!pkg) return;
+
+        const sampleAmount = Math.max(1000, parseFloat(pkg.min_amount || 1000));
+        const minProfit = (sampleAmount * parseFloat(pkg.min_roi || 0)) / 100;
+        const maxProfit = (sampleAmount * parseFloat(pkg.max_roi || 0)) / 100;
+
+        const bn = `আসসালামু আলাইকুম! ${pkg.name} হলো আপনার বিনিয়োগের জন্য একটি চমৎকার সুযোগ। এই প্যাকেজে বিনিয়োগ সীমা ${pkg.range_label} এবং প্রতি মাসে ${pkg.roi_label} হারে আকর্ষণীয় লাভ পাবেন। উদাহরণস্বরূপ, আপনি যদি ${formatBD(sampleAmount)} টাকা বিনিয়োগ করেন, তবে প্রতি মাসে ${formatBD(minProfit)} থেকে ${formatBD(maxProfit)} টাকা পর্যন্ত সম্ভাব্য আয় করতে পারবেন। নিরাপদ ও নিয়মিত আয়ের জন্য আজই ${pkg.name} বেছে নিন।`;
+        const en = `Introducing ${pkg.name}! With an investment range of ${pkg.range_label}, you earn a monthly ROI of ${pkg.roi_label}. For example, investing ${formatBD(sampleAmount)} Taka can generate ${formatBD(minProfit)} to ${formatBD(maxProfit)} Taka every single month. Start growing your wealth with ${pkg.name} today!`;
+
+        speakScript(`pkg-${pkg.id}`, pkg.name, bn, en);
+    }
+
+    function playCalculatorVoice() {
+        const amount = parseFloat(document.getElementById('calc-amount')?.value || 0);
+        if (amount <= 0) return;
+
+        let matched = packagesData.find(p => {
+            const min = parseFloat(p.min_amount || 0);
+            const max = p.max_amount !== null ? parseFloat(p.max_amount) : Infinity;
+            return amount >= min && amount <= max;
+        }) || packagesData[packagesData.length - 1];
+
+        if (!matched) return;
+
+        const monthlyMin = (amount * parseFloat(matched.min_roi || 0)) / 100;
+        const monthlyMax = (amount * parseFloat(matched.max_roi || 0)) / 100;
+        const totalMin = monthlyMin * selectedMonths;
+        const totalMax = monthlyMax * selectedMonths;
+        const grandMin = amount + totalMin;
+        const grandMax = amount + totalMax;
+
+        const bn = `আপনি যদি ${formatBD(amount)} টাকা ${selectedMonths} মাসের জন্য বিনিয়োগ করেন, তবে ${matched.name} অনুযায়ী প্রতি মাসে ${formatBD(monthlyMin)} থেকে ${formatBD(monthlyMax)} টাকা লাভ পাবেন। ${selectedMonths} মাসে আপনার মোট লাভ হবে ${formatBD(totalMin)} থেকে ${formatBD(totalMax)} টাকা, এবং মেয়াদ শেষে মূলধনসহ মোট পাবেন ${formatBD(grandMin)} থেকে ${formatBD(grandMax)} টাকা।`;
+        const en = `If you invest ${formatBD(amount)} Taka for ${selectedMonths} months under ${matched.name}, you will earn ${formatBD(monthlyMin)} to ${formatBD(monthlyMax)} Taka per month. Over ${selectedMonths} months, your total profit is ${formatBD(totalMin)} to ${formatBD(totalMax)} Taka, giving you a grand total of ${formatBD(grandMin)} to ${formatBD(grandMax)} Taka!`;
+
+        speakScript('calculator', `Profit for ${currencySymbol}${formatBD(amount)}`, bn, en);
+    }
 </script>
 @endpush
