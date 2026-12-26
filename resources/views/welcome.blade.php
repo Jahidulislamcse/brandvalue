@@ -507,10 +507,15 @@
                         </div>
                     </div>
 
-                    <div class="mt-5 space-y-3">
+                    <div class="mt-5 space-y-2.5">
                         <div class="p-3 rounded-xl border text-sm font-bold {{ $theme['reward'] }}">
                             🎁 পুরস্কার: {{ $rank->incentive }}
                         </div>
+                        <button type="button" data-voice-btn="rank-{{ $idx }}" onclick="event.stopPropagation(); playRankVoice({{ $idx }})"
+                                class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs transition-all flex items-center justify-center gap-1.5">
+                            <span>🔊</span>
+                            <span class="voice-label">ভয়েস শুনুন (Play Voice)</span>
+                        </button>
                         <button type="button" onclick="event.stopPropagation(); openRankModal({{ $idx }})"
                                 class="w-full py-2.5 rounded-xl text-xs font-bold transition-all {{ $theme['btn'] }}">
                             বিস্তারিত ব্যাখ্যা দেখুন (View Details) &rarr;
@@ -555,6 +560,12 @@
             <p class="text-xs font-semibold text-indigo-700">বিশেষ ইনসেন্টিভ ও পুরস্কার</p>
             <p id="modal-incentive" class="text-base font-extrabold text-indigo-950 mt-0.5"></p>
         </div>
+
+        <button id="modal-voice-btn" type="button" data-voice-btn="rank-modal" onclick="playModalRankVoice()"
+                class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-sm shadow transition-colors flex items-center justify-center gap-2">
+            <span>🔊</span>
+            <span class="voice-label">এই র‍্যাংক সম্পর্কে ভয়েসে শুনুন</span>
+        </button>
 
         @if($waNumber)
             <a id="modal-wa-link" href="{{ $waUrl }}" target="_blank" rel="noopener"
@@ -629,9 +640,12 @@
         return Math.round(num).toLocaleString('en-IN');
     }
 
+    let activeRankModalIdx = 0;
+
     function openRankModal(idx) {
         const rank = ranksData[idx];
         if (!rank) return;
+        activeRankModalIdx = idx;
 
         const yearly = parseFloat(rank.monthly_bonus || 0) * 12;
         document.getElementById('modal-rank-code').textContent = rank.rank_code;
@@ -796,6 +810,8 @@
             const key = btn.dataset.voiceBtn;
             if (key === 'overview') label.textContent = 'পুরো প্ল্যান ভয়েসে শুনুন (Listen Overview)';
             else if (key === 'calculator') label.textContent = 'এই লাভের হিসাব ভয়েসে শুনুন';
+            else if (key === 'rank-modal') label.textContent = 'এই র‍্যাংক সম্পর্কে ভয়েসে শুনুন';
+            else if (key.startsWith('rank-')) label.textContent = 'ভয়েস শুনুন (Play Voice)';
             else label.textContent = 'ভয়েস শুনুন (Play Voice Guide)';
         });
         document.getElementById('voice-status-bar')?.classList.add('hidden');
@@ -949,6 +965,27 @@
         const en = `If you invest ${formatBD(amount)} Taka for ${selectedMonths} months under ${matched.name}, you will earn ${formatBD(monthlyMin)} to ${formatBD(monthlyMax)} Taka per month. Over ${selectedMonths} months, your total profit is ${formatBD(totalMin)} to ${formatBD(totalMax)} Taka, giving you a grand total of ${formatBD(grandMin)} to ${formatBD(grandMax)} Taka!`;
 
         speakScript('calculator', `Profit for ${currencySymbol}${formatBD(amount)}`, bn, en);
+    }
+
+    function playRankVoice(idx, btnKeyOverride = null) {
+        const rank = ranksData[idx];
+        if (!rank) return;
+
+        const monthly = parseFloat(rank.monthly_bonus || 0);
+        const yearly = monthly * 12;
+        const spokenMonthly = formatSpokenBanglaAmount(monthly);
+        const spokenYearly = formatSpokenBanglaAmount(yearly);
+        const cleanTarget = String(rank.target_label || '').replace(/\+/g, 'এবং').replace(/L/g, ' লক্ষ');
+
+        const bn = `আসসালামু আলাইকুম। আপনি শুনছেন ${rank.rank_name} পদমর্যাদার বিস্তারিত বিবরণ। এটি আমাদের লিডারশিপ র‍্যাংকের একটি গুরুত্বপূর্ণ ধাপ। আপনার ২টি টিমের সম্মিলিত সেলস যখন ${cleanTarget} পূরণ করবে, তখনই আপনি ${rank.rank_name} র‍্যাংক অর্জন করবেন। এই র‍্যাংক অর্জন করলে আপনি প্রতি মাসে ${spokenMonthly} করে ফিক্সড বোনাস পাবেন, যা এক বছরে মোট ${spokenYearly}। শুধু তাই নয়, এর সাথে বিশেষ পুরস্কার ও ইনসেন্টিভ হিসেবে পাবেন ${rank.incentive}। তাই আজই আপনার টিম গড়ে তুলুন এবং স্থায়ী আয়ের পথে এগিয়ে যান।`;
+        const en = `Welcome to the ${rank.rank_name} leadership rank! Once your two teams achieve the target of ${rank.target_label}, you unlock a fixed monthly bonus of ${formatBD(monthly)} Taka, which equals ${formatBD(yearly)} Taka per year, plus an exclusive reward of ${rank.incentive}!`;
+
+        const key = btnKeyOverride || `rank-${idx}`;
+        speakScript(key, `${rank.rank_code} (${rank.rank_name})`, bn, en);
+    }
+
+    function playModalRankVoice() {
+        playRankVoice(activeRankModalIdx, 'rank-modal');
     }
 </script>
 @endpush
