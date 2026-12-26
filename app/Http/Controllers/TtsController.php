@@ -14,7 +14,7 @@ class TtsController extends Controller
     public function speak(Request $request): Response
     {
         $text = trim((string) $request->query('q', ''));
-        $lang = $request->query('tl', 'bn-BD') === 'en-US' ? 'en-US' : 'bn-BD';
+        $lang = $request->query('tl', 'bn') === 'en-US' ? 'en-US' : 'bn';
 
         if ($text === '') {
             abort(400, 'Text is required.');

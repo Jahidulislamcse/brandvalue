@@ -897,7 +897,7 @@
 
         const useBangla = voiceLangMode === 'bn';
         const text = useBangla ? bnScript : enScript;
-        const langCode = useBangla ? 'bn-BD' : 'en-US';
+        const langCode = useBangla ? 'bn' : 'en-US';
 
         activeVoiceBtnKey = btnKey;
         const btn = document.querySelector(`[data-voice-btn="${btnKey}"]`);
