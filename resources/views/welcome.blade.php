@@ -958,6 +958,10 @@
             .replace(/N\.S\.M/gi, 'এন এস এম')
             .replace(/G\.M/gi, 'জি এম')
             .replace(/E\.D/gi, 'ই ডি')
+            .replace(/মাসিক/g, 'মাশিক')
+            .replace(/হিসাব/g, 'হিশাব')
+            .replace(/স্মার্টফোন/g, 'স্মার্ট ফোন')
+            .replace(/হোয়াটসঅ্যাপ/g, 'হোয়াটস অ্যাপ')
             .replace(/[&•★🎁🔊⏹️]/g, ' ')
             .replace(/\s+/g, ' ')
             .trim();
