@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Company;
+use App\Models\HeroSlide;
 use App\Models\InvestmentPackage;
 use App\Models\LeadershipRank;
 use App\Models\MarketingPayout;
@@ -238,6 +239,43 @@ class InvestmentPlanSeeder extends Seeder
 
             foreach ($companies as $company) {
                 Company::create($company);
+            }
+        }
+
+        // 7. Hero Slider Banners (Admin can add/edit/delete dynamically)
+        if (HeroSlide::count() === 0) {
+            $slides = [
+                [
+                    'badge' => 'PSP & PSH Entrepreneur Project',
+                    'title' => 'সহজ ও স্বচ্ছ বিনিয়োগে নিয়মিত মাসিক আয়',
+                    'subtitle' => '১,০০০ টাকা থেকে শুরু করে প্রতি মাসে ৩% থেকে ১০% পর্যন্ত সম্ভাব্য লাভ এবং সহজ ড্যাশবোর্ড সুবিধা।',
+                    'cta_text' => 'প্যাকেজগুলো দেখুন',
+                    'cta_link' => '#packages',
+                    'bg_gradient' => 'from-navy-950 via-navy-900 to-indigo-950',
+                    'sort_order' => 1,
+                ],
+                [
+                    'badge' => '৫ লেয়ার মার্কেটিং পে-আউট',
+                    'title' => 'টিম ও রেফারেল কমিশন থেকে বাড়তি উপার্জন',
+                    'subtitle' => 'আপনার টিমের ৫টি লেয়ার ও ৫টি জেনারেশন থেকে আকর্ষণীয় কমিশন উপার্জনের সুবর্ণ সুযোগ।',
+                    'cta_text' => 'কমিশন হিসাব দেখুন',
+                    'cta_link' => '#payouts',
+                    'bg_gradient' => 'from-emerald-950 via-navy-900 to-teal-900',
+                    'sort_order' => 2,
+                ],
+                [
+                    'badge' => 'লিডারশিপ র‍্যাংক ও পুরস্কার',
+                    'title' => 'মাসিক ফিক্সড বোনাস ও গাড়ি-বাড়ি ফান্ড জিতুন',
+                    'subtitle' => 'S.O থেকে E.D পর্যন্ত ৭টি র‍্যাংকে মাসে ১,৫০০ থেকে ১,০০,০০০ টাকা বোনাস ও বিশেষ পুরস্কার।',
+                    'cta_text' => 'র‍্যাংক সুবিধা দেখুন',
+                    'cta_link' => '#ranks',
+                    'bg_gradient' => 'from-indigo-950 via-purple-950 to-navy-900',
+                    'sort_order' => 3,
+                ],
+            ];
+
+            foreach ($slides as $slide) {
+                HeroSlide::create($slide);
             }
         }
     }

@@ -18,36 +18,92 @@
     ];
 @endphp
 
-<!-- Clean, High-Readability Hero -->
-<section class="bg-gradient-to-b from-navy-950 to-navy-900 text-white py-14 sm:py-20">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-6">
-        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-400 text-xs sm:text-sm font-semibold">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            {{ $settings['hero_badge'] ?? 'PSP & PSH Entrepreneur Project' }}
-        </span>
+<!-- Dynamic Interactive Hero Slider Banner -->
+<section id="hero-slider" class="relative overflow-hidden bg-navy-950 text-white" onmouseenter="pauseSlider()" onmouseleave="resumeSlider()">
+    @if(isset($slides) && $slides->count() > 0)
+        <div class="relative min-h-[420px] sm:min-h-[480px]">
+            @foreach($slides as $sIdx => $slide)
+                <div data-slide="{{ $sIdx }}"
+                     class="hero-slide {{ $sIdx === 0 ? 'opacity-100 z-10 relative' : 'opacity-0 z-0 absolute inset-0 pointer-events-none' }} transition-opacity duration-700 bg-gradient-to-br {{ $slide->bg_gradient ?? 'from-navy-950 via-navy-900 to-indigo-950' }} py-16 sm:py-24 px-4 sm:px-6 min-h-[420px] sm:min-h-[480px] flex items-center">
 
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-snug">
-            {{ $settings['hero_headline'] ?? 'সহজ ও স্বচ্ছ বিনিয়োগে নিয়মিত মাসিক আয়' }}
-        </h1>
+                    @if($slide->image_path)
+                        <img src="{{ asset('storage/' . $slide->image_path) }}" alt="{{ $slide->title }}"
+                             class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none">
+                        <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/60 to-navy-950/70 pointer-events-none"></div>
+                    @endif
 
-        <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            {{ $settings['hero_description'] ?? '' }}
-        </p>
+                    <div class="relative max-w-5xl mx-auto text-center space-y-5 w-full">
+                        @if($slide->badge)
+                            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-400 text-xs sm:text-sm font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                {{ $slide->badge }}
+                            </span>
+                        @endif
 
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-            <a href="#packages" class="px-7 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm sm:text-base shadow-lg transition-all">
-                প্যাকেজগুলো দেখুন
-            </a>
-            <a href="#calculator" class="px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm sm:text-base transition-all">
-                লাভ হিসাব করুন
-            </a>
-            @if($waNumber)
-                <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="px-7 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base shadow-lg transition-all">
-                    WhatsApp এ কথা বলুন
-                </a>
+                        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-snug">
+                            {{ $slide->title }}
+                        </h1>
+
+                        @if($slide->subtitle)
+                            <p class="text-base sm:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed">
+                                {{ $slide->subtitle }}
+                            </p>
+                        @endif
+
+                        <div class="flex flex-wrap justify-center gap-3 pt-2 pb-4">
+                            @if($slide->cta_text)
+                                <a href="{{ $slide->cta_link ?: '#packages' }}" class="px-7 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm sm:text-base shadow-lg transition-all">
+                                    {{ $slide->cta_text }}
+                                </a>
+                            @endif
+                            <a href="#calculator" class="px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm sm:text-base transition-all">
+                                লাভ হিসাব করুন
+                            </a>
+                            @if($waNumber)
+                                <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="px-7 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base shadow-lg transition-all">
+                                    WhatsApp এ কথা বলুন
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+
+            @if($slides->count() > 1)
+                <!-- Prev / Next Arrows -->
+                <button type="button" onclick="prevSlide()" aria-label="Previous Slide"
+                        class="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/20 items-center justify-center text-white transition-all">
+                    &#10094;
+                </button>
+                <button type="button" onclick="nextSlide()" aria-label="Next Slide"
+                        class="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/20 items-center justify-center text-white transition-all">
+                    &#10095;
+                </button>
+
+                <!-- Slide Dots -->
+                <div class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+                    @foreach($slides as $sIdx => $slide)
+                        <button type="button" data-slide-dot="{{ $sIdx }}" onclick="goToSlide({{ $sIdx }})" aria-label="Slide {{ $sIdx + 1 }}"
+                                class="h-2.5 rounded-full transition-all {{ $sIdx === 0 ? 'w-8 bg-gold-400' : 'w-2.5 bg-white/40 hover:bg-white/70' }}"></button>
+                    @endforeach
+                </div>
             @endif
         </div>
-    </div>
+    @else
+        <!-- Fallback Hero if no slides active -->
+        <div class="bg-gradient-to-b from-navy-950 to-navy-900 py-14 sm:py-20 px-4 sm:px-6 text-center space-y-6 max-w-5xl mx-auto">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-400 text-xs sm:text-sm font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                {{ $settings['hero_badge'] ?? 'PSP & PSH Entrepreneur Project' }}
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-snug">
+                {{ $settings['hero_headline'] ?? 'সহজ ও স্বচ্ছ বিনিয়োগে নিয়মিত মাসিক আয়' }}
+            </h1>
+            <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                {{ $settings['hero_description'] ?? '' }}
+            </p>
+        </div>
+    @endif
 </section>
 
 <!-- 3-Step Simple Guide ("Easy to Get") -->
@@ -492,6 +548,45 @@
     const currencySymbol = @json($currency);
     const waNumberBase = @json($waNumber);
     let selectedMonths = 6;
+
+    // Hero Slider Logic
+    const totalSlides = document.querySelectorAll('.hero-slide').length;
+    let currentSlide = 0;
+    let sliderTimer = null;
+
+    function goToSlide(idx) {
+        if (totalSlides <= 1) return;
+        currentSlide = (idx + totalSlides) % totalSlides;
+
+        document.querySelectorAll('.hero-slide').forEach((el, i) => {
+            const active = i === currentSlide;
+            el.classList.toggle('opacity-100', active);
+            el.classList.toggle('z-10', active);
+            el.classList.toggle('relative', active);
+            el.classList.toggle('opacity-0', !active);
+            el.classList.toggle('z-0', !active);
+            el.classList.toggle('absolute', !active);
+            el.classList.toggle('inset-0', !active);
+            el.classList.toggle('pointer-events-none', !active);
+        });
+
+        document.querySelectorAll('[data-slide-dot]').forEach((dot, i) => {
+            const active = i === currentSlide;
+            dot.classList.toggle('w-8', active);
+            dot.classList.toggle('bg-gold-400', active);
+            dot.classList.toggle('w-2.5', !active);
+            dot.classList.toggle('bg-white/40', !active);
+        });
+    }
+
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+    function pauseSlider() { if (sliderTimer) clearInterval(sliderTimer); }
+    function resumeSlider() {
+        pauseSlider();
+        if (totalSlides > 1) sliderTimer = setInterval(nextSlide, 5000);
+    }
+    resumeSlider();
 
     function formatBD(num) {
         return Math.round(num).toLocaleString('en-IN');

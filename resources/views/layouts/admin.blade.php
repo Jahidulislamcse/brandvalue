@@ -31,6 +31,9 @@
             <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('admin.dashboard') ? 'bg-amber-400 text-[#0b1d3a] font-bold' : 'text-slate-300 hover:bg-white/10' }}">
                 Dashboard
             </a>
+            <a href="{{ route('admin.slides.index') }}" class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('admin.slides.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold' : 'text-slate-300 hover:bg-white/10' }}">
+                Hero Slider Banners
+            </a>
             <a href="{{ route('admin.companies.index') }}" class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('admin.companies.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold' : 'text-slate-300 hover:bg-white/10' }}">
                 Companies & Shares
             </a>

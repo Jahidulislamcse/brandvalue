@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Models\HeroSlide;
 use App\Models\InvestmentPackage;
 use App\Models\LeadershipRank;
 use App\Models\MarketingPayout;
@@ -45,13 +46,19 @@ class HomeController extends Controller
             ->orderBy('id')
             ->get();
 
+        $slides = HeroSlide::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
         return view('welcome', compact(
             'settings',
             'packages',
             'teamPayouts',
             'referralPayouts',
             'ranks',
-            'companies'
+            'companies',
+            'slides'
         ));
     }
 }

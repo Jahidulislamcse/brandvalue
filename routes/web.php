@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\HeroSlideController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PayoutController;
@@ -26,6 +27,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('admin')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Hero Slider Banners
+        Route::get('/slides', [HeroSlideController::class, 'index'])->name('slides.index');
+        Route::post('/slides', [HeroSlideController::class, 'store'])->name('slides.store');
+        Route::put('/slides/{slide}', [HeroSlideController::class, 'update'])->name('slides.update');
+        Route::delete('/slides/{slide}', [HeroSlideController::class, 'destroy'])->name('slides.destroy');
 
         // Site Settings (WhatsApp, Hero, Brand, Section Titles, Contact Info)
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
