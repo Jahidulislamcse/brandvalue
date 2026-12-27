@@ -317,65 +317,105 @@
     </div>
 </section>
 
-<!-- Portfolio Companies & Share Growth -->
+<!-- Highlighted Portfolio Companies & Share Growth -->
 <section id="companies" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
-    <div class="mb-8">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">
-            {{ $settings['companies_section_title'] ?? 'পোর্টফোলিও কোম্পানি ও শেয়ার পারফরম্যান্স' }}
-        </h2>
-        <p class="text-sm sm:text-base text-slate-600 mt-1">আমাদের সক্রিয় কোম্পানিগুলোর বর্তমান শেয়ার মূল্য, বিক্রি এবং গ্রোথ:</p>
-    </div>
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-indigo-950 p-6 sm:p-10 shadow-2xl border border-gold-400/25">
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
-    @if($companies->isEmpty())
-        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
-            No companies added yet.
+        <div class="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-400 text-xs font-extrabold uppercase tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    হাইলাইটেড শেয়ার পোর্টফোলিও
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">
+                    {{ $settings['companies_section_title'] ?? 'পোর্টফোলিও কোম্পানি ও শেয়ার পারফরম্যান্স' }}
+                </h2>
+                <p class="text-sm sm:text-base text-slate-300 mt-1">আমাদের সক্রিয় কোম্পানিগুলোর বর্তমান শেয়ার মূল্য, বিক্রি এবং গ্রোথ:</p>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 text-white shrink-0">
+                <span class="text-xs text-slate-300 block">মোট বিক্রিত শেয়ার</span>
+                <span class="text-lg font-extrabold text-gold-400">{{ number_format($companies->sum('shares_sold')) }} টি</span>
+            </div>
         </div>
-    @else
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach($companies as $company)
-                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all p-6 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-start justify-between gap-2">
+
+        @if($companies->isEmpty())
+            <div class="relative bg-white/10 rounded-2xl border border-white/15 p-8 text-center text-slate-300">
+                No companies added yet.
+            </div>
+        @else
+            @php
+                $companyAccents = [
+                    'from-amber-400 to-orange-500',
+                    'from-emerald-400 to-teal-500',
+                    'from-sky-400 to-indigo-500',
+                ];
+            @endphp
+            <div class="relative grid grid-cols-1 md:grid-cols-3 gap-6">
+                @foreach($companies as $cIdx => $company)
+                    @php
+                        $accent = $companyAccents[$cIdx % count($companyAccents)];
+                        $compWaText = urlencode("স্যার, আমি {$company->name} (শেয়ার মূল্য: {$currency}" . number_format($company->share_value, 2) . ") এর শেয়ার সম্পর্কে বিস্তারিত জানতে চাই।");
+                        $compWaUrl = $waNumber ? "https://wa.me/{$waNumber}?text={$compWaText}" : route('contact.index');
+                    @endphp
+                    <div class="bg-white rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between border border-white/20">
+                        <div class="h-2 w-full bg-gradient-to-r {{ $accent }}"></div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
                             <div>
-                                @if($company->sector)
-                                    <span class="text-xs font-bold text-amber-600 uppercase">{{ $company->sector }}</span>
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        @if($company->sector)
+                                            <span class="inline-block px-2.5 py-0.5 rounded-md bg-navy-900/5 text-amber-700 text-[11px] font-extrabold uppercase tracking-wide">{{ $company->sector }}</span>
+                                        @endif
+                                        <h3 class="text-xl font-extrabold text-navy-900 mt-1.5">{{ $company->name }}</h3>
+                                    </div>
+                                    <span class="shrink-0 px-2.5 py-1 rounded-xl text-xs font-extrabold {{ $company->growth_percent >= 0 ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300' : 'bg-rose-100 text-rose-700 ring-1 ring-rose-300' }}">
+                                        {{ $company->growth_percent >= 0 ? '▲ +' : '▼ ' }}{{ number_format($company->growth_percent, 2) }}% গ্রোথ
+                                    </span>
+                                </div>
+                                @if($company->description)
+                                    <p class="text-sm text-slate-600 mt-3 leading-relaxed">{{ $company->description }}</p>
                                 @endif
-                                <h3 class="text-lg font-extrabold text-navy-900 mt-0.5">{{ $company->name }}</h3>
                             </div>
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold {{ $company->growth_percent >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
-                                {{ $company->growth_percent >= 0 ? '+' : '' }}{{ number_format($company->growth_percent, 2) }}% গ্রোথ
-                            </span>
-                        </div>
-                        @if($company->description)
-                            <p class="text-sm text-slate-600 mt-3">{{ $company->description }}</p>
-                        @endif
-                    </div>
 
-                    <div class="mt-5 pt-4 border-t border-slate-100 space-y-3">
-                        <div class="flex justify-between text-sm">
-                            <span class="text-slate-500">শেয়ার মূল্য:</span>
-                            <span class="font-extrabold text-navy-900">{{ $currency }}{{ number_format($company->share_value, 2) }}</span>
-                        </div>
-                        <div class="flex justify-between text-sm">
-                            <span class="text-slate-500">বিক্রিত শেয়ার:</span>
-                            <span class="font-extrabold text-navy-900">{{ number_format($company->shares_sold) }} টি</span>
-                        </div>
-                        @if($company->total_shares > 0)
-                            <div>
-                                <div class="flex justify-between text-xs text-slate-500 mb-1">
-                                    <span>বিক্রি সম্পন্ন</span>
-                                    <span class="font-bold text-navy-900">{{ $company->sold_percent }}%</span>
+                            <div class="mt-5 pt-4 border-t border-slate-100 space-y-3.5">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70">
+                                        <span class="text-[11px] text-slate-500 block font-semibold">শেয়ার মূল্য</span>
+                                        <span class="text-base sm:text-lg font-extrabold text-navy-900">{{ $currency }}{{ number_format($company->share_value, 2) }}</span>
+                                    </div>
+                                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70">
+                                        <span class="text-[11px] text-slate-500 block font-semibold">বিক্রিত শেয়ার</span>
+                                        <span class="text-base sm:text-lg font-extrabold text-navy-900">{{ number_format($company->shares_sold) }} টি</span>
+                                    </div>
                                 </div>
-                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                    <div class="h-full bg-gradient-to-r from-navy-900 to-emerald-500 rounded-full" style="width: {{ $company->sold_percent }}%"></div>
-                                </div>
+
+                                @if($company->total_shares > 0)
+                                    <div>
+                                        <div class="flex justify-between text-xs text-slate-600 mb-1.5">
+                                            <span class="font-semibold">বিক্রি সম্পন্ন</span>
+                                            <span class="font-extrabold text-navy-900">{{ $company->sold_percent }}%</span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r {{ $accent }} rounded-full" style="width: {{ $company->sold_percent }}%"></div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if($waNumber)
+                                    <a href="{{ $compWaUrl }}" target="_blank" rel="noopener"
+                                       class="block w-full text-center py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs transition-colors">
+                                        শেয়ার সম্পর্কে জানুন (WhatsApp)
+                                    </a>
+                                @endif
                             </div>
-                        @endif
+                        </div>
                     </div>
-                </div>
-            @endforeach
-        </div>
-    @endif
+                @endforeach
+            </div>
+        @endif
+    </div>
 </section>
 
 <!-- Section 2: Clean Marketing Payouts with Live Simulator -->
