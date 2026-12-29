@@ -190,30 +190,53 @@ class InvestmentPlanTest extends TestCase
         $this->assertNotNull($pkgRequest);
         $this->assertEquals('pending', $pkgRequest->status);
 
-        // 4. Admin views members & requests, marks contacted, and approves with receipt
+        // 4. Admin views members & requests, provides bank/mobile banking info
         $admin = User::where('email', 'admin@brandvalue.com')->first();
         $this->actingAs($admin);
 
         $this->get('/admin/members')->assertStatus(200)->assertSee('Rahim Uddin');
         $this->get('/admin/requests')->assertStatus(200)->assertSee('Rahim Uddin');
 
-        $this->patch("/admin/requests/{$pkgRequest->id}/contacted")->assertRedirect();
-        $this->assertEquals('contacted', $pkgRequest->fresh()->status);
+        $this->post("/admin/requests/{$pkgRequest->id}/payment-info", [
+            'payment_instructions' => 'bKash Personal: 01700000000 | DBBL A/C: 123456789',
+            'admin_note' => 'Please send payment and confirm.',
+        ])->assertRedirect();
+        $this->assertEquals('awaiting_payment', $pkgRequest->fresh()->status);
 
+        // 5. Member sees payment details and confirms payment with TrxID + screenshot
+        $proof = UploadedFile::fake()->image('bkash-proof.png');
+        $this->actingAs($member)->get('/investor/dashboard')
+            ->assertStatus(200)
+            ->assertSee('bKash Personal: 01700000000');
+
+        $this->actingAs($member)->post("/investor/requests/{$pkgRequest->id}/confirm-payment", [
+            'payment_method' => 'bKash',
+            'member_payment_number' => '01712345678',
+            'member_transaction_id' => 'TRX998877',
+            'member_payment_proof' => $proof,
+        ])->assertRedirect();
+
+        $pkgRequest->refresh();
+        $this->assertEquals('payment_submitted', $pkgRequest->status);
+        Storage::disk('public')->assertExists($pkgRequest->member_payment_proof_path);
+
+        // 6. Admin confirms payment received & issues formal receipt
         $receipt = UploadedFile::fake()->image('receipt.png');
-        $this->post("/admin/requests/{$pkgRequest->id}/approve", [
+        $this->actingAs($admin)->post("/admin/requests/{$pkgRequest->id}/approve", [
             'payment_receipt' => $receipt,
             'admin_note' => 'bKash verified',
         ])->assertRedirect();
 
         $pkgRequest->refresh();
         $this->assertEquals('approved', $pkgRequest->status);
+        $this->assertNotEmpty($pkgRequest->receipt_number);
         Storage::disk('public')->assertExists($pkgRequest->payment_receipt_path);
 
-        // 5. Member sees approved status & receipt
-        $this->actingAs($member)->get('/investor/dashboard')
+        // 7. Member & Admin can view formal printable receipt
+        $this->actingAs($member)->get("/receipt/{$pkgRequest->id}")
             ->assertStatus(200)
-            ->assertSee('approved')
-            ->assertSee('bKash verified');
+            ->assertSee($pkgRequest->receipt_number)
+            ->assertSee('Official Payment Receipt')
+            ->assertSee('TRX998877');
     }
 }

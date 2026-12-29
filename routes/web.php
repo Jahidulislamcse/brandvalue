@@ -44,8 +44,12 @@ Route::prefix('investor')->name('investor.')->group(function () {
         Route::post('/logout', [InvestorAuthController::class, 'logout'])->name('logout');
         Route::get('/dashboard', [InvestorPortalController::class, 'dashboard'])->name('dashboard');
         Route::post('/request-package', [InvestorPortalController::class, 'requestPackage'])->name('request-package');
+        Route::post('/requests/{packageRequest}/confirm-payment', [InvestorPortalController::class, 'confirmPayment'])->name('confirm-payment');
     });
 });
+
+// Formal Printable Receipt (Owner Member or Admin)
+Route::middleware('auth')->get('/receipt/{packageRequest}', [InvestorPortalController::class, 'showReceipt'])->name('receipt.show');
 
 // Admin Authentication
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -97,6 +101,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/requests', [PackageRequestController::class, 'index'])->name('requests.index');
         Route::patch('/requests/{packageRequest}/contacted', [PackageRequestController::class, 'markContacted'])->name('requests.contacted');
+        Route::post('/requests/{packageRequest}/payment-info', [PackageRequestController::class, 'providePaymentInfo'])->name('requests.payment-info');
         Route::post('/requests/{packageRequest}/approve', [PackageRequestController::class, 'approve'])->name('requests.approve');
         Route::patch('/requests/{packageRequest}/reject', [PackageRequestController::class, 'reject'])->name('requests.reject');
 

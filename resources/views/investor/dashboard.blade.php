@@ -6,28 +6,56 @@
 @php
     $currency = $settings['currency_symbol'] ?? '৳';
 @endphp
-<section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-    <!-- Member Profile Header -->
-    <div class="bg-gradient-to-r from-navy-950 to-navy-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <!-- Member Profile Header with Red Logout Button -->
+    <div class="bg-gradient-to-r from-navy-950 via-navy-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-white/10">
         <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-400/30">
                     ✓ Phone Verified
                 </span>
-                <span class="px-3 py-1 rounded-full bg-white/10 text-gold-400 text-xs font-bold">
-                    NID: {{ $user->nid_number ?? 'N/A' }}
-                </span>
+                @if($user->nid_number)
+                    <span class="px-3 py-1 rounded-full bg-white/10 text-gold-400 text-xs font-bold">
+                        NID: {{ $user->nid_number }}
+                    </span>
+                @endif
+                @if($user->nid_image_path)
+                    <a href="{{ route('media.show', $user->nid_image_path) }}" target="_blank"
+                       class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold border border-sky-400/30 hover:bg-sky-500/30">
+                        NID Verified Photo ↗
+                    </a>
+                @endif
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">স্বাগতম, {{ $user->name }}</h1>
-            <p class="text-sm text-slate-300 mt-0.5">মোবাইল: {{ $user->phone }}</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold mt-2.5">স্বাগতম, {{ $user->name }}</h1>
+            <p class="text-sm text-slate-300 mt-0.5">ভেরিফাইড মোবাইল: {{ $user->phone }}</p>
         </div>
 
         <form action="{{ route('investor.logout') }}" method="POST">
             @csrf
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/20 text-sm font-bold transition-colors">
-                লগ আউট (Sign Out)
+            <button type="submit" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-lg shadow-rose-600/30 transition-all">
+                লগ আউট (Logout)
             </button>
         </form>
+    </div>
+
+    <!-- Interactive Stats Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">মোট রিকোয়েস্ট</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">{{ $stats['total_requests'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-200 bg-amber-50/40 p-5 shadow-sm">
+            <p class="text-xs font-semibold text-amber-800">পেমেন্ট অপেক্ষমান</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">{{ $stats['awaiting_payment'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-sm">
+            <p class="text-xs font-semibold text-emerald-800">অনুমোদিত প্যাকেজ</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">{{ $stats['approved_count'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 shadow-sm">
+            <p class="text-xs font-semibold text-indigo-800">মোট অনুমোদিত বিনিয়োগ</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">{{ $currency }}{{ number_format($stats['approved_amount']) }}</p>
+        </div>
     </div>
 
     @if(session('success'))
@@ -38,24 +66,32 @@
 
     @if($errors->any())
         <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
-            {{ $errors->first() }}
+            <ul class="list-disc list-inside space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <!-- Request a Package Form -->
+        <!-- Left: Request a Package with Live ROI Preview -->
         <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7 h-fit">
-            <h2 class="text-xl font-extrabold text-navy-900">প্যাকেজ রিকোয়েস্ট পাঠান</h2>
-            <p class="text-xs text-slate-500 mt-1">পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান। অ্যাডমিন আপনার সাথে সরাসরি যোগাযোগ করে পেমেন্ট রসিদসহ অনুমোদন দেবেন।</p>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">নতুন বিনিয়োগ</span>
+            <h2 class="text-xl font-extrabold text-navy-900 mt-1">প্যাকেজ রিকোয়েস্ট পাঠান</h2>
+            <p class="text-xs text-slate-500 mt-1">পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান। অ্যাডমিন আপনাকে ব্যাংক/মোবাইল ব্যাংকিং তথ্য দেবেন।</p>
 
             <form action="{{ route('investor.request-package') }}" method="POST" class="mt-5 space-y-4">
                 @csrf
                 <div>
                     <label for="investment_package_id" class="block text-sm font-semibold text-slate-700 mb-1.5">প্যাকেজ নির্বাচন করুন *</label>
-                    <select id="investment_package_id" name="investment_package_id" required
+                    <select id="investment_package_id" name="investment_package_id" required onchange="updatePortalRoiPreview()"
                             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:border-navy-900 outline-none">
                         @foreach($packages as $pkg)
-                            <option value="{{ $pkg->id }}" {{ (string) $selectedPackageId === (string) $pkg->id ? 'selected' : '' }}>
+                            <option value="{{ $pkg->id }}"
+                                    data-min-roi="{{ (float) $pkg->min_roi }}"
+                                    data-max-roi="{{ (float) $pkg->max_roi }}"
+                                    {{ (string) $selectedPackageId === (string) $pkg->id ? 'selected' : '' }}>
                                 {{ $pkg->name }} — {{ $pkg->range_label }} ({{ $pkg->roi_label }})
                             </option>
                         @endforeach
@@ -64,8 +100,14 @@
 
                 <div>
                     <label for="amount" class="block text-sm font-semibold text-slate-700 mb-1.5">বিনিয়োগের পরিমাণ ({{ $currency }}) *</label>
-                    <input id="amount" name="amount" type="number" min="1000" step="500" required value="{{ old('amount', 50000) }}"
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold focus:border-navy-900 outline-none">
+                    <input id="amount" name="amount" type="number" min="1000" step="500" required value="{{ old('amount', 50000) }}" oninput="updatePortalRoiPreview()"
+                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-extrabold text-navy-900 focus:border-navy-900 outline-none">
+                </div>
+
+                <!-- Live ROI Preview -->
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <p class="text-xs font-bold text-emerald-800">সম্ভাব্য মাসিক লাভ (Estimated Monthly ROI):</p>
+                    <p id="portal-roi-preview" class="text-lg font-extrabold text-emerald-950 mt-0.5">—</p>
                 </div>
 
                 <div>
@@ -81,50 +123,153 @@
             </form>
         </div>
 
-        <!-- My Package Requests -->
+        <!-- Right: My Package Requests with Interactive Filter & Payment Submission -->
         <div class="lg:col-span-7 space-y-4">
-            <h2 class="text-xl font-extrabold text-navy-900">আমার প্যাকেজ রিকোয়েস্টসমূহ</h2>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 class="text-xl font-extrabold text-navy-900">আমার প্যাকেজ রিকোয়েস্টসমূহ</h2>
+                <div class="flex flex-wrap gap-1.5">
+                    @foreach(['all' => 'সবগুলো', 'pending' => 'অপেক্ষমান', 'awaiting_payment' => 'পেমেন্ট করুন', 'payment_submitted' => 'যাচাই চলছে', 'approved' => 'অনুমোদিত'] as $fKey => $fLabel)
+                        <button type="button" data-filter="{{ $fKey }}" onclick="filterRequests('{{ $fKey }}')"
+                                class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold transition-colors {{ $fKey === 'all' ? 'bg-navy-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
+                            {{ $fLabel }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
 
             @forelse($requests as $req)
                 @php
                     $statusColors = [
-                        'pending' => 'bg-amber-100 text-amber-800',
+                        'pending' => 'bg-slate-100 text-slate-700',
                         'contacted' => 'bg-sky-100 text-sky-800',
-                        'approved' => 'bg-emerald-100 text-emerald-800',
+                        'awaiting_payment' => 'bg-amber-100 text-amber-800 ring-1 ring-amber-300',
+                        'payment_submitted' => 'bg-indigo-100 text-indigo-800',
+                        'approved' => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300',
                         'rejected' => 'bg-rose-100 text-rose-800',
                     ];
+                    $statusLabels = [
+                        'pending' => 'অপেক্ষমান (Pending)',
+                        'contacted' => 'যোগাযোগ হয়েছে (Contacted)',
+                        'awaiting_payment' => 'পেমেন্ট তথ্য দেওয়া হয়েছে',
+                        'payment_submitted' => 'পেমেন্ট তথ্য জমা হয়েছে',
+                        'approved' => 'অনুমোদিত (Approved)',
+                        'rejected' => 'বাতিল (Rejected)',
+                    ];
                 @endphp
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                <div data-req-status="{{ $req->status }}" class="req-card bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <div>
-                            <h3 class="font-extrabold text-navy-900 text-base">{{ $req->package->name ?? 'Package' }}</h3>
+                            <h3 class="font-extrabold text-navy-900 text-lg">{{ $req->package->name ?? 'Package' }}</h3>
                             <p class="text-xs text-slate-500">{{ $req->created_at->format('d M Y, h:i A') }}</p>
                         </div>
-                        <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase {{ $statusColors[$req->status] ?? 'bg-slate-100 text-slate-700' }}">
-                            {{ $req->status }}
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold {{ $statusColors[$req->status] ?? 'bg-slate-100 text-slate-700' }}">
+                            {{ $statusLabels[$req->status] ?? $req->status }}
                         </span>
                     </div>
 
-                    <div class="flex items-center justify-between bg-slate-50 rounded-xl p-3 text-sm">
-                        <span class="text-slate-600">বিনিয়োগ অ্যামাউন্ট:</span>
-                        <span class="font-extrabold text-navy-900">{{ $currency }}{{ number_format($req->amount, 2) }}</span>
+                    <div class="flex items-center justify-between bg-slate-50 rounded-2xl p-3.5 text-sm">
+                        <span class="text-slate-600 font-medium">বিনিয়োগ অ্যামাউন্ট:</span>
+                        <span class="font-extrabold text-navy-900 text-base">{{ $currency }}{{ number_format($req->amount, 2) }}</span>
                     </div>
 
                     @if($req->member_note)
-                        <p class="text-xs text-slate-600"><span class="font-semibold">আপনার নোট:</span> {{ $req->member_note }}</p>
+                        <p class="text-xs text-slate-600"><span class="font-bold">আপনার নোট:</span> {{ $req->member_note }}</p>
+                    @endif
+
+                    <!-- Admin Provided Bank / Mobile Banking Details -->
+                    @if($req->payment_instructions)
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
+                            <p class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">
+                                🏦 পেমেন্টের জন্য ব্যাংক / মোবাইল ব্যাংকিং তথ্য (Admin Provided)
+                            </p>
+                            <div class="text-sm font-semibold text-slate-800 whitespace-pre-line leading-relaxed">{{ $req->payment_instructions }}</div>
+                        </div>
+                    @endif
+
+                    <!-- Member Submitted Payment Summary -->
+                    @if($req->payment_method)
+                        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1 text-xs">
+                            <p class="font-extrabold text-indigo-900">✓ আপনার জমাকৃত পেমেন্ট তথ্য:</p>
+                            <p><span class="font-semibold">মাধ্যম:</span> {{ $req->payment_method }}</p>
+                            @if($req->member_payment_number)
+                                <p><span class="font-semibold">নম্বর / অ্যাকাউন্ট:</span> {{ $req->member_payment_number }}</p>
+                            @endif
+                            @if($req->member_transaction_id)
+                                <p><span class="font-semibold">Transaction ID:</span> {{ $req->member_transaction_id }}</p>
+                            @endif
+                            @if($req->member_payment_proof_path)
+                                <a href="{{ route('media.show', $req->member_payment_proof_path) }}" target="_blank" class="inline-block mt-1 font-bold text-indigo-700 underline">
+                                    আপলোড করা স্ক্রিনশট/রসিদ দেখুন ↗
+                                </a>
+                            @endif
+                        </div>
+                    @endif
+
+                    <!-- Member Payment Confirmation Form -->
+                    @if(in_array($req->status, ['awaiting_payment', 'contacted', 'payment_submitted']))
+                        <div class="border-t border-slate-100 pt-3">
+                            <button type="button" onclick="document.getElementById('pay-form-{{ $req->id }}').classList.toggle('hidden')"
+                                    class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm transition-colors">
+                                {{ $req->status === 'payment_submitted' ? 'পেমেন্ট তথ্য আপডেট করুন (Update Payment Proof)' : '✓ পেমেন্ট পাঠিয়েছি — তথ্য ও রসিদ জমা দিন (Confirm Payment)' }}
+                            </button>
+
+                            <form id="pay-form-{{ $req->id }}" action="{{ route('investor.confirm-payment', $req) }}" method="POST" enctype="multipart/form-data"
+                                  class="{{ $req->status === 'awaiting_payment' ? '' : 'hidden' }} mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                                @csrf
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">পেমেন্ট মাধ্যম *</label>
+                                        <select name="payment_method" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                                            <option value="bKash" {{ $req->payment_method === 'bKash' ? 'selected' : '' }}>bKash (বিকাশ)</option>
+                                            <option value="Nagad" {{ $req->payment_method === 'Nagad' ? 'selected' : '' }}>Nagad (নগদ)</option>
+                                            <option value="Rocket" {{ $req->payment_method === 'Rocket' ? 'selected' : '' }}>Rocket (রকেট)</option>
+                                            <option value="Bank Transfer" {{ $req->payment_method === 'Bank Transfer' ? 'selected' : '' }}>Bank Transfer (ব্যাংক)</option>
+                                            <option value="Cash" {{ $req->payment_method === 'Cash' ? 'selected' : '' }}>Cash / Office</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">মোবাইল ব্যাংকিং / অ্যাকাউন্ট নম্বর</label>
+                                        <input name="member_payment_number" type="text" value="{{ $req->member_payment_number }}"
+                                               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Transaction ID / Reference</label>
+                                        <input name="member_transaction_id" type="text" value="{{ $req->member_transaction_id }}"
+                                               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" placeholder="TrxID (যেমন: 9K7A2B...)">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">স্ক্রিনশট বা পেমেন্ট রসিদ (Image/PDF)</label>
+                                        <input name="member_payment_proof" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf"
+                                               class="w-full text-xs text-slate-600">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                                    পেমেন্ট কনফার্মেশন পাঠান
+                                </button>
+                            </form>
+                        </div>
                     @endif
 
                     @if($req->admin_note)
-                        <p class="text-xs text-indigo-700 bg-indigo-50 p-2.5 rounded-lg"><span class="font-bold">অ্যাডমিন নোট:</span> {{ $req->admin_note }}</p>
+                        <p class="text-xs text-indigo-800 bg-indigo-50 p-3 rounded-xl"><span class="font-bold">অ্যাডমিন নোট:</span> {{ $req->admin_note }}</p>
                     @endif
 
-                    @if($req->payment_receipt_path)
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-xs font-bold text-emerald-700">✓ পেমেন্ট রসিদ সংযুক্ত করা হয়েছে</span>
-                            <a href="{{ route('media.show', $req->payment_receipt_path) }}" target="_blank"
-                               class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                                রসিদ দেখুন / ডাউনলোড
-                            </a>
+                    <!-- Formal Receipt & Uploaded Receipt -->
+                    @if($req->status === 'approved')
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-emerald-700">✓ পেমেন্ট অনুমোদিত ({{ $req->receipt_number }})</span>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="{{ route('receipt.show', $req) }}" target="_blank"
+                                   class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow">
+                                    📄 অফিসিয়াল রসিদ দেখুন / প্রিন্ট
+                                </a>
+                                @if($req->payment_receipt_path)
+                                    <a href="{{ route('media.show', $req->payment_receipt_path) }}" target="_blank"
+                                       class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                                        সংযুক্ত রসিদ ↗
+                                    </a>
+                                @endif
+                            </div>
                         </div>
                     @endif
                 </div>
@@ -137,3 +282,42 @@
     </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+    const portalCurrency = @json($currency);
+
+    function updatePortalRoiPreview() {
+        const select = document.getElementById('investment_package_id');
+        const amount = parseFloat(document.getElementById('amount')?.value || 0);
+        const out = document.getElementById('portal-roi-preview');
+        if (!select || !out || amount <= 0) return;
+
+        const opt = select.options[select.selectedIndex];
+        const minRoi = parseFloat(opt?.dataset.minRoi || 0);
+        const maxRoi = parseFloat(opt?.dataset.maxRoi || 0);
+
+        const minMonthly = Math.round((amount * minRoi) / 100).toLocaleString('en-IN');
+        const maxMonthly = Math.round((amount * maxRoi) / 100).toLocaleString('en-IN');
+
+        out.textContent = `${portalCurrency}${minMonthly} – ${portalCurrency}${maxMonthly} / মাস (${minRoi}% - ${maxRoi}%)`;
+    }
+
+    function filterRequests(status) {
+        document.querySelectorAll('.filter-tab').forEach(btn => {
+            const active = btn.dataset.filter === status;
+            btn.classList.toggle('bg-navy-900', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('bg-white', !active);
+            btn.classList.toggle('text-slate-600', !active);
+        });
+
+        document.querySelectorAll('.req-card').forEach(card => {
+            const match = status === 'all' || card.dataset.reqStatus === status;
+            card.classList.toggle('hidden', !match);
+        });
+    }
+
+    updatePortalRoiPreview();
+</script>
+@endpush

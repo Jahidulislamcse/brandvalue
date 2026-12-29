@@ -14,9 +14,16 @@ class PackageRequest extends Model
         'member_note',
         'status',
         'admin_note',
+        'payment_instructions',
+        'payment_method',
+        'member_payment_number',
+        'member_transaction_id',
+        'member_payment_proof_path',
         'payment_receipt_path',
         'payment_receipt_original_name',
+        'receipt_number',
         'contacted_at',
+        'payment_submitted_at',
         'approved_at',
     ];
 
@@ -25,6 +32,7 @@ class PackageRequest extends Model
         return [
             'amount' => 'decimal:2',
             'contacted_at' => 'datetime',
+            'payment_submitted_at' => 'datetime',
             'approved_at' => 'datetime',
         ];
     }
