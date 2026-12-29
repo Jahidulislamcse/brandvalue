@@ -139,47 +139,57 @@
                     </a>
                 </div>
 
-                <!-- 1-Click Send Saved Payment Options -->
+                <!-- Multi-Select & 1-Click Send Saved Payment Options -->
                 @if(isset($paymentOptions) && $paymentOptions->isNotEmpty())
-                    <div class="space-y-2 pb-2 border-b border-amber-200/80">
-                        <p class="text-[11px] font-bold text-amber-900">1-Click Send Saved Option:</p>
-                        <div class="flex flex-wrap gap-2">
-                            @foreach($paymentOptions as $opt)
-                                @php
-                                    $optColor = [
-                                        'bkash' => 'bg-pink-600 hover:bg-pink-700 text-white',
-                                        'nagad' => 'bg-orange-600 hover:bg-orange-700 text-white',
-                                        'rocket' => 'bg-purple-600 hover:bg-purple-700 text-white',
-                                        'bank' => 'bg-sky-700 hover:bg-sky-800 text-white',
-                                        'cash' => 'bg-emerald-700 hover:bg-emerald-800 text-white',
-                                        'other' => 'bg-slate-700 hover:bg-slate-800 text-white',
-                                    ][$opt->type] ?? 'bg-slate-700 hover:bg-slate-800 text-white';
-                                @endphp
-                                <form action="{{ route('admin.requests.payment-info', $req) }}" method="POST" class="inline">
-                                    @csrf
-                                    <input type="hidden" name="payment_option_id" value="{{ $opt->id }}">
-                                    <button type="submit" title="{{ $opt->details }}"
-                                            class="px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition-colors {{ $optColor }}">
-                                        Send {{ $opt->name }}
-                                    </button>
-                                </form>
-                            @endforeach
+                    @php
+                        $alreadySentIds = collect($req->sent_payment_option_ids ?? [])->map(fn ($id) => (int) $id)->all();
+                    @endphp
+                    <div class="space-y-2.5 pb-3 border-b border-amber-200/80">
+                        <p class="text-[11px] font-bold text-amber-900">Select one or multiple payment methods to send:</p>
 
-                            @if($paymentOptions->count() > 1)
-                                <form action="{{ route('admin.requests.payment-info', $req) }}" method="POST" class="inline">
-                                    @csrf
-                                    <input type="hidden" name="send_all_options" value="1">
-                                    <button type="submit"
-                                            class="px-3 py-1.5 rounded-xl bg-[#0b1d3a] hover:bg-[#102a4e] text-amber-400 text-xs font-extrabold shadow-sm transition-colors">
+                        <form action="{{ route('admin.requests.payment-info', $req) }}" method="POST" class="space-y-2.5">
+                            @csrf
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($paymentOptions as $opt)
+                                    @php
+                                        $isChecked = in_array((int) $opt->id, $alreadySentIds, true);
+                                        $optTypeBadge = [
+                                            'bkash' => 'bg-pink-100 text-pink-800',
+                                            'nagad' => 'bg-orange-100 text-orange-800',
+                                            'rocket' => 'bg-purple-100 text-purple-800',
+                                            'bank' => 'bg-sky-100 text-sky-800',
+                                            'cash' => 'bg-emerald-100 text-emerald-800',
+                                            'other' => 'bg-slate-200 text-slate-700',
+                                        ][$opt->type] ?? 'bg-slate-200 text-slate-700';
+                                    @endphp
+                                    <label title="{{ $opt->details }}"
+                                           class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-amber-300 hover:border-[#0b1d3a] cursor-pointer select-none shadow-sm transition-colors">
+                                        <input type="checkbox" name="payment_option_ids[]" value="{{ $opt->id }}"
+                                               {{ $isChecked ? 'checked' : '' }}
+                                               class="rounded border-slate-300 text-[#0b1d3a] focus:ring-[#0b1d3a]">
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase {{ $optTypeBadge }}">{{ $opt->type }}</span>
+                                        <span class="text-xs font-bold text-slate-800">{{ $opt->name }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="submit"
+                                        class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-colors">
+                                    ✓ Send Selected Option(s)
+                                </button>
+                                @if($paymentOptions->count() > 1)
+                                    <button type="submit" name="send_all_options" value="1"
+                                            class="px-4 py-1.5 rounded-xl bg-[#0b1d3a] hover:bg-[#102a4e] text-amber-400 text-xs font-extrabold shadow-sm transition-colors">
                                         Send All Options ({{ $paymentOptions->count() }})
                                     </button>
-                                </form>
-                            @endif
-                        </div>
+                                @endif
+                            </div>
+                        </form>
                     </div>
                 @else
                     <p class="text-[11px] text-amber-800">
-                        Tip: <a href="{{ route('admin.payment-options.index') }}" class="font-bold underline">Create saved Payment Options</a> to send your bKash, Nagad, or Bank details in 1 click.
+                        Tip: <a href="{{ route('admin.payment-options.index') }}" class="font-bold underline">Create saved Payment Options</a> to send one or multiple payment methods in 1 click.
                     </p>
                 @endif
 

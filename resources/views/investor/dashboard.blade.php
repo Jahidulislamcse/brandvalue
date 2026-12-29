@@ -231,23 +231,32 @@
                             ->map(fn ($id) => ($paymentOptionsMap ?? collect())->get($id))
                             ->filter()
                             ->values();
-                        $defaultMethod = $req->payment_method ?: ($sentOptions->first()->name ?? 'bKash');
+                        $inferredMethod = null;
+                        if ($sentOptions->isEmpty() && !empty($req->payment_instructions)) {
+                            $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $req->payment_instructions))));
+                            $inferredMethod = $lines[0] ?? 'Admin Provided Payment';
+                        }
+                        $hasMultipleOptions = $sentOptions->count() > 1;
+                        $defaultMethod = $req->payment_method
+                            ?: ($sentOptions->first()->name ?? $inferredMethod ?? 'Payment');
                     @endphp
 
-                    <!-- Admin Provided Bank / Mobile Banking Details (Selectable Cards if options were sent) -->
+                    <!-- Admin Provided Bank / Mobile Banking Details -->
                     @if($sentOptions->isNotEmpty())
                         <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">
-                                    🏦 ১. যে মাধ্যমে পেমেন্ট করবেন তা নির্বাচন করুন ও তথ্য কপি করুন
+                                    {{ $hasMultipleOptions ? '🏦 ১. যে মাধ্যমে পেমেন্ট করবেন তা নির্বাচন করুন ও তথ্য কপি করুন' : '🏦 ১. এই পেমেন্ট তথ্যে টাকা পাঠান ও তথ্য কপি করুন' }}
                                 </p>
-                                <span class="text-[11px] font-semibold text-amber-800">{{ $sentOptions->count() }} টি অপশন</span>
+                                @if($hasMultipleOptions)
+                                    <span class="text-[11px] font-semibold text-amber-800">{{ $sentOptions->count() }} টি অপশন</span>
+                                @endif
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 {{ $hasMultipleOptions ? 'sm:grid-cols-2' : '' }} gap-3">
                                 @foreach($sentOptions as $oIdx => $opt)
                                     @php
-                                        $isSelected = $defaultMethod === $opt->name || ($oIdx === 0 && !$req->payment_method);
+                                        $isSelected = !$hasMultipleOptions || $defaultMethod === $opt->name || ($oIdx === 0 && !$req->payment_method);
                                         $optBadge = [
                                             'bkash' => 'bg-pink-600 text-white',
                                             'nagad' => 'bg-orange-600 text-white',
@@ -259,14 +268,14 @@
                                     @endphp
                                     <div data-pay-opt-card="{{ $req->id }}"
                                          data-opt-name="{{ $opt->name }}"
-                                         onclick="selectPaymentOption({{ $req->id }}, @js($opt->name), this)"
-                                         class="pay-opt-card-{{ $req->id }} cursor-pointer rounded-2xl p-3.5 bg-white border-2 transition-all space-y-2 {{ $isSelected ? 'border-emerald-500 ring-2 ring-emerald-200 shadow-md' : 'border-slate-200 hover:border-amber-400' }}">
+                                         @if($hasMultipleOptions) onclick="selectPaymentOption({{ $req->id }}, @js($opt->name), this)" @endif
+                                         class="pay-opt-card-{{ $req->id }} {{ $hasMultipleOptions ? 'cursor-pointer' : '' }} rounded-2xl p-3.5 bg-white border-2 transition-all space-y-2 {{ $isSelected ? 'border-emerald-500 ring-2 ring-emerald-200 shadow-md' : 'border-slate-200 hover:border-amber-400' }}">
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase {{ $optBadge }}">
                                                 {{ $opt->type }}
                                             </span>
                                             <span class="pay-opt-check text-[11px] font-extrabold text-emerald-700 {{ $isSelected ? '' : 'hidden' }}">
-                                                ✓ নির্বাচিত
+                                                ✓ {{ $hasMultipleOptions ? 'নির্বাচিত' : 'নির্ধারিত মাধ্যম' }}
                                             </span>
                                         </div>
                                         <p class="text-sm font-extrabold text-navy-900">{{ $opt->name }}</p>
@@ -313,7 +322,7 @@
                         </div>
                     @endif
 
-                    <!-- Easy Receipt-Only Confirmation Form -->
+                    <!-- Easy Receipt-Only Confirmation Form (Locked method when only 1 method was sent) -->
                     @if(in_array($req->status, ['awaiting_payment', 'contacted', 'payment_submitted']))
                         <div class="border-t border-slate-100 pt-3">
                             <button type="button" onclick="document.getElementById('pay-form-{{ $req->id }}').classList.toggle('hidden')"
@@ -325,24 +334,11 @@
                                   class="{{ $req->status === 'awaiting_payment' ? '' : 'hidden' }} mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                                 @csrf
 
-                                @if($sentOptions->isNotEmpty())
-                                    <input type="hidden" id="selected-method-{{ $req->id }}" name="payment_method" value="{{ $defaultMethod }}">
-                                    <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-xl border border-slate-200">
-                                        <span class="text-slate-500 font-semibold">নির্বাচিত পেমেন্ট মাধ্যম:</span>
-                                        <span id="selected-method-label-{{ $req->id }}" class="font-extrabold text-emerald-700">{{ $defaultMethod }}</span>
-                                    </div>
-                                @else
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">পেমেন্ট মাধ্যম *</label>
-                                        <select name="payment_method" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-                                            <option value="bKash" {{ $req->payment_method === 'bKash' ? 'selected' : '' }}>bKash (বিকাশ)</option>
-                                            <option value="Nagad" {{ $req->payment_method === 'Nagad' ? 'selected' : '' }}>Nagad (নগদ)</option>
-                                            <option value="Rocket" {{ $req->payment_method === 'Rocket' ? 'selected' : '' }}>Rocket (রকেট)</option>
-                                            <option value="Bank Transfer" {{ $req->payment_method === 'Bank Transfer' ? 'selected' : '' }}>Bank Transfer (ব্যাংক)</option>
-                                            <option value="Cash" {{ $req->payment_method === 'Cash' ? 'selected' : '' }}>Cash / Office</option>
-                                        </select>
-                                    </div>
-                                @endif
+                                <input type="hidden" id="selected-method-{{ $req->id }}" name="payment_method" value="{{ $defaultMethod }}">
+                                <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-xl border border-slate-200">
+                                    <span class="text-slate-500 font-semibold">{{ $hasMultipleOptions ? 'নির্বাচিত পেমেন্ট মাধ্যম:' : 'নির্ধারিত পেমেন্ট মাধ্যম:' }}</span>
+                                    <span id="selected-method-label-{{ $req->id }}" class="font-extrabold text-emerald-700">{{ $defaultMethod }}</span>
+                                </div>
 
                                 <!-- Primary Receipt Upload -->
                                 <div class="p-3.5 rounded-xl bg-white border-2 border-dashed border-emerald-300 space-y-1.5">
@@ -350,7 +346,7 @@
                                         পেমেন্ট রসিদ বা স্ক্রিনশট আপলোড করুন (Image / PDF) *
                                     </label>
                                     <input name="member_payment_proof" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                           {{ $sentOptions->isNotEmpty() && !$req->member_payment_proof_path ? 'required' : '' }}
+                                           {{ !$req->member_payment_proof_path ? 'required' : '' }}
                                            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-emerald-600 file:text-white cursor-pointer">
                                     <p class="text-[11px] text-slate-500">শুধু রসিদ/স্ক্রিনশট দিলেই হবে — আর কিছু লেখা বাধ্যতামূলক নয়।</p>
                                 </div>

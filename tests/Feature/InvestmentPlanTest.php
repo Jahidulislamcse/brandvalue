@@ -285,20 +285,27 @@ class InvestmentPlanTest extends TestCase
             'status' => 'pending',
         ]);
 
-        // Admin sees 1-click button on /admin/requests and clicks it
-        $this->get('/admin/requests')->assertStatus(200)->assertSee('Send bKash Personal')->assertSee('Send All Options (2)');
+        // Admin sees multi-select option checkboxes on /admin/requests and sends specific subset
+        $this->get('/admin/requests')->assertStatus(200)->assertSee('Send Selected Option(s)')->assertSee('Send All Options (2)');
 
+        // Send only 1 option -> member portal locks payment_method with NO <select name="payment_method">
         $this->post("/admin/requests/{$pkgReq->id}/payment-info", [
-            'payment_option_id' => $bkash->id,
+            'payment_option_ids' => [$bkash->id],
         ])->assertRedirect();
 
         $pkgReq->refresh();
         $this->assertEquals('awaiting_payment', $pkgReq->status);
-        $this->assertStringContainsString('01711000000', $pkgReq->payment_instructions);
+        $this->assertEquals([$bkash->id], $pkgReq->sent_payment_option_ids);
 
-        // Send all active options in 1 click
-        $this->post("/admin/requests/{$pkgReq->id}/payment-info", [
-            'send_all_options' => 1,
+        $this->actingAs($member)->get('/investor/dashboard')
+            ->assertStatus(200)
+            ->assertSee('নির্ধারিত মাধ্যম')
+            ->assertDontSee('name="payment_method" required');
+
+        // Send both options (multiple selected) -> member sees selectable cards
+        $nagad = PaymentOption::where('name', 'Nagad Merchant')->first();
+        $this->actingAs($admin)->post("/admin/requests/{$pkgReq->id}/payment-info", [
+            'payment_option_ids' => [$bkash->id, $nagad->id],
         ])->assertRedirect();
 
         $pkgReq->refresh();
@@ -311,6 +318,19 @@ class InvestmentPlanTest extends TestCase
             ->assertStatus(200)
             ->assertSee('bKash Personal')
             ->assertSee('Nagad Merchant');
+
+        // Legacy custom instruction (sent_payment_option_ids = null) also locks first line & hides dropdown
+        $legacyReq = PackageRequest::create([
+            'user_id' => $member->id,
+            'investment_package_id' => $pkg->id,
+            'amount' => 15000,
+            'payment_instructions' => "Islami bank\nAcc: 2050 2424",
+            'status' => 'awaiting_payment',
+        ]);
+        $this->actingAs($member)->get('/investor/dashboard')
+            ->assertStatus(200)
+            ->assertSee('Islami bank')
+            ->assertDontSee('name="payment_method" required');
 
         Storage::fake('public');
         $receiptOnly = UploadedFile::fake()->image('only-receipt.png');

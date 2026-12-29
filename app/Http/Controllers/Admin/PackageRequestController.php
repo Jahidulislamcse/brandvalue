@@ -47,6 +47,14 @@ class PackageRequestController extends Controller
             }
             $instructions = $options->map(fn ($o) => $o->formattedText())->implode("\n\n");
             $sentIds = $options->pluck('id')->values()->all();
+        } elseif ($request->filled('payment_option_ids') && is_array($request->input('payment_option_ids'))) {
+            $ids = array_values(array_filter(array_map('intval', $request->input('payment_option_ids'))));
+            $options = PaymentOption::whereIn('id', $ids)->orderBy('sort_order')->orderBy('id')->get();
+            if ($options->isEmpty()) {
+                return back()->withErrors(['payment_instructions' => 'Please select at least one payment option.']);
+            }
+            $instructions = $options->map(fn ($o) => $o->formattedText())->implode("\n\n");
+            $sentIds = $options->pluck('id')->values()->all();
         } elseif ($request->filled('payment_option_id')) {
             $option = PaymentOption::findOrFail($request->input('payment_option_id'));
             $instructions = $option->formattedText();
@@ -66,7 +74,7 @@ class PackageRequestController extends Controller
             'status' => 'awaiting_payment',
         ]);
 
-        return back()->with('success', 'Bank / Mobile Banking payment details sent to member portal in 1 click.');
+        return back()->with('success', 'Selected payment option(s) sent to member portal.');
     }
 
     public function approve(Request $request, PackageRequest $packageRequest): RedirectResponse
