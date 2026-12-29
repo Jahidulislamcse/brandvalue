@@ -1213,11 +1213,65 @@
         document.querySelectorAll('.reveal-3d').forEach(el => el.classList.add('is-visible'));
     }
 
-    // Mobile Sibling Card Slider Indicator Dots
+    // Mobile Sibling Card Slider Indicator Dots + Touch-Aware Auto-Slide
     document.querySelectorAll('.mobile-slider[data-dots]').forEach(slider => {
         const dotsWrap = document.getElementById(slider.dataset.dots);
         const cards = slider.querySelectorAll(':scope > .slide-card');
         if (!dotsWrap || cards.length <= 1) return;
+
+        let activeIdx = 0;
+        let autoTimer = null;
+        let resumeTimeout = null;
+        let isTouching = false;
+        let isInView = false;
+
+        function updateDots(idx) {
+            activeIdx = idx;
+            dotsWrap.querySelectorAll('button').forEach((d, i) => {
+                d.classList.toggle('w-6', i === activeIdx);
+                d.classList.toggle('bg-navy-900', i === activeIdx);
+                d.classList.toggle('w-2', i !== activeIdx);
+                d.classList.toggle('bg-slate-300', i !== activeIdx);
+            });
+        }
+
+        function slideToCard(idx, smooth = true) {
+            const target = cards[idx];
+            if (!target) return;
+            const left = target.offsetLeft - (slider.clientWidth - target.offsetWidth) / 2;
+            slider.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
+            updateDots(idx);
+        }
+
+        function stopAutoSlide() {
+            if (autoTimer) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+            }
+            if (resumeTimeout) {
+                clearTimeout(resumeTimeout);
+                resumeTimeout = null;
+            }
+        }
+
+        function startAutoSlide(initialDelay = 900) {
+            stopAutoSlide();
+            if (window.innerWidth >= 768 || isTouching || !isInView) return;
+
+            resumeTimeout = setTimeout(() => {
+                if (window.innerWidth >= 768 || isTouching || !isInView) return;
+                // First step quickly (< 1s hold)
+                slideToCard((activeIdx + 1) % cards.length);
+                // Then continue smoothly
+                autoTimer = setInterval(() => {
+                    if (window.innerWidth >= 768 || isTouching || !isInView) {
+                        stopAutoSlide();
+                        return;
+                    }
+                    slideToCard((activeIdx + 1) % cards.length);
+                }, 2600);
+            }, initialDelay);
+        }
 
         cards.forEach((card, i) => {
             const dot = document.createElement('button');
@@ -1225,31 +1279,70 @@
             dot.setAttribute('aria-label', `Card ${i + 1}`);
             dot.className = `h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-6 bg-navy-900' : 'w-2 bg-slate-300'}`;
             dot.addEventListener('click', () => {
-                card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                stopAutoSlide();
+                slideToCard(i);
+                startAutoSlide(1500);
             });
             dotsWrap.appendChild(dot);
         });
 
-        const dots = dotsWrap.querySelectorAll('button');
         slider.addEventListener('scroll', () => {
             const center = slider.scrollLeft + slider.clientWidth / 2;
-            let activeIdx = 0;
+            let nearest = 0;
             let minDiff = Infinity;
             cards.forEach((card, i) => {
                 const cardCenter = card.offsetLeft + card.offsetWidth / 2;
                 const diff = Math.abs(center - cardCenter);
                 if (diff < minDiff) {
                     minDiff = diff;
-                    activeIdx = i;
+                    nearest = i;
                 }
             });
-            dots.forEach((d, i) => {
-                d.classList.toggle('w-6', i === activeIdx);
-                d.classList.toggle('bg-navy-900', i === activeIdx);
-                d.classList.toggle('w-2', i !== activeIdx);
-                d.classList.toggle('bg-slate-300', i !== activeIdx);
-            });
+            updateDots(nearest);
         }, { passive: true });
+
+        // Pause immediately when user touches/holds, resume after release
+        const onHoldStart = () => {
+            isTouching = true;
+            stopAutoSlide();
+        };
+        const onHoldEnd = () => {
+            isTouching = false;
+            startAutoSlide(900);
+        };
+
+        slider.addEventListener('touchstart', onHoldStart, { passive: true });
+        slider.addEventListener('pointerdown', onHoldStart, { passive: true });
+        slider.addEventListener('touchend', onHoldEnd, { passive: true });
+        slider.addEventListener('touchcancel', onHoldEnd, { passive: true });
+        slider.addEventListener('pointerup', onHoldEnd, { passive: true });
+        slider.addEventListener('pointercancel', onHoldEnd, { passive: true });
+
+        // Only auto-slide while the slider is visible on screen
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    isInView = entry.isIntersecting;
+                    if (isInView) {
+                        startAutoSlide(900);
+                    } else {
+                        stopAutoSlide();
+                    }
+                });
+            }, { threshold: 0.4 });
+            io.observe(slider);
+        } else {
+            isInView = true;
+            startAutoSlide(900);
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                stopAutoSlide();
+            } else if (isInView && !isTouching) {
+                startAutoSlide(900);
+            }
+        });
     });
 </script>
 @endpush
