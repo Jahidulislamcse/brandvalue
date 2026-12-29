@@ -81,9 +81,6 @@
                         <input id="attachment" name="attachment" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.txt"
                                class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-navy-900 file:text-white hover:file:bg-navy-800 cursor-pointer">
                         <p class="text-xs text-slate-500 mt-2">Supported: JPG, PNG, GIF, WEBP, PDF, DOC, DOCX, XLS, XLSX, TXT</p>
-                        <div id="preview-box" class="hidden mt-4">
-                            <img id="preview-img" src="" alt="Preview" class="max-h-48 mx-auto rounded-lg shadow border border-slate-200">
-                        </div>
                     </div>
                 </div>
 
@@ -132,25 +129,3 @@
     </div>
 </section>
 @endsection
-
-@push('scripts')
-<script>
-    document.getElementById('attachment')?.addEventListener('change', function (e) {
-        const file = e.target.files[0];
-        const previewBox = document.getElementById('preview-box');
-        const previewImg = document.getElementById('preview-img');
-
-        if (file && file.type.startsWith('image/')) {
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-                previewImg.src = ev.target.result;
-                previewBox.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        } else {
-            previewBox.classList.add('hidden');
-            previewImg.src = '';
-        }
-    });
-</script>
-@endpush

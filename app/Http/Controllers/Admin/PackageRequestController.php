@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PackageRequest;
+use App\Models\PaymentOption;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -18,8 +19,9 @@ class PackageRequestController extends Controller
             ->paginate(20);
 
         $pendingCount = PackageRequest::whereIn('status', ['pending', 'payment_submitted'])->count();
+        $paymentOptions = PaymentOption::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
 
-        return view('admin.requests', compact('requests', 'pendingCount'));
+        return view('admin.requests', compact('requests', 'pendingCount', 'paymentOptions'));
     }
 
     public function markContacted(Request $request, PackageRequest $packageRequest): RedirectResponse
@@ -35,19 +37,32 @@ class PackageRequestController extends Controller
 
     public function providePaymentInfo(Request $request, PackageRequest $packageRequest): RedirectResponse
     {
-        $validated = $request->validate([
-            'payment_instructions' => ['required', 'string', 'max:2000'],
-            'admin_note' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $instructions = null;
+
+        if ($request->boolean('send_all_options')) {
+            $options = PaymentOption::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+            if ($options->isEmpty()) {
+                return back()->withErrors(['payment_instructions' => 'No active payment options found. Please create one first.']);
+            }
+            $instructions = $options->map(fn ($o) => $o->formattedText())->implode("\n\n");
+        } elseif ($request->filled('payment_option_id')) {
+            $option = PaymentOption::findOrFail($request->input('payment_option_id'));
+            $instructions = $option->formattedText();
+        } else {
+            $validated = $request->validate([
+                'payment_instructions' => ['required', 'string', 'max:2000'],
+            ]);
+            $instructions = $validated['payment_instructions'];
+        }
 
         $packageRequest->update([
-            'payment_instructions' => $validated['payment_instructions'],
-            'admin_note' => $validated['admin_note'] ?? $packageRequest->admin_note,
+            'payment_instructions' => $instructions,
+            'admin_note' => $request->input('admin_note') ?? $packageRequest->admin_note,
             'contacted_at' => $packageRequest->contacted_at ?? now(),
             'status' => 'awaiting_payment',
         ]);
 
-        return back()->with('success', 'Bank / Mobile Banking payment details sent to member portal.');
+        return back()->with('success', 'Bank / Mobile Banking payment details sent to member portal in 1 click.');
     }
 
     public function approve(Request $request, PackageRequest $packageRequest): RedirectResponse

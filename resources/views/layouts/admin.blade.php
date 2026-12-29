@@ -77,6 +77,11 @@
                 @endif
             </a>
 
+            <a href="{{ route('admin.payment-options.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-colors {{ request()->routeIs('admin.payment-options.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold shadow' : 'text-slate-200 hover:bg-white/10' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                <span>Payment Options</span>
+            </a>
+
             <a href="{{ route('admin.messages.index') }}" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl transition-colors {{ request()->routeIs('admin.messages.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold shadow' : 'text-slate-200 hover:bg-white/10' }}">
                 <span class="flex items-center gap-3">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -212,6 +217,7 @@
             }
         }
     </script>
+    @include('partials.image-preview-script')
     @stack('scripts')
 </body>
 </html>

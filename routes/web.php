@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PackageRequestController;
+use App\Http\Controllers\Admin\PaymentOptionController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\RankController;
 use App\Http\Controllers\Admin\SettingController;
@@ -104,6 +105,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/requests/{packageRequest}/payment-info', [PackageRequestController::class, 'providePaymentInfo'])->name('requests.payment-info');
         Route::post('/requests/{packageRequest}/approve', [PackageRequestController::class, 'approve'])->name('requests.approve');
         Route::patch('/requests/{packageRequest}/reject', [PackageRequestController::class, 'reject'])->name('requests.reject');
+
+        // Reusable Payment Options (1-Click Send)
+        Route::get('/payment-options', [PaymentOptionController::class, 'index'])->name('payment-options.index');
+        Route::post('/payment-options', [PaymentOptionController::class, 'store'])->name('payment-options.store');
+        Route::put('/payment-options/{paymentOption}', [PaymentOptionController::class, 'update'])->name('payment-options.update');
+        Route::delete('/payment-options/{paymentOption}', [PaymentOptionController::class, 'destroy'])->name('payment-options.destroy');
 
         // Visitor Contact Messages & Attachments
         Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');

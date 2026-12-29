@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\ContactMessage;
 use App\Models\InvestmentPackage;
 use App\Models\PackageRequest;
+use App\Models\PaymentOption;
 use App\Models\PhoneOtp;
 use App\Models\SiteSetting;
 use App\Models\User;
@@ -238,5 +239,70 @@ class InvestmentPlanTest extends TestCase
             ->assertSee($pkgRequest->receipt_number)
             ->assertSee('Official Payment Receipt')
             ->assertSee('TRX998877');
+    }
+
+    public function test_admin_can_create_payment_options_and_send_in_one_click(): void
+    {
+        $admin = User::where('email', 'admin@brandvalue.com')->first();
+        $this->actingAs($admin);
+
+        // Create two reusable payment options
+        $this->post('/admin/payment-options', [
+            'name' => 'bKash Personal',
+            'type' => 'bkash',
+            'details' => 'Send Money to 01711000000',
+            'is_active' => 1,
+            'sort_order' => 1,
+        ])->assertRedirect();
+
+        $this->post('/admin/payment-options', [
+            'name' => 'Nagad Merchant',
+            'type' => 'nagad',
+            'details' => 'Payment to 01811000000',
+            'is_active' => 1,
+            'sort_order' => 2,
+        ])->assertRedirect();
+
+        $bkash = PaymentOption::where('name', 'bKash Personal')->first();
+        $this->assertNotNull($bkash);
+
+        $this->get('/admin/payment-options')->assertStatus(200)->assertSee('bKash Personal')->assertSee('Nagad Merchant');
+
+        // Create a member & package request
+        $member = User::create([
+            'name' => 'Karim',
+            'phone' => '8801911223344',
+            'password' => bcrypt('secret123'),
+            'phone_verified_at' => now(),
+            'is_admin' => false,
+            'is_active' => true,
+        ]);
+        $pkg = InvestmentPackage::first();
+        $pkgReq = PackageRequest::create([
+            'user_id' => $member->id,
+            'investment_package_id' => $pkg->id,
+            'amount' => 25000,
+            'status' => 'pending',
+        ]);
+
+        // Admin sees 1-click button on /admin/requests and clicks it
+        $this->get('/admin/requests')->assertStatus(200)->assertSee('Send bKash Personal')->assertSee('Send All Options (2)');
+
+        $this->post("/admin/requests/{$pkgReq->id}/payment-info", [
+            'payment_option_id' => $bkash->id,
+        ])->assertRedirect();
+
+        $pkgReq->refresh();
+        $this->assertEquals('awaiting_payment', $pkgReq->status);
+        $this->assertStringContainsString('01711000000', $pkgReq->payment_instructions);
+
+        // Send all active options in 1 click
+        $this->post("/admin/requests/{$pkgReq->id}/payment-info", [
+            'send_all_options' => 1,
+        ])->assertRedirect();
+
+        $pkgReq->refresh();
+        $this->assertStringContainsString('01711000000', $pkgReq->payment_instructions);
+        $this->assertStringContainsString('01811000000', $pkgReq->payment_instructions);
     }
 }

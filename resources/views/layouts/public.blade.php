@@ -205,6 +205,7 @@
             document.getElementById('mobile-menu')?.classList.toggle('hidden');
         });
     </script>
+    @include('partials.image-preview-script')
     @stack('scripts')
 </body>
 </html>

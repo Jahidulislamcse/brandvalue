@@ -128,40 +128,92 @@
                 </div>
             @endif
 
-            <!-- Step 1: Admin Provide Bank / Mobile Banking Info -->
-            <form action="{{ route('admin.requests.payment-info', $req) }}" method="POST"
-                  class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
-                @csrf
+            <!-- Step 1: Admin Provide Bank / Mobile Banking Info (1-Click Saved Options + Manual) -->
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <label class="text-xs font-extrabold text-amber-900 uppercase">
                         1. Send Bank / Mobile Banking Details to Member
                     </label>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="insertTemplate('pi-input-{{ $req->id }}', 'bKash Personal/Merchant: \nReference: {{ $req->user->phone }}')"
-                                class="px-2 py-0.5 rounded bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">+ bKash Template</button>
-                        <button type="button" onclick="insertTemplate('pi-input-{{ $req->id }}', 'Nagad Personal/Merchant: \nReference: {{ $req->user->phone }}')"
-                                class="px-2 py-0.5 rounded bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">+ Nagad Template</button>
-                        <button type="button" onclick="insertTemplate('pi-input-{{ $req->id }}', 'Bank Name: \nBranch: \nAccount Name: \nAccount Number: ')"
-                                class="px-2 py-0.5 rounded bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">+ Bank Template</button>
-                    </div>
+                    <a href="{{ route('admin.payment-options.index') }}" class="text-[11px] font-bold text-indigo-700 hover:underline">
+                        + Manage Saved Payment Options
+                    </a>
                 </div>
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-                    <div class="lg:col-span-6">
-                        <textarea id="pi-input-{{ $req->id }}" name="payment_instructions" rows="2" required
-                                  placeholder="Enter your Bank / bKash / Nagad / Rocket account details..."
-                                  class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs">{{ $req->payment_instructions }}</textarea>
+
+                <!-- 1-Click Send Saved Payment Options -->
+                @if(isset($paymentOptions) && $paymentOptions->isNotEmpty())
+                    <div class="space-y-2 pb-2 border-b border-amber-200/80">
+                        <p class="text-[11px] font-bold text-amber-900">1-Click Send Saved Option:</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach($paymentOptions as $opt)
+                                @php
+                                    $optColor = [
+                                        'bkash' => 'bg-pink-600 hover:bg-pink-700 text-white',
+                                        'nagad' => 'bg-orange-600 hover:bg-orange-700 text-white',
+                                        'rocket' => 'bg-purple-600 hover:bg-purple-700 text-white',
+                                        'bank' => 'bg-sky-700 hover:bg-sky-800 text-white',
+                                        'cash' => 'bg-emerald-700 hover:bg-emerald-800 text-white',
+                                        'other' => 'bg-slate-700 hover:bg-slate-800 text-white',
+                                    ][$opt->type] ?? 'bg-slate-700 hover:bg-slate-800 text-white';
+                                @endphp
+                                <form action="{{ route('admin.requests.payment-info', $req) }}" method="POST" class="inline">
+                                    @csrf
+                                    <input type="hidden" name="payment_option_id" value="{{ $opt->id }}">
+                                    <button type="submit" title="{{ $opt->details }}"
+                                            class="px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition-colors {{ $optColor }}">
+                                        Send {{ $opt->name }}
+                                    </button>
+                                </form>
+                            @endforeach
+
+                            @if($paymentOptions->count() > 1)
+                                <form action="{{ route('admin.requests.payment-info', $req) }}" method="POST" class="inline">
+                                    @csrf
+                                    <input type="hidden" name="send_all_options" value="1">
+                                    <button type="submit"
+                                            class="px-3 py-1.5 rounded-xl bg-[#0b1d3a] hover:bg-[#102a4e] text-amber-400 text-xs font-extrabold shadow-sm transition-colors">
+                                        Send All Options ({{ $paymentOptions->count() }})
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
                     </div>
-                    <div class="lg:col-span-3">
-                        <input name="admin_note" type="text" value="{{ $req->admin_note }}" placeholder="Optional note to member"
-                               class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs">
+                @else
+                    <p class="text-[11px] text-amber-800">
+                        Tip: <a href="{{ route('admin.payment-options.index') }}" class="font-bold underline">Create saved Payment Options</a> to send your bKash, Nagad, or Bank details in 1 click.
+                    </p>
+                @endif
+
+                <form action="{{ route('admin.requests.payment-info', $req) }}" method="POST" class="space-y-2">
+                    @csrf
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-600">Or send custom details manually:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="insertTemplate('pi-input-{{ $req->id }}', 'bKash Personal/Merchant: \nReference: {{ $req->user->phone }}')"
+                                    class="px-2 py-0.5 rounded bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">+ bKash Template</button>
+                            <button type="button" onclick="insertTemplate('pi-input-{{ $req->id }}', 'Nagad Personal/Merchant: \nReference: {{ $req->user->phone }}')"
+                                    class="px-2 py-0.5 rounded bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">+ Nagad Template</button>
+                            <button type="button" onclick="insertTemplate('pi-input-{{ $req->id }}', 'Bank Name: \nBranch: \nAccount Name: \nAccount Number: ')"
+                                    class="px-2 py-0.5 rounded bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">+ Bank Template</button>
+                        </div>
                     </div>
-                    <div class="lg:col-span-3">
-                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs">
-                            Send Payment Details
-                        </button>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                        <div class="lg:col-span-6">
+                            <textarea id="pi-input-{{ $req->id }}" name="payment_instructions" rows="2" required
+                                      placeholder="Enter your Bank / bKash / Nagad / Rocket account details..."
+                                      class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs">{{ $req->payment_instructions }}</textarea>
+                        </div>
+                        <div class="lg:col-span-3">
+                            <input name="admin_note" type="text" value="{{ $req->admin_note }}" placeholder="Optional note to member"
+                                   class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs">
+                        </div>
+                        <div class="lg:col-span-3">
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs">
+                                Send Payment Details
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </form>
+                </form>
+            </div>
 
             <!-- Step 2: Member Submitted Payment Proof -->
             @if($req->payment_method)

@@ -279,6 +279,7 @@
             }
         }
     </script>
+    @include('partials.image-preview-script')
     @stack('scripts')
 </body>
 </html>
