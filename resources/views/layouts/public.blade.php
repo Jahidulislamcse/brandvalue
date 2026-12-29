@@ -90,6 +90,27 @@
             animation: reveal3d 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
+        /* 3D Raised Bumping Voice Overview CTA */
+        @keyframes btnBump3d {
+            0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 8px 0 #b45309, 0 14px 28px rgba(245, 158, 11, 0.42); }
+            50% { transform: translateY(-5px) scale(1.03); box-shadow: 0 13px 0 #b45309, 0 22px 38px rgba(245, 158, 11, 0.58); }
+        }
+        .btn-voice-3d {
+            position: relative;
+            animation: btnBump3d 2.1s ease-in-out infinite;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn-voice-3d:hover {
+            animation-play-state: paused;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 11px 0 #b45309, 0 18px 34px rgba(245, 158, 11, 0.6);
+        }
+        .btn-voice-3d:active {
+            animation-play-state: paused;
+            transform: translateY(4px) scale(0.99);
+            box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(245, 158, 11, 0.4);
+        }
+
         /* Mobile Sibling Card Slider (Peek Next Card) */
         @media (max-width: 767px) {
             .mobile-slider {

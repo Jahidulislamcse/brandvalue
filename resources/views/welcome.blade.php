@@ -147,14 +147,20 @@
             {{ $settings['packages_section_title'] ?? '১. ইনভেস্টমেন্ট প্যাকেজ এবং মাসিক আর.ও.আই (Monthly ROI)' }}
         </h2>
         <p class="text-sm sm:text-base text-slate-600 mt-2">প্রতিটি প্যাকেজে কত টাকা বিনিয়োগে মাসে কত লাভ পাবেন তা সহজভাবে দেওয়া হলো:</p>
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <button type="button" onclick="playOverviewVoice()" data-voice-btn="overview"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold shadow transition-all">
-                <span>🔊</span>
-                <span class="voice-label">পুরো প্ল্যান ভয়েসে শুনুন (Listen Overview)</span>
-            </button>
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div class="relative inline-flex">
+                <span class="absolute -inset-1.5 rounded-full bg-amber-400/35 blur-md animate-pulse pointer-events-none"></span>
+                <button type="button" onclick="playOverviewVoice()" data-voice-btn="overview"
+                        class="btn-voice-3d relative inline-flex items-center gap-3 px-7 py-4 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 text-navy-950 text-sm sm:text-base font-extrabold border-t border-white/70 cursor-pointer">
+                    <span class="w-9 h-9 rounded-xl bg-navy-900 text-amber-300 flex items-center justify-center shadow-inner text-base shrink-0">🔊</span>
+                    <span class="text-left leading-tight">
+                        <span class="voice-label block">পুরো প্ল্যান ভয়েসে শুনুন (Listen Overview)</span>
+                        <span class="block text-[11px] font-bold text-navy-900/80">লাভ, কমিশন, দৈনিক আয় ও রেজিস্ট্রেশন গাইড</span>
+                    </span>
+                </button>
+            </div>
             <button type="button" id="voice-lang-toggle" onclick="toggleVoiceLang()"
-                    class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition-colors">
+                    class="px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-800 text-xs font-extrabold border-2 border-slate-200 shadow-sm transition-colors">
                 Voice: বাংলা
             </button>
         </div>
@@ -616,6 +622,57 @@
         </div>
         <div id="dots-ranks" class="md:hidden flex items-center justify-center gap-1.5 mt-2"></div>
     @endif
+</section>
+
+<!-- Complete Investment Journey: Register → Request → Authority Process → Daily Profit -->
+<section id="process" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
+    <div class="text-center max-w-3xl mx-auto mb-8">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider">সম্পূর্ণ প্রক্রিয়া গাইড</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">
+            কীভাবে রেজিস্ট্রেশন, বিনিয়োগ ও প্রতিদিন লাভ পাবেন?
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-1">স্বচ্ছ ৪টি ধাপে আপনার বিনিয়োগ অনুমোদন থেকে শুরু করে প্রতিদিন ব্যালেন্সে লাভ যুক্ত হওয়ার সম্পূর্ণ প্রক্রিয়া:</p>
+    </div>
+
+    <p class="md:hidden text-center text-[11px] font-bold text-slate-500 mb-2">← ৪টি ধাপ দেখতে ডানে-বামে সোয়াইপ করুন →</p>
+    <div id="slider-process" class="mobile-slider grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 card-3d-scene" data-dots="dots-process">
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-sky-50 to-white rounded-3xl border-2 border-sky-200 shadow-md p-6 space-y-3">
+            <div class="card-3d-glare"></div>
+            <span class="inline-flex px-3 py-1 rounded-xl bg-sky-600 text-white text-xs font-extrabold card-3d-depth">ধাপ ১ / ৪</span>
+            <h3 class="text-lg font-extrabold text-navy-900 card-3d-depth">OTP ও NID দিয়ে রেজিস্ট্রেশন</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">সঠিক মোবাইল নম্বরে SMS OTP ভেরিফিকেশন ও জাতীয় পরিচয়পত্রের ছবি দিয়ে নিরাপদ মেম্বার অ্যাকাউন্ট তৈরি করুন।</p>
+        </div>
+
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-indigo-50 to-white rounded-3xl border-2 border-indigo-200 shadow-md p-6 space-y-3" style="animation-delay: 80ms">
+            <div class="card-3d-glare"></div>
+            <span class="inline-flex px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-extrabold card-3d-depth">ধাপ ২ / ৪</span>
+            <h3 class="text-lg font-extrabold text-navy-900 card-3d-depth">রিকোয়েস্ট ও কর্তৃপক্ষের রেসপন্স</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান। কর্তৃপক্ষ ফোন/হোয়াটসঅ্যাপে যোগাযোগ করে পোর্টালে ব্যাংক বা মোবাইল ব্যাংকিং কার্ড পাঠাবে ও বাংলা SMS দেবে।</p>
+        </div>
+
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-amber-50 to-white rounded-3xl border-2 border-amber-300 shadow-md p-6 space-y-3" style="animation-delay: 160ms">
+            <div class="card-3d-glare"></div>
+            <span class="inline-flex px-3 py-1 rounded-xl bg-amber-500 text-navy-950 text-xs font-extrabold card-3d-depth">ধাপ ৩ / ৪</span>
+            <h3 class="text-lg font-extrabold text-navy-900 card-3d-depth">রসিদ আপলোড ও অফিসিয়াল রসিদ</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">নির্ধারিত মাধ্যমে পেমেন্ট করে শুধু রসিদ/স্ক্রিনশট আপলোড করুন। যাচাই শেষে কর্তৃপক্ষ আপনাকে প্রিন্টযোগ্য অফিসিয়াল ব্যাংক ও থার্মাল রসিদ দেবে।</p>
+        </div>
+
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-emerald-50 to-white rounded-3xl border-2 border-emerald-300 shadow-md p-6 space-y-3" style="animation-delay: 240ms">
+            <div class="card-3d-glare"></div>
+            <span class="inline-flex px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-extrabold card-3d-depth">ধাপ ৪ / ৪</span>
+            <h3 class="text-lg font-extrabold text-navy-900 card-3d-depth">প্রতিদিন ব্যালেন্সে লাভ যোগ</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">অনুমোদনের পর থেকে প্রতিদিন প্যাকেজের গড় মাসিক লাভ ÷ ৩০ হারে স্বয়ংক্রিয়ভাবে ব্যালেন্সে লাভ যোগ হয় — যা লাইভ গ্রাফ ও আলাদা প্যাকেজ কার্ডে দেখা যাবে।</p>
+        </div>
+    </div>
+    <div id="dots-process" class="md:hidden flex items-center justify-center gap-1.5 mt-2"></div>
+
+    <div class="mt-8 text-center">
+        <a href="{{ auth()->check() && !auth()->user()->is_admin ? route('investor.dashboard') : route('investor.register') }}"
+           class="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-navy-900 to-emerald-700 hover:opacity-95 text-white font-extrabold text-sm sm:text-base shadow-xl transition-all">
+            <span>{{ auth()->check() && !auth()->user()->is_admin ? 'মেম্বার পোর্টালে যান' : 'এখনই রেজিস্ট্রেশন শুরু করুন' }}</span>
+            <span>&rarr;</span>
+        </a>
+    </div>
 </section>
 
 <!-- Rank Detail Modal (Bangla Explanation + Key Profit) -->
@@ -1094,9 +1151,41 @@
     }
 
     function playOverviewVoice() {
-        const bn = `স্যার, ${brandTitle} এর পিএসপি এবং পিএসএইচ এন্ট্রাপ্রেনার প্রজেক্টে আপনাকে আন্তরিক স্বাগতম। এটি একটি সুপরিকল্পিত ও স্বচ্ছ বিনিয়োগ প্ল্যাটফর্ম, যেখানে আপনি আপনার সামর্থ্য অনুযায়ী মাত্র ১ হাজার টাকা থেকে বিনিয়োগ শুরু করতে পারেন। আমাদের রয়েছে ৩টি আকর্ষণীয় ইনভেস্টমেন্ট প্যাকেজ, যেখান থেকে আপনি প্রতি মাসে ৩ শতাংশ থেকে শুরু করে সর্বোচ্চ ১০ শতাংশ পর্যন্ত নিয়মিত মাসিক মুনাফা পেতে পারেন। এর পাশাপাশি, আপনার পরিচিতজন ও টিমের মাধ্যমে ৫টি লেয়ার পর্যন্ত টিম কমিশন এবং ৫টি জেনারেশন পর্যন্ত রেফারেল কমিশন আয়ের সুযোগ রয়েছে। শুধু তাই নয়, আমাদের ৭টি লিডারশিপ র‍্যাংকে লক্ষ্য পূরণ করলে প্রতি মাসে ১ হাজার ৫০০ টাকা থেকে ১ লক্ষ টাকা পর্যন্ত ফিক্সড মাসিক বোনাস, এবং স্মার্টফোন, কক্সবাজার ট্যুর, গাড়ি ফান্ড, বাড়ি ফান্ড ও কোম্পানির প্রফিট শেয়ারের মতো বড় পুরস্কার জিততে পারবেন। আপনার বিনিয়োগের সঠিক হিসাব দেখতে নিচের লাভ ক্যালকুলেটর ব্যবহার করুন, অথবা সরাসরি হোয়াটসঅ্যাপে আমাদের সাথে যোগাযোগ করুন। ধন্যবাদ স্যার।`;
-        const en = `Hello Sir, welcome to ${brandTitle}, PSP and PSH Entrepreneur Project! Start investing from just 1,000 Taka and earn 3 percent to 10 percent monthly ROI. Plus, unlock 5-layer team and referral commissions and 7 leadership ranks with monthly fixed bonuses, smartphone, tour, car and house funds. Select a package below or chat with us on WhatsApp today!`;
-        speakScript('overview', `${brandTitle} Overview`, bn, en);
+        const bn = `স্যার, ${brandTitle} এর পি এস পি এবং পি এস এইচ এন্ট্রাপ্রেনার প্রজেক্টে আপনাকে আন্তরিক স্বাগতম। এখন আমি আপনাকে পুরো বিনিয়োগ প্ল্যান, উদাহরণ, দৈনিক লাভ যোগ হওয়ার নিয়ম এবং রেজিস্ট্রেশন প্রক্রিয়াটি সহজভাবে বুঝিয়ে বলছি।
+
+প্রথমে আসি ইনভেস্টমেন্ট প্যাকেজ ও লাভের উদাহরণে। আমাদের রয়েছে ৩টি প্যাকেজ।
+প্যাকেজ ১: বিনিয়োগ সীমা ১ হাজার টাকা থেকে ৫০ হাজার টাকা, মাসিক লাভ ৩ শতাংশ থেকে ৫ শতাংশ। উদাহরণস্বরূপ, আপনি ১০ হাজার টাকা বিনিয়োগ করলে প্রতি মাসে ৩০০ টাকা থেকে ৫০০ টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ১৩ টাকা করে লাভ পাবেন।
+প্যাকেজ ২: বিনিয়োগ সীমা ৫০ হাজার টাকা থেকে ১ লক্ষ ৫০ হাজার টাকা, মাসিক লাভ ৫ শতাংশ থেকে ৭ শতাংশ। উদাহরণস্বরূপ, আপনি ৫০ হাজার টাকা বিনিয়োগ করলে প্রতি মাসে ২ হাজার ৫০০ টাকা থেকে ৩ হাজার ৫০০ টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ১০০ টাকা করে লাভ পাবেন।
+প্যাকেজ ৩: বিনিয়োগ সীমা ১ লক্ষ ৫০ হাজার টাকা বা তার বেশি, মাসিক লাভ ৭ শতাংশ থেকে ১০ শতাংশ। উদাহরণস্বরূপ, আপনি ২ লক্ষ টাকা বিনিয়োগ করলে প্রতি মাসে ১৪ হাজার টাকা থেকে ২০ হাজার টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ৫৬৭ টাকা করে লাভ পাবেন।
+
+এবার আসি টিম ও রেফারেল কমিশনের উদাহরণে। ধরুন আপনার টিমে ১ লক্ষ টাকার সেলস হলো। তাহলে টিম কমিশন হিসেবে ১ম লেয়ারে ৫ হাজার টাকা, ২য় লেয়ারে ৮ হাজার টাকা, ৩য় লেয়ারে ৩ হাজার টাকা, ৪র্থ লেয়ারে ২ হাজার টাকা এবং ৫ম লেয়ারে ১ হাজার টাকা পাবেন। একইভাবে রেফার কমিশনে ১ম জেনারেশনে ৫ হাজার টাকা, ২য় জেনারেশনে ২ হাজার টাকা, ৩য় জেনারেশনে ১ হাজার টাকা, ৪র্থ জেনারেশনে ৫০০ টাকা এবং ৫ম জেনারেশনে ৫০০ টাকা আয় করবেন।
+
+পাশাপাশি ৭টি লিডারশিপ র‍্যাংকে লক্ষ্য পূরণ করলে প্রতি মাসে ১ হাজার ৫০০ টাকা থেকে ১ লক্ষ টাকা পর্যন্ত ফিক্সড মাসিক বোনাস, এবং স্মার্ট ফোন, কক্সবাজার ট্যুর, গাড়ি ফান্ড, বাড়ি ফান্ড ও কোম্পানির প্রফিট শেয়ারের মতো বড় পুরস্কার জিততে পারবেন।
+
+এখন বলছি প্রতিদিন লাভ কীভাবে আপনার ব্যালেন্সে যোগ হয়। আপনার বিনিয়োগ অনুমোদিত হওয়ার পর থেকে প্রতি রাতে স্বয়ংক্রিয়ভাবে প্যাকেজের গড় মাসিক লাভকে ৩০ দিয়ে ভাগ করে আপনার মেম্বার পোর্টাল ব্যালেন্সে দৈনিক লাভ যোগ হতে থাকে। আপনি আপনার পোর্টালে মোট ব্যালেন্স, প্রতিদিনের লাভের হিসাব, গ্রাফ এবং প্রতিটি প্যাকেজের আলাদা লাভ লাইভ দেখতে পারবেন।
+
+সবশেষে বলছি কীভাবে রেজিস্ট্রেশন ও বিনিয়োগ করবেন এবং কর্তৃপক্ষ কীভাবে সেটি প্রসেস করে।
+প্রথম ধাপ: ওয়েবসাইটের রেজিস্ট্রেশন পেজে গিয়ে আপনার সঠিক মোবাইল নম্বর দিয়ে ওটিপি ভেরিফিকেশন করুন এবং জাতীয় পরিচয়পত্রের ছবি আপলোড করে অ্যাকাউন্ট খুলুন।
+দ্বিতীয় ধাপ: মেম্বার পোর্টালে লগইন করে আপনার পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান।
+তৃতীয় ধাপ: আমাদের কর্তৃপক্ষ আপনার রিকোয়েস্ট পর্যালোচনা করে ফোনে বা হোয়াটস অ্যাপে আপনার সাথে যোগাযোগ করবে এবং আপনার মেম্বার পোর্টালে ব্যাংক অথবা মোবাইল ব্যাংকিং তথ্য পাঠাবে। প্রতিটি ধাপে আপনার মোবাইলে বাংলা এস এম এস নোটিফিকেশন চলে যাবে।
+চতুর্থ ধাপ: আপনি সেই তথ্যে পেমেন্ট সম্পন্ন করে শুধু রসিদ বা স্ক্রিনশট আপলোড করলেই কর্তৃপক্ষ পেমেন্ট যাচাই করে আপনাকে প্রিন্টযোগ্য অফিসিয়াল ব্যাংক ও থার্মাল রসিদ প্রদান করবে এবং এস এম এস দিয়ে নিশ্চিত করবে।
+
+আজই রেজিস্ট্রেশন করুন অথবা নিচের হোয়াটস অ্যাপ চ্যাট বাটনে ক্লিক করে আমাদের সাথে সরাসরি কথা বলুন। ধন্যবাদ স্যার।`;
+        const en = `Hello Sir! Welcome to ${brandTitle}, PSP and PSH Entrepreneur Project. Here is your complete overview.
+First, Investment Packages with examples:
+Package 1 (1,000 to 50,000 Taka) earns 3 to 5 percent monthly. Investing 10,000 Taka gives 300 to 500 Taka monthly, about 13 Taka per day.
+Package 2 (50,000 to 150,000 Taka) earns 5 to 7 percent monthly. Investing 50,000 Taka gives 2,500 to 3,500 Taka monthly, about 100 Taka per day.
+Package 3 (150,000 Taka and above) earns 7 to 10 percent monthly. Investing 200,000 Taka gives 14,000 to 20,000 Taka monthly, about 567 Taka per day.
+Second, Team and Referral Commission example on 100,000 Taka team sales:
+Team Commission pays 5,000 Taka at layer 1, 8,000 Taka at layer 2, 3,000 Taka at layer 3, 2,000 Taka at layer 4, and 1,000 Taka at layer 5.
+Referral Commission pays 5,000 Taka at generation 1, 2,000 Taka at generation 2, 1,000 Taka at generation 3, and 500 Taka each at generations 4 and 5.
+Third, Daily Profit Balance: Once approved, every day your package's average monthly profit divided by 30 is automatically added to your Member Portal balance with live per-package cards and growth charts.
+Finally, how to register and invest:
+Step 1: Register with your valid Bangladeshi phone number via OTP verification and upload your NID photo.
+Step 2: Log in to the Member Portal and submit a request for your preferred package and amount.
+Step 3: Our authority reviews your request, contacts you personally, and sends Bank or Mobile Banking payment cards directly to your portal, notifying you via Bangla SMS at every step.
+Step 4: Pay using the provided method and upload only your receipt or screenshot. Once verified, the authority confirms payment, issues your printable official bank and thermal receipt, and starts your daily profit balance. Thank you, Sir!`;
+        speakScript('overview', `${brandTitle} Complete Overview`, bn, en);
     }
 
     function playPackageVoice(pkgId) {
