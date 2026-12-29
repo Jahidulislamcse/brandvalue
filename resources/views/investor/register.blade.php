@@ -55,10 +55,10 @@
                            placeholder="আপনার পূর্ণ নাম">
                 </div>
                 <div>
-                    <label for="nid_number" class="block text-sm font-semibold text-slate-700 mb-1.5">জাতীয় পরিচয়পত্র নম্বর (NID) *</label>
-                    <input id="nid_number" name="nid_number" type="text" inputmode="numeric" required value="{{ old('nid_number') }}"
+                    <label for="nid_number" class="block text-sm font-semibold text-slate-700 mb-1.5">জাতীয় পরিচয়পত্র নম্বর / NID (ঐচ্ছিক / Optional)</label>
+                    <input id="nid_number" name="nid_number" type="text" inputmode="numeric" value="{{ old('nid_number') }}"
                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-navy-900 outline-none"
-                           placeholder="10, 13, or 17 digits">
+                           placeholder="10, 13, or 17 digits (optional)">
                 </div>
             </div>
 
@@ -70,9 +70,9 @@
                            placeholder="you@example.com">
                 </div>
                 <div>
-                    <label for="nid_image" class="block text-sm font-semibold text-slate-700 mb-1.5">NID ছবি (ঐচ্ছিক / Optional)</label>
-                    <input id="nid_image" name="nid_image" type="file" accept="image/*"
-                           class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-3 file:rounded-xl file:border-0 file:font-semibold file:bg-slate-100 file:text-navy-900 cursor-pointer">
+                    <label for="nid_image" class="block text-sm font-semibold text-slate-700 mb-1.5">NID ছবি (বাধ্যতামূলক / Required) *</label>
+                    <input id="nid_image" name="nid_image" type="file" accept="image/*" required
+                           class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-3 file:rounded-xl file:border-0 file:font-semibold file:bg-navy-900 file:text-white cursor-pointer">
                 </div>
             </div>
 

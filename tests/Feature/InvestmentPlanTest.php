@@ -160,13 +160,12 @@ class InvestmentPlanTest extends TestCase
         $otpRecord = PhoneOtp::where('phone', '8801712345678')->first();
         $this->assertNotNull($otpRecord);
 
-        // 2. Register with NID + OTP
+        // 2. Register with required NID photo (NID number & email optional) + OTP
         $nidFile = UploadedFile::fake()->image('nid.jpg');
         $regRes = $this->post('/investor/register', [
             'name' => 'Rahim Uddin',
             'phone' => '01712345678',
             'otp_code' => $otpRecord->otp_code,
-            'nid_number' => '1234567890',
             'nid_image' => $nidFile,
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
@@ -176,7 +175,8 @@ class InvestmentPlanTest extends TestCase
         $member = User::where('phone', '8801712345678')->first();
         $this->assertNotNull($member);
         $this->assertNotNull($member->phone_verified_at);
-        $this->assertEquals('1234567890', $member->nid_number);
+        $this->assertNotNull($member->nid_image_path);
+        Storage::disk('public')->assertExists($member->nid_image_path);
 
         // 3. Member requests a package
         $pkg = InvestmentPackage::first();
@@ -194,7 +194,7 @@ class InvestmentPlanTest extends TestCase
         $admin = User::where('email', 'admin@brandvalue.com')->first();
         $this->actingAs($admin);
 
-        $this->get('/admin/members')->assertStatus(200)->assertSee('Rahim Uddin')->assertSee('1234567890');
+        $this->get('/admin/members')->assertStatus(200)->assertSee('Rahim Uddin');
         $this->get('/admin/requests')->assertStatus(200)->assertSee('Rahim Uddin');
 
         $this->patch("/admin/requests/{$pkgRequest->id}/contacted")->assertRedirect();

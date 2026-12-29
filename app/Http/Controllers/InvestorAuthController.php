@@ -99,13 +99,14 @@ class InvestorAuthController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'normalized_phone' => ['required', 'string', 'unique:users,phone'],
             'otp_code' => ['required', 'digits:6'],
-            'nid_number' => ['required', 'regex:/^(\d{10}|\d{13}|\d{17})$/'],
-            'nid_image' => ['nullable', 'image', 'max:5120'],
+            'nid_number' => ['nullable', 'regex:/^(\d{10}|\d{13}|\d{17})$/'],
+            'nid_image' => ['required', 'image', 'max:5120'],
             'email' => ['nullable', 'email', 'max:180', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
             'normalized_phone.unique' => 'This phone number is already registered.',
             'nid_number.regex' => 'NID number must be 10, 13, or 17 digits.',
+            'nid_image.required' => 'Please upload your NID card photo.',
         ]);
 
         $otpRecord = PhoneOtp::where('phone', $normalizedPhone)
@@ -134,7 +135,7 @@ class InvestorAuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'] ?? null,
             'phone' => $normalizedPhone,
-            'nid_number' => $validated['nid_number'],
+            'nid_number' => $validated['nid_number'] ?? null,
             'nid_image_path' => $nidImagePath,
             'phone_verified_at' => now(),
             'password' => Hash::make($validated['password']),
