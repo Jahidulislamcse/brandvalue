@@ -106,31 +106,38 @@
     @endif
 </section>
 
-<!-- 3-Step Simple Guide ("Easy to Get") -->
+<!-- 3-Step Simple Guide ("Easy to Get" — Sibling Slide Cards on Mobile) -->
 <section class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-sky-200 shadow-md p-5 flex items-start gap-4">
-            <div class="w-10 h-10 rounded-xl bg-sky-600 text-white font-extrabold flex items-center justify-center shrink-0">১</div>
-            <div>
-                <h2 class="font-bold text-navy-900 text-base">প্যাকেজ বাছাই করুন</h2>
+    <div id="slider-steps" class="mobile-slider grid grid-cols-1 md:grid-cols-3 gap-4 card-3d-scene" data-dots="dots-steps">
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-sky-50 to-white rounded-2xl border-2 border-sky-200 shadow-lg p-5 flex items-start gap-4">
+            <div class="card-3d-glare"></div>
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-md card-3d-depth">১</div>
+            <div class="card-3d-depth">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">ধাপ ১ / ৩ &bull; শুরু করুন</span>
+                <h2 class="font-extrabold text-navy-900 text-base">প্যাকেজ বাছাই করুন</h2>
                 <p class="text-sm text-slate-600 mt-0.5">আপনার বাজেট অনুযায়ী ১,০০০ টাকা থেকে শুরু করে যেকোনো প্যাকেজ বেছে নিন।</p>
             </div>
         </div>
-        <div class="bg-white rounded-2xl border border-emerald-200 shadow-md p-5 flex items-start gap-4">
-            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">২</div>
-            <div>
-                <h2 class="font-bold text-navy-900 text-base">মাসিক লাভ ও কমিশন</h2>
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-emerald-50 to-white rounded-2xl border-2 border-emerald-200 shadow-lg p-5 flex items-start gap-4" style="animation-delay: 80ms">
+            <div class="card-3d-glare"></div>
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-md card-3d-depth">২</div>
+            <div class="card-3d-depth">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">ধাপ ২ / ৩ &bull; নিয়মিত আয়</span>
+                <h2 class="font-extrabold text-navy-900 text-base">মাসিক লাভ ও কমিশন</h2>
                 <p class="text-sm text-slate-600 mt-0.5">প্রতি মাসে ৩% থেকে ১০% পর্যন্ত লাভ এবং টিম ও রেফার বোনাস পান।</p>
             </div>
         </div>
-        <div class="bg-white rounded-2xl border border-amber-200 shadow-md p-5 flex items-start gap-4">
-            <div class="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 font-extrabold flex items-center justify-center shrink-0">৩</div>
-            <div>
-                <h2 class="font-bold text-navy-900 text-base">র‍্যাংক বোনাস ও পুরস্কার</h2>
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-amber-50 to-white rounded-2xl border-2 border-amber-300 shadow-lg p-5 flex items-start gap-4" style="animation-delay: 160ms">
+            <div class="card-3d-glare"></div>
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-navy-950 font-extrabold flex items-center justify-center shrink-0 shadow-md card-3d-depth">৩</div>
+            <div class="card-3d-depth">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">ধাপ ৩ / ৩ &bull; বড় অর্জন</span>
+                <h2 class="font-extrabold text-navy-900 text-base">র‍্যাংক বোনাস ও পুরস্কার</h2>
                 <p class="text-sm text-slate-600 mt-0.5">লক্ষ্য পূরণ করে মাসিক ফিক্সড বোনাস ও গাড়ি-বাড়ি ফান্ড জিতুন।</p>
             </div>
         </div>
     </div>
+    <div id="dots-steps" class="md:hidden flex items-center justify-center gap-1.5 mt-1"></div>
 </section>
 
 <!-- Section 1: Clean, Color-Accented Investment Packages -->
@@ -158,7 +165,8 @@
             No packages configured yet.
         </div>
     @else
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <p class="md:hidden text-center text-[11px] font-bold text-slate-500 mb-2">← ডানে-বামে সোয়াইপ করে সবগুলো প্যাকেজ দেখুন →</p>
+        <div id="slider-packages" class="mobile-slider grid grid-cols-1 md:grid-cols-3 gap-6 card-3d-scene" data-dots="dots-packages">
             @foreach($packages as $idx => $pkg)
                 @php
                     $sampleAmount = max(1000, (float) $pkg->min_amount);
@@ -166,72 +174,89 @@
                     $sampleMaxProfit = ($sampleAmount * (float) $pkg->max_roi) / 100;
                     $pkgWaText = urlencode("আসসালামু আলাইকুম, আমি {$pkg->name} ({$pkg->range_label}, ROI: {$pkg->roi_label}) সম্পর্কে জানতে চাই।");
                     $pkgWaUrl = $waNumber ? "https://wa.me/{$waNumber}?text={$pkgWaText}" : route('contact.index');
-                    $pkgAccent = $pkg->is_featured ? 'border-amber-400 bg-gradient-to-b from-amber-50/70 to-white shadow-xl' : ($idx === 0 ? 'border-sky-200 bg-gradient-to-b from-sky-50/50 to-white shadow-sm hover:border-sky-400' : 'border-emerald-200 bg-gradient-to-b from-emerald-50/50 to-white shadow-sm hover:border-emerald-400');
+                    $pkgThemes = [
+                        ['card' => 'border-sky-300 bg-gradient-to-b from-sky-50 via-white to-white shadow-md', 'top' => 'from-sky-500 to-blue-600', 'roi' => 'from-sky-600 to-blue-700', 'tag' => 'bg-sky-100 text-sky-800', 'why' => 'নতুন বিনিয়োগকারীদের জন্য সেরা শুরু'],
+                        ['card' => 'border-amber-400 bg-gradient-to-b from-amber-50 via-white to-white shadow-2xl', 'top' => 'from-amber-400 via-orange-500 to-amber-500', 'roi' => 'from-amber-500 to-orange-600', 'tag' => 'bg-amber-100 text-amber-900', 'why' => 'সেরা ব্যালেন্স ও সবচেয়ে জনপ্রিয়'],
+                        ['card' => 'border-emerald-400 bg-gradient-to-b from-emerald-50 via-white to-white shadow-lg', 'top' => 'from-emerald-500 to-teal-600', 'roi' => 'from-emerald-600 to-teal-700', 'tag' => 'bg-emerald-100 text-emerald-800', 'why' => 'সর্বোচ্চ মাসিক মুনাফার প্রিমিয়াম প্যাকেজ'],
+                    ];
+                    $pt = $pkgThemes[$idx % count($pkgThemes)];
                 @endphp
 
                 <div data-package-card="{{ $pkg->id }}"
+                     style="animation-delay: {{ $idx * 90 }}ms"
                      onclick="selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
-                     class="package-card relative rounded-3xl p-6 sm:p-7 border-2 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl cursor-pointer flex flex-col justify-between {{ $pkgAccent }}">
+                     class="slide-card reveal-3d package-card card-3d {{ $pkg->is_featured ? 'card-shimmer' : '' }} relative rounded-3xl overflow-hidden border-2 transition-all duration-300 hover:shadow-2xl cursor-pointer flex flex-col justify-between {{ $pt['card'] }}">
+                    <div class="card-3d-glare"></div>
+                    <div class="h-2.5 w-full bg-gradient-to-r {{ $pt['top'] }}"></div>
 
-                    @if($pkg->is_featured)
-                        <span class="absolute -top-3.5 left-6 px-3.5 py-1 rounded-full bg-amber-400 text-navy-950 text-xs font-extrabold shadow">
-                            ★ সবচেয়ে জনপ্রিয়
-                        </span>
-                    @endif
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2 card-3d-depth">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold {{ $pt['tag'] }}">
+                                    প্যাকেজ {{ $idx + 1 }} / {{ $packages->count() }}
+                                </span>
+                                @if($pkg->is_featured)
+                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-navy-950 text-[10px] font-extrabold shadow-sm">
+                                        ★ সবচেয়ে জনপ্রিয়
+                                    </span>
+                                @endif
+                            </div>
 
-                    <div>
-                        <h3 class="text-xl font-extrabold text-navy-900">{{ $pkg->name }}</h3>
+                            <h3 class="text-xl font-extrabold text-navy-900 card-3d-depth">{{ $pkg->name }}</h3>
+                            <p class="text-[11px] font-bold text-slate-500 mt-0.5">💡 {{ $pt['why'] }}</p>
 
-                        <div class="mt-4 p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
-                            <p class="text-xs font-semibold text-slate-500">মাসিক লাভ (Monthly ROI)</p>
-                            <p class="text-3xl font-extrabold text-emerald-600 mt-0.5">{{ $pkg->roi_label }}</p>
+                            <div class="mt-4 p-4 rounded-2xl bg-gradient-to-br {{ $pt['roi'] }} text-white shadow-lg card-3d-depth">
+                                <p class="text-[11px] font-semibold text-white/85">মাসিক লাভ (Monthly ROI)</p>
+                                <p class="text-3xl font-extrabold mt-0.5">{{ $pkg->roi_label }}</p>
+                            </div>
+
+                            <div class="mt-4 space-y-3 text-sm sm:text-base">
+                                <div class="flex justify-between items-center py-2 border-b border-slate-200/70">
+                                    <span class="text-slate-600 text-sm">বিনিয়োগ সীমা:</span>
+                                    <span class="font-extrabold text-navy-900 text-sm">{{ $pkg->range_label }}</span>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                    <p class="text-[11px] text-emerald-800 font-bold">সহজ উদাহরণ (Significance):</p>
+                                    <p class="text-sm font-extrabold text-emerald-950 mt-0.5">
+                                        {{ $currency }}{{ number_format($sampleAmount) }} দিলে মাসে {{ $currency }}{{ number_format($sampleMinProfit) }} – {{ $currency }}{{ number_format($sampleMaxProfit) }}
+                                    </p>
+                                </div>
+                                @if($pkg->description)
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ $pkg->description }}</p>
+                                @endif
+                            </div>
                         </div>
 
-                        <div class="mt-4 space-y-3 text-sm sm:text-base">
-                            <div class="flex justify-between items-center py-2 border-b border-slate-200/70">
-                                <span class="text-slate-600">বিনিয়োগ সীমা:</span>
-                                <span class="font-bold text-navy-900">{{ $pkg->range_label }}</span>
-                            </div>
-                            <div class="p-3.5 rounded-xl bg-emerald-100/70 border border-emerald-200">
-                                <p class="text-xs text-emerald-800 font-semibold">সহজ উদাহরণ:</p>
-                                <p class="text-sm font-extrabold text-emerald-950 mt-0.5">
-                                    {{ $currency }}{{ number_format($sampleAmount) }} দিলে মাসে {{ $currency }}{{ number_format($sampleMinProfit) }} – {{ $currency }}{{ number_format($sampleMaxProfit) }}
-                                </p>
-                            </div>
-                            @if($pkg->description)
-                                <p class="text-sm text-slate-600 leading-relaxed">{{ $pkg->description }}</p>
+                        <div class="mt-6 space-y-2.5 card-3d-depth">
+                            <button type="button"
+                                    data-voice-btn="pkg-{{ $pkg->id }}"
+                                    onclick="event.stopPropagation(); playPackageVoice({{ $pkg->id }})"
+                                    class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                                <span>🔊</span>
+                                <span class="voice-label">ভয়েস শুনুন (Play Voice Guide)</span>
+                            </button>
+                            <a href="{{ auth()->check() && !auth()->user()->is_admin ? route('investor.dashboard', ['package' => $pkg->id]) : route('investor.register') }}"
+                               onclick="event.stopPropagation()"
+                               class="block w-full text-center py-3 rounded-xl font-extrabold text-sm transition-colors bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                                প্যাকেজ রিকোয়েস্ট করুন (Apply Now)
+                            </a>
+                            <a href="#calculator"
+                               onclick="event.stopPropagation(); selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
+                               class="block w-full text-center py-2.5 rounded-xl font-bold text-xs transition-colors bg-navy-900 hover:bg-navy-800 text-white">
+                                এই প্যাকেজের লাভ হিসাব করুন
+                            </a>
+                            @if($waNumber)
+                                <a href="{{ $pkgWaUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()"
+                                   class="block w-full text-center py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition-colors">
+                                    WhatsApp এ বিস্তারিত জানুন
+                                </a>
                             @endif
                         </div>
-                    </div>
-
-                    <div class="mt-6 space-y-2.5">
-                        <button type="button"
-                                data-voice-btn="pkg-{{ $pkg->id }}"
-                                onclick="event.stopPropagation(); playPackageVoice({{ $pkg->id }})"
-                                class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
-                            <span>🔊</span>
-                            <span class="voice-label">ভয়েস শুনুন (Play Voice Guide)</span>
-                        </button>
-                        <a href="{{ auth()->check() && !auth()->user()->is_admin ? route('investor.dashboard', ['package' => $pkg->id]) : route('investor.register') }}"
-                           onclick="event.stopPropagation()"
-                           class="block w-full text-center py-3 rounded-xl font-extrabold text-sm transition-colors bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
-                            প্যাকেজ রিকোয়েস্ট করুন (Apply Now)
-                        </a>
-                        <a href="#calculator"
-                           onclick="event.stopPropagation(); selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
-                           class="block w-full text-center py-2.5 rounded-xl font-bold text-xs transition-colors bg-navy-900 hover:bg-navy-800 text-white">
-                            এই প্যাকেজের লাভ হিসাব করুন
-                        </a>
-                        @if($waNumber)
-                            <a href="{{ $pkgWaUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()"
-                               class="block w-full text-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors">
-                                WhatsApp এ বিস্তারিত জানুন
-                            </a>
-                        @endif
                     </div>
                 </div>
             @endforeach
         </div>
+        <div id="dots-packages" class="md:hidden flex items-center justify-center gap-1.5 mt-2"></div>
     @endif
 </section>
 
@@ -357,34 +382,38 @@
                     'from-sky-400 to-indigo-500',
                 ];
             @endphp
-            <div class="relative grid grid-cols-1 md:grid-cols-3 gap-6">
+            <p class="md:hidden relative text-center text-[11px] font-bold text-slate-300 mb-2">← ডানে-বামে সোয়াইপ করে সব কোম্পানি দেখুন →</p>
+            <div id="slider-companies" class="mobile-slider relative grid grid-cols-1 md:grid-cols-3 gap-6 card-3d-scene" data-dots="dots-companies">
                 @foreach($companies as $cIdx => $company)
                     @php
                         $accent = $companyAccents[$cIdx % count($companyAccents)];
                         $compWaText = urlencode("স্যার, আমি {$company->name} (শেয়ার মূল্য: {$currency}" . number_format($company->share_value, 2) . ") এর শেয়ার সম্পর্কে বিস্তারিত জানতে চাই।");
                         $compWaUrl = $waNumber ? "https://wa.me/{$waNumber}?text={$compWaText}" : route('contact.index');
                     @endphp
-                    <div class="bg-white rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between border border-white/20">
-                        <div class="h-2 w-full bg-gradient-to-r {{ $accent }}"></div>
+                    <div style="animation-delay: {{ $cIdx * 90 }}ms"
+                         class="slide-card reveal-3d card-3d card-shimmer bg-white rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between border border-white/20">
+                        <div class="card-3d-glare"></div>
+                        <div class="h-2.5 w-full bg-gradient-to-r {{ $accent }}"></div>
                         <div class="p-6 flex-1 flex flex-col justify-between">
                             <div>
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        @if($company->sector)
-                                            <span class="inline-block px-2.5 py-0.5 rounded-md bg-navy-900/5 text-amber-700 text-[11px] font-extrabold uppercase tracking-wide">{{ $company->sector }}</span>
-                                        @endif
-                                        <h3 class="text-xl font-extrabold text-navy-900 mt-1.5">{{ $company->name }}</h3>
-                                    </div>
-                                    <span class="shrink-0 px-2.5 py-1 rounded-xl text-xs font-extrabold {{ $company->growth_percent >= 0 ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300' : 'bg-rose-100 text-rose-700 ring-1 ring-rose-300' }}">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">কোম্পানি {{ $cIdx + 1 }} / {{ $companies->count() }}</span>
+                                    <span class="shrink-0 px-2.5 py-0.5 rounded-xl text-[11px] font-extrabold {{ $company->growth_percent >= 0 ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300' : 'bg-rose-100 text-rose-700 ring-1 ring-rose-300' }}">
                                         {{ $company->growth_percent >= 0 ? '▲ +' : '▼ ' }}{{ number_format($company->growth_percent, 2) }}% গ্রোথ
                                     </span>
+                                </div>
+                                <div class="card-3d-depth">
+                                    @if($company->sector)
+                                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-navy-900/5 text-amber-700 text-[11px] font-extrabold uppercase tracking-wide">{{ $company->sector }}</span>
+                                    @endif
+                                    <h3 class="text-xl font-extrabold text-navy-900 mt-1.5">{{ $company->name }}</h3>
                                 </div>
                                 @if($company->description)
                                     <p class="text-sm text-slate-600 mt-3 leading-relaxed">{{ $company->description }}</p>
                                 @endif
                             </div>
 
-                            <div class="mt-5 pt-4 border-t border-slate-100 space-y-3.5">
+                            <div class="mt-5 pt-4 border-t border-slate-100 space-y-3.5 card-3d-depth">
                                 <div class="grid grid-cols-2 gap-3">
                                     <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70">
                                         <span class="text-[11px] text-slate-500 block font-semibold">শেয়ার মূল্য</span>
@@ -419,6 +448,7 @@
                     </div>
                 @endforeach
             </div>
+            <div id="dots-companies" class="md:hidden relative flex items-center justify-center gap-1.5 mt-2"></div>
         @endif
     </div>
 </section>
@@ -439,13 +469,18 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white rounded-3xl border border-indigo-200 shadow-sm overflow-hidden">
-            <div class="bg-gradient-to-r from-navy-900 to-indigo-900 text-white px-6 py-4 flex items-center justify-between">
-                <h3 class="font-bold text-base sm:text-lg">টিম কমিশন (Team Commission)</h3>
+    <p class="md:hidden text-center text-[11px] font-bold text-slate-500 mb-2">← টিম ও রেফার কমিশন কার্ড সোয়াইপ করুন →</p>
+    <div id="slider-payouts" class="mobile-slider grid grid-cols-1 md:grid-cols-2 gap-6 card-3d-scene" data-dots="dots-payouts">
+        <div class="slide-card reveal-3d card-3d bg-white rounded-3xl border-2 border-indigo-200 shadow-lg overflow-hidden">
+            <div class="card-3d-glare"></div>
+            <div class="bg-gradient-to-r from-navy-900 to-indigo-800 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] text-amber-300 font-extrabold uppercase tracking-wider">কমিশন কার্ড ১ / ২</span>
+                    <h3 class="font-bold text-base sm:text-lg">টিম কমিশন (Team Commission)</h3>
+                </div>
                 <span class="text-xs bg-amber-400 text-navy-950 font-extrabold px-2.5 py-1 rounded-full">মোট {{ $teamPayouts->sum('percentage') }}%</span>
             </div>
-            <div class="p-6 divide-y divide-slate-100">
+            <div class="p-6 divide-y divide-slate-100 card-3d-depth">
                 @forelse($teamPayouts as $payout)
                     <div class="py-3 flex items-center justify-between text-sm sm:text-base">
                         <span class="font-semibold text-slate-800">{{ $payout->level_label }}</span>
@@ -462,12 +497,16 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm overflow-hidden">
+        <div class="slide-card reveal-3d card-3d bg-white rounded-3xl border-2 border-emerald-200 shadow-lg overflow-hidden" style="animation-delay: 100ms">
+            <div class="card-3d-glare"></div>
             <div class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white px-6 py-4 flex items-center justify-between">
-                <h3 class="font-bold text-base sm:text-lg">রেফার কমিশন (Referral Commission)</h3>
+                <div>
+                    <span class="text-[10px] text-emerald-200 font-extrabold uppercase tracking-wider">কমিশন কার্ড ২ / ২</span>
+                    <h3 class="font-bold text-base sm:text-lg">রেফার কমিশন (Referral Commission)</h3>
+                </div>
                 <span class="text-xs bg-white text-emerald-900 font-extrabold px-2.5 py-1 rounded-full">মোট {{ $referralPayouts->sum('percentage') }}%</span>
             </div>
-            <div class="p-6 divide-y divide-slate-100">
+            <div class="p-6 divide-y divide-slate-100 card-3d-depth">
                 @forelse($referralPayouts as $payout)
                     <div class="py-3 flex items-center justify-between text-sm sm:text-base">
                         <span class="font-semibold text-slate-800">{{ $payout->level_label }}</span>
@@ -484,6 +523,7 @@
             </div>
         </div>
     </div>
+    <div id="dots-payouts" class="md:hidden flex items-center justify-center gap-1.5 mt-2"></div>
 </section>
 
 <!-- Section 3: Bangla-Explained, Color-Coded Leadership Ranks with Detail Modal -->
@@ -518,29 +558,34 @@
             No leadership ranks configured.
         </div>
     @else
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <p class="md:hidden text-center text-[11px] font-bold text-slate-500 mb-2">← ডানে-বামে সোয়াইপ করে সবগুলো র‍্যাংক দেখুন ({{ $ranks->count() }} টি) →</p>
+        <div id="slider-ranks" class="mobile-slider grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 card-3d-scene" data-dots="dots-ranks">
             @foreach($ranks as $idx => $rank)
                 @php
                     $theme = $rankThemes[$idx % count($rankThemes)];
                     $yearlyBonus = (float) $rank->monthly_bonus * 12;
                 @endphp
                 <div onclick="openRankModal({{ $idx }})"
-                     class="bg-gradient-to-br {{ $theme['card'] }} rounded-3xl border-2 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 p-6 flex flex-col justify-between cursor-pointer">
+                     style="animation-delay: {{ min(350, $idx * 60) }}ms"
+                     class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br {{ $theme['card'] }} rounded-3xl border-2 shadow-md hover:shadow-2xl transition-all duration-300 p-6 flex flex-col justify-between cursor-pointer">
+                    <div class="card-3d-glare"></div>
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="px-3 py-1 rounded-xl text-xs font-extrabold {{ $theme['badge'] }}">
-                                {{ $rank->rank_code }}
-                            </span>
-                            <span class="px-3 py-1 rounded-xl text-xs font-extrabold {{ $theme['bonus'] }}">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">র‍্যাংক ধাপ {{ $idx + 1 }} / {{ $ranks->count() }}</span>
+                            <span class="px-2.5 py-0.5 rounded-xl text-[11px] font-extrabold {{ $theme['bonus'] }}">
                                 মাসে {{ $rank->bonus_label }}
                             </span>
                         </div>
-
-                        <h3 class="text-xl font-extrabold text-navy-900">{{ $rank->rank_name }}</h3>
+                        <div class="flex items-center gap-2 mb-3 card-3d-depth">
+                            <span class="px-3 py-1 rounded-xl text-xs font-extrabold {{ $theme['badge'] }}">
+                                {{ $rank->rank_code }}
+                            </span>
+                            <h3 class="text-lg font-extrabold text-navy-900">{{ $rank->rank_name }}</h3>
+                        </div>
 
                         <!-- Key Profit Highlight -->
-                        <div class="mt-3 p-3 rounded-xl bg-white/90 border border-slate-200/80">
-                            <p class="text-[11px] font-semibold text-slate-500">বাৎসরিক ফিক্সড আয় (Key Profit):</p>
+                        <div class="mt-3 p-3 rounded-xl bg-white/95 border border-slate-200/80 shadow-sm card-3d-depth">
+                            <p class="text-[11px] font-semibold text-slate-500">মূল লাভ — বাৎসরিক ফিক্সড আয় (Key Profit):</p>
                             <p class="text-base font-extrabold text-emerald-700 mt-0.5">
                                 বছরে {{ $currency }}{{ number_format($yearlyBonus) }} (মাসে {{ $rank->bonus_label }})
                             </p>
@@ -552,7 +597,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-5 space-y-2.5">
+                    <div class="mt-5 space-y-2.5 card-3d-depth">
                         <div class="p-3 rounded-xl border text-sm font-bold {{ $theme['reward'] }}">
                             🎁 পুরস্কার: {{ $rank->incentive }}
                         </div>
@@ -569,6 +614,7 @@
                 </div>
             @endforeach
         </div>
+        <div id="dots-ranks" class="md:hidden flex items-center justify-center gap-1.5 mt-2"></div>
     @endif
 </section>
 
@@ -1131,5 +1177,79 @@
     function playModalRankVoice() {
         playRankVoice(activeRankModalIdx, 'rank-modal');
     }
+
+    // Interactive 3D Parallax Tilt + Glare for Welcome Cards
+    document.querySelectorAll('.card-3d').forEach(card => {
+        card.addEventListener('pointermove', function (e) {
+            if (e.pointerType !== 'mouse') return;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const cx = rect.width / 2;
+            const cy = rect.height / 2;
+            const rx = ((y - cy) / cy) * -7;
+            const ry = ((x - cx) / cx) * 7;
+            card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
+            card.style.setProperty('--gx', `${((x / rect.width) * 100).toFixed(1)}%`);
+            card.style.setProperty('--gy', `${((y / rect.height) * 100).toFixed(1)}%`);
+        });
+        card.addEventListener('pointerleave', function () {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        });
+    });
+
+    // Smooth 3D Scroll Reveal
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal-3d').forEach(el => observer.observe(el));
+    } else {
+        document.querySelectorAll('.reveal-3d').forEach(el => el.classList.add('is-visible'));
+    }
+
+    // Mobile Sibling Card Slider Indicator Dots
+    document.querySelectorAll('.mobile-slider[data-dots]').forEach(slider => {
+        const dotsWrap = document.getElementById(slider.dataset.dots);
+        const cards = slider.querySelectorAll(':scope > .slide-card');
+        if (!dotsWrap || cards.length <= 1) return;
+
+        cards.forEach((card, i) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', `Card ${i + 1}`);
+            dot.className = `h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-6 bg-navy-900' : 'w-2 bg-slate-300'}`;
+            dot.addEventListener('click', () => {
+                card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            });
+            dotsWrap.appendChild(dot);
+        });
+
+        const dots = dotsWrap.querySelectorAll('button');
+        slider.addEventListener('scroll', () => {
+            const center = slider.scrollLeft + slider.clientWidth / 2;
+            let activeIdx = 0;
+            let minDiff = Infinity;
+            cards.forEach((card, i) => {
+                const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+                const diff = Math.abs(center - cardCenter);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    activeIdx = i;
+                }
+            });
+            dots.forEach((d, i) => {
+                d.classList.toggle('w-6', i === activeIdx);
+                d.classList.toggle('bg-navy-900', i === activeIdx);
+                d.classList.toggle('w-2', i !== activeIdx);
+                d.classList.toggle('bg-slate-300', i !== activeIdx);
+            });
+        }, { passive: true });
+    });
 </script>
 @endpush

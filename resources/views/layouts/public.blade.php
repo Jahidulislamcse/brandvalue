@@ -42,6 +42,75 @@
     </script>
     <style>
         body { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif; }
+
+        /* 3D Interactive Card System */
+        .card-3d-scene { perspective: 1200px; }
+        .card-3d {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease-out, box-shadow 0.3s ease;
+            will-change: transform;
+        }
+        .card-3d .card-3d-glare {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.32), transparent 58%);
+            z-index: 5;
+        }
+        .card-3d:hover .card-3d-glare { opacity: 1; }
+        .card-3d-depth { transform: translateZ(20px); }
+
+        @keyframes softShimmer {
+            0% { transform: translateX(-140%) skewX(-20deg); }
+            100% { transform: translateX(240%) skewX(-20deg); }
+        }
+        .card-shimmer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 40%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+            animation: softShimmer 4.5s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes reveal3d {
+            0% { opacity: 0; transform: translateY(22px) rotateX(9deg); }
+            100% { opacity: 1; transform: translateY(0) rotateX(0deg); }
+        }
+        .reveal-3d {
+            opacity: 0;
+        }
+        .reveal-3d.is-visible {
+            animation: reveal3d 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Mobile Sibling Card Slider (Peek Next Card) */
+        @media (max-width: 767px) {
+            .mobile-slider {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                -webkit-overflow-scrolling: touch;
+                gap: 1rem;
+                padding-left: 0.25rem;
+                padding-right: 1.5rem;
+                padding-bottom: 0.75rem;
+                scrollbar-width: none;
+            }
+            .mobile-slider::-webkit-scrollbar { display: none; }
+            .mobile-slider > .slide-card {
+                flex: 0 0 84vw;
+                max-width: 340px;
+                scroll-snap-align: center;
+            }
+        }
     </style>
     @stack('head')
 </head>
