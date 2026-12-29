@@ -4,6 +4,22 @@
 @section('heading', 'Registered Investors / Members')
 
 @section('content')
+<!-- Interactive Filter & Search Toolbar -->
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-1.5">
+        @foreach(['all' => 'All', 'active' => 'Active', 'blocked' => 'Blocked', 'verified' => 'OTP Verified'] as $mKey => $mLabel)
+            <button type="button" data-member-filter="{{ $mKey }}" onclick="filterMembers('{{ $mKey }}')"
+                    class="member-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-colors {{ $mKey === 'all' ? 'bg-[#0b1d3a] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                {{ $mLabel }}
+            </button>
+        @endforeach
+    </div>
+
+    <input id="member-search" type="search" oninput="applyMemberFilters()"
+           placeholder="Search name, phone, email, NID..."
+           class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:border-[#0b1d3a] outline-none">
+</div>
+
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
@@ -11,7 +27,7 @@
                 <tr class="bg-[#0b1d3a] text-white">
                     <th class="py-3.5 px-5 font-bold">Member</th>
                     <th class="py-3.5 px-5 font-bold">Phone (OTP Verified)</th>
-                    <th class="py-3.5 px-5 font-bold">NID Number & Photo</th>
+                    <th class="py-3.5 px-5 font-bold">NID Number &amp; Photo</th>
                     <th class="py-3.5 px-5 font-bold">Requests</th>
                     <th class="py-3.5 px-5 font-bold">Status</th>
                     <th class="py-3.5 px-5 font-bold text-right">Action</th>
@@ -19,7 +35,18 @@
             </thead>
             <tbody class="divide-y divide-slate-200">
                 @forelse($members as $member)
-                    <tr class="hover:bg-slate-50">
+                    @php
+                        $mSearch = strtolower(implode(' ', array_filter([
+                            $member->name,
+                            $member->email ?? '',
+                            $member->phone ?? '',
+                            $member->nid_number ?? '',
+                        ])));
+                    @endphp
+                    <tr data-active="{{ $member->is_active ? '1' : '0' }}"
+                        data-verified="{{ $member->phone_verified_at ? '1' : '0' }}"
+                        data-search="{{ $mSearch }}"
+                        class="member-row hover:bg-slate-50 transition-colors">
                         <td class="py-4 px-5">
                             <p class="font-bold text-slate-900">{{ $member->name }}</p>
                             @if($member->email)
@@ -36,25 +63,26 @@
                             @endif
                         </td>
                         <td class="py-4 px-5">
-                            <p class="font-mono font-semibold text-slate-800">{{ $member->nid_number ?? 'N/A' }}</p>
+                            <p class="font-mono font-semibold text-slate-800">{{ $member->nid_number ?? 'Not provided' }}</p>
                             @if($member->nid_image_path)
-                                <a href="{{ route('media.show', $member->nid_image_path) }}" target="_blank" class="inline-block mt-1 text-xs font-bold text-indigo-600 hover:underline">
-                                    View NID Photo
-                                </a>
+                                <button type="button" onclick="openNidModal('{{ route('media.show', $member->nid_image_path) }}', 'NID — {{ addslashes($member->name) }}')"
+                                        class="inline-block mt-1 text-xs font-bold text-indigo-600 hover:underline">
+                                    Preview NID Photo
+                                </button>
                             @endif
                         </td>
-                        <td class="py-4 px-5 font-bold text-slate-800">
-                            {{ $member->package_requests_count }}
+                        <td class="py-4 px-5">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs">{{ $member->package_requests_count }}</span>
                         </td>
                         <td class="py-4 px-5">
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $member->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">
                                 {{ $member->is_active ? 'Active' : 'Blocked' }}
                             </span>
                         </td>
-                        <td class="py-4 px-5 text-right space-x-2">
+                        <td class="py-4 px-5 text-right whitespace-nowrap space-x-2">
                             @if($member->phone)
                                 <a href="https://wa.me/{{ preg_replace('/\D+/', '', $member->phone) }}" target="_blank"
-                                   class="inline-block px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">WhatsApp</a>
+                                   class="inline-block px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">WhatsApp</a>
                             @endif
                             <form action="{{ route('admin.members.toggle', $member) }}" method="POST" class="inline">
                                 @csrf
@@ -78,4 +106,59 @@
 <div class="mt-6">
     {{ $members->links() }}
 </div>
+
+<!-- NID Preview Modal -->
+<div id="nid-modal" onclick="closeNidModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 id="nid-modal-title" class="font-bold text-sm text-slate-900">NID Preview</h3>
+            <button type="button" onclick="closeNidModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+        </div>
+        <img id="nid-modal-img" src="" alt="NID" class="max-h-[70vh] mx-auto rounded-xl object-contain">
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    let currentMemberFilter = 'all';
+
+    function filterMembers(filter) {
+        currentMemberFilter = filter;
+        document.querySelectorAll('.member-filter-btn').forEach(btn => {
+            const active = btn.dataset.memberFilter === filter;
+            btn.classList.toggle('bg-[#0b1d3a]', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('bg-slate-100', !active);
+            btn.classList.toggle('text-slate-600', !active);
+        });
+        applyMemberFilters();
+    }
+
+    function applyMemberFilters() {
+        const q = (document.getElementById('member-search')?.value || '').trim().toLowerCase();
+        document.querySelectorAll('.member-row').forEach(row => {
+            let matchFilter = true;
+            if (currentMemberFilter === 'active') matchFilter = row.dataset.active === '1';
+            if (currentMemberFilter === 'blocked') matchFilter = row.dataset.active === '0';
+            if (currentMemberFilter === 'verified') matchFilter = row.dataset.verified === '1';
+            const matchSearch = !q || (row.dataset.search || '').includes(q);
+            row.classList.toggle('hidden', !(matchFilter && matchSearch));
+        });
+    }
+
+    function openNidModal(src, title) {
+        document.getElementById('nid-modal-img').src = src;
+        document.getElementById('nid-modal-title').textContent = title;
+        const modal = document.getElementById('nid-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeNidModal() {
+        const modal = document.getElementById('nid-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+</script>
+@endpush

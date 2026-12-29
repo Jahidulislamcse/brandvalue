@@ -19,6 +19,16 @@ class DashboardController extends Controller
     {
         $settings = SiteSetting::allMap();
         $companies = Company::orderBy('sort_order')->get();
+        $allRequests = PackageRequest::query()->get();
+        $requestStatusCounts = [
+            'pending' => $allRequests->where('status', 'pending')->count(),
+            'contacted' => $allRequests->where('status', 'contacted')->count(),
+            'awaiting_payment' => $allRequests->where('status', 'awaiting_payment')->count(),
+            'payment_submitted' => $allRequests->where('status', 'payment_submitted')->count(),
+            'approved' => $allRequests->where('status', 'approved')->count(),
+            'rejected' => $allRequests->where('status', 'rejected')->count(),
+        ];
+
         $stats = [
             'companies_count' => $companies->count(),
             'total_shares_sold' => $companies->sum('shares_sold'),
@@ -30,11 +40,22 @@ class DashboardController extends Controller
             'unread_messages' => ContactMessage::where('is_read', false)->count(),
             'total_messages' => ContactMessage::count(),
             'members_count' => User::where('is_admin', false)->count(),
-            'pending_requests_count' => PackageRequest::where('status', 'pending')->count(),
+            'pending_requests_count' => $requestStatusCounts['pending'],
+            'action_needed_requests_count' => $requestStatusCounts['pending'] + $requestStatusCounts['payment_submitted'],
+            'approved_requests_count' => $requestStatusCounts['approved'],
+            'approved_investment_total' => $allRequests->where('status', 'approved')->sum('amount'),
         ];
 
         $recentMessages = ContactMessage::latest()->take(5)->get();
+        $recentRequests = PackageRequest::with(['user', 'package'])->latest()->take(5)->get();
 
-        return view('admin.dashboard', compact('settings', 'stats', 'companies', 'recentMessages'));
+        return view('admin.dashboard', compact(
+            'settings',
+            'stats',
+            'companies',
+            'recentMessages',
+            'recentRequests',
+            'requestStatusCounts'
+        ));
     }
 }
