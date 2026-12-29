@@ -111,7 +111,7 @@
             box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(245, 158, 11, 0.4);
         }
 
-        /* Mobile Sibling Card Slider — Fits Parent With Zero Cropping */
+        /* Mobile Sibling Card Slider — Dead-Center Each Card With Zero Cropping */
         @media (max-width: 767px) {
             .mobile-slider {
                 display: flex !important;
@@ -119,22 +119,54 @@
                 overflow-x: auto;
                 scroll-snap-type: x mandatory;
                 -webkit-overflow-scrolling: touch;
-                gap: 0.875rem;
+                gap: 0.75rem;
                 width: 100%;
                 box-sizing: border-box;
-                padding-left: 0;
-                padding-right: 1rem;
-                padding-bottom: 0.75rem;
+                padding: 0 0 0.75rem 0;
                 scrollbar-width: none;
             }
             .mobile-slider::-webkit-scrollbar { display: none; }
             .mobile-slider > .slide-card {
-                flex: 0 0 calc(100% - 1.25rem);
-                min-width: 0;
+                flex: 0 0 100%;
+                width: 100%;
+                min-width: 100%;
                 max-width: 100%;
                 box-sizing: border-box;
-                scroll-snap-align: start;
+                scroll-snap-align: center;
+                scroll-snap-stop: always;
+                opacity: 1 !important;
             }
+        }
+
+        /* Floating Swipe Hand Animation Over Card */
+        @keyframes cardSwipeOverlay {
+            0% { transform: translateX(36px) rotate(10deg); opacity: 0; }
+            20% { opacity: 0.95; }
+            75% { opacity: 0.95; }
+            100% { transform: translateX(-36px) rotate(-10deg); opacity: 0; }
+        }
+        .swipe-card-overlay {
+            position: absolute;
+            top: 44%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 30;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .swipe-card-overlay .swipe-ghost-hand {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(11, 29, 58, 0.82);
+            color: #fbbf24;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            animation: cardSwipeOverlay 2.4s ease-in-out infinite;
+            backdrop-filter: blur(4px);
         }
 
         /* Animated Swipe Indicator */

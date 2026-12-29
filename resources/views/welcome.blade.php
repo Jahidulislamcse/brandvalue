@@ -1362,9 +1362,32 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
         function slideToCard(idx, smooth = true) {
             const target = cards[idx];
             if (!target) return;
-            const left = Math.max(0, target.offsetLeft - slider.offsetLeft);
+            const left = Math.max(0, target.offsetLeft - (slider.clientWidth - target.offsetWidth) / 2);
             slider.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
             updateDots(idx);
+        }
+
+        // Inject subtle animated swipe gesture overlay over the slider on mobile
+        let swipeOverlay = null;
+        if (window.innerWidth < 768) {
+            const wrap = slider.parentElement;
+            if (wrap) {
+                if (getComputedStyle(wrap).position === 'static') {
+                    wrap.style.position = 'relative';
+                }
+                swipeOverlay = document.createElement('div');
+                swipeOverlay.className = 'swipe-card-overlay md:hidden';
+                swipeOverlay.innerHTML = '<div class="swipe-ghost-hand"><span>&larr;</span><span>👆 সোয়াইপ</span><span>&rarr;</span></div>';
+                wrap.appendChild(swipeOverlay);
+            }
+        }
+
+        function hideSwipeOverlay() {
+            if (swipeOverlay) {
+                swipeOverlay.style.opacity = '0';
+                setTimeout(() => swipeOverlay?.remove(), 400);
+                swipeOverlay = null;
+            }
         }
 
         function stopAutoSlide() {
@@ -1426,6 +1449,7 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
         // Pause immediately when user touches/holds, stay paused for 10s after release
         const onHoldStart = () => {
             isTouching = true;
+            hideSwipeOverlay();
             stopAutoSlide();
         };
         const onHoldEnd = () => {
