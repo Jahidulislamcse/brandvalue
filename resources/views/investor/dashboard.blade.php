@@ -13,25 +13,41 @@
     <div class="relative overflow-hidden bg-gradient-to-r from-navy-950 via-navy-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10">
         <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-gold-500/15 blur-3xl pointer-events-none"></div>
         <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-400/30">
-                        ✓ Phone Verified
-                    </span>
-                    @if($user->nid_number)
-                        <span class="px-3 py-1 rounded-full bg-white/10 text-gold-400 text-xs font-bold">
-                            NID: {{ $user->nid_number }}
+            <div class="flex items-center gap-4">
+                <button type="button" onclick="openCameraModal()" title="ক্যামেরা দিয়ে প্রোফাইল ছবি তুলুন"
+                        class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-white/10 border-2 border-gold-400/70 shadow-lg flex items-center justify-center shrink-0 group">
+                    @if($user->profile_photo_path)
+                        <img src="{{ route('media.show', $user->profile_photo_path) }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
+                    @else
+                        <span class="text-2xl font-extrabold text-gold-400">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                    @endif
+                    <span class="absolute inset-x-0 bottom-0 bg-black/70 text-[10px] text-white font-bold py-0.5 text-center">📷 ছবি</span>
+                </button>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-400/30">
+                            ✓ Phone Verified
                         </span>
-                    @endif
-                    @if($user->nid_image_path)
-                        <a href="{{ route('media.show', $user->nid_image_path) }}" target="_blank"
-                           class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold border border-sky-400/30 hover:bg-sky-500/30 transition-colors">
-                            NID Photo ↗
-                        </a>
-                    @endif
+                        @if($user->nid_number)
+                            <span class="px-3 py-1 rounded-full bg-white/10 text-gold-400 text-xs font-bold">
+                                NID: {{ $user->nid_number }}
+                            </span>
+                        @endif
+                        @if($user->nid_image_path)
+                            <a href="{{ route('media.show', $user->nid_image_path) }}" target="_blank"
+                               class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold border border-sky-400/30 hover:bg-sky-500/30 transition-colors">
+                                NID Photo ↗
+                            </a>
+                        @endif
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">স্বাগতম, {{ $user->name }}</h2>
+                    <div class="flex flex-wrap items-center gap-3 mt-0.5">
+                        <p class="text-sm text-slate-300">ভেরিফাইড মোবাইল: {{ $user->phone }}</p>
+                        <button type="button" onclick="openCameraModal()" class="text-xs font-bold text-gold-400 hover:underline">
+                            📷 ক্যামেরা দিয়ে প্রোফাইল ছবি দিন
+                        </button>
+                    </div>
                 </div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold mt-2.5">স্বাগতম, {{ $user->name }}</h2>
-                <p class="text-sm text-slate-300 mt-0.5">ভেরিফাইড মোবাইল: {{ $user->phone }}</p>
             </div>
 
             <div class="flex flex-wrap gap-2.5 shrink-0">

@@ -48,11 +48,25 @@
                         data-search="{{ $mSearch }}"
                         class="member-row hover:bg-slate-50 transition-colors">
                         <td class="py-4 px-5">
-                            <p class="font-bold text-slate-900">{{ $member->name }}</p>
-                            @if($member->email)
-                                <p class="text-xs text-slate-500">{{ $member->email }}</p>
-                            @endif
-                            <p class="text-[11px] text-slate-400">Joined {{ $member->created_at->format('d M Y') }}</p>
+                            <div class="flex items-center gap-3">
+                                @if($member->profile_photo_path)
+                                    <button type="button" onclick="openNidModal('{{ route('media.show', $member->profile_photo_path) }}', 'Profile Photo — {{ addslashes($member->name) }}')"
+                                            class="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 shrink-0">
+                                        <img src="{{ route('media.show', $member->profile_photo_path) }}" alt="{{ $member->name }}" class="w-full h-full object-cover">
+                                    </button>
+                                @else
+                                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 font-extrabold text-xs flex items-center justify-center shrink-0">
+                                        {{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}
+                                    </div>
+                                @endif
+                                <div>
+                                    <p class="font-bold text-slate-900">{{ $member->name }}</p>
+                                    @if($member->email)
+                                        <p class="text-xs text-slate-500">{{ $member->email }}</p>
+                                    @endif
+                                    <p class="text-[11px] text-slate-400">Joined {{ $member->created_at->format('d M Y') }}</p>
+                                </div>
+                            </div>
                         </td>
                         <td class="py-4 px-5">
                             <div class="font-bold text-slate-800">{{ $member->phone ?? 'N/A' }}</div>

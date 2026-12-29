@@ -89,15 +89,24 @@
             </button>
         </div>
 
-        <!-- Member Mini Profile Card -->
+        <!-- Member Mini Profile Card with Direct Camera Avatar -->
         <div class="p-4 border-b border-white/10 shrink-0">
             <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-sm flex items-center justify-center shrink-0">
-                    {{ $memberInitials }}
-                </div>
+                <button type="button" onclick="openCameraModal()" title="ক্যামেরা দিয়ে প্রোফাইল ছবি তুলুন"
+                        class="relative w-12 h-12 rounded-xl overflow-hidden bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-sm flex items-center justify-center shrink-0 group">
+                    @if($authMember->profile_photo_path)
+                        <img src="{{ route('media.show', $authMember->profile_photo_path) }}" alt="{{ $authMember->name }}" class="w-full h-full object-cover">
+                    @else
+                        <span>{{ $memberInitials }}</span>
+                    @endif
+                    <span class="absolute inset-x-0 bottom-0 bg-black/65 text-[9px] text-white font-bold py-0.5 text-center opacity-90 group-hover:opacity-100">📷</span>
+                </button>
                 <div class="min-w-0 flex-1">
                     <p class="text-sm font-bold text-white truncate">{{ $authMember->name }}</p>
                     <p class="text-[11px] text-emerald-300 font-semibold truncate">✓ {{ $authMember->phone ?? 'Verified' }}</p>
+                    <button type="button" onclick="openCameraModal()" class="text-[10px] text-gold-400 hover:underline font-bold mt-0.5">
+                        ছবি তুলুন / পরিবর্তন করুন
+                    </button>
                 </div>
             </div>
         </div>
@@ -279,6 +288,184 @@
             }
         }
     </script>
+    <!-- Direct Camera Profile Picture Modal -->
+    <div id="camera-modal" onclick="closeCameraModal()"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-base font-extrabold text-navy-900">প্রোফাইল ছবি তুলুন (Direct Camera)</h3>
+                    <p class="text-[11px] text-slate-500">ক্যামেরা দিয়ে সরাসরি আপনার ছবি তুলে সংরক্ষণ করুন</p>
+                </div>
+                <button type="button" onclick="closeCameraModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+            </div>
+
+            <div id="camera-error" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold"></div>
+
+            <!-- Live Video / Captured Preview Stage -->
+            <div class="relative aspect-square max-w-[300px] mx-auto rounded-3xl overflow-hidden bg-navy-950 border-4 border-slate-200 shadow-inner flex items-center justify-center">
+                <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                <img id="camera-captured-img" src="" alt="Captured" class="hidden w-full h-full object-cover">
+                <canvas id="camera-canvas" class="hidden"></canvas>
+                <div id="camera-placeholder" class="hidden text-center p-4 text-slate-300 text-xs">
+                    ক্যামেরা চালু করা যায়নি। নিচের বাটন দিয়ে মোবাইল ক্যামেরা/গ্যালারি থেকে ছবি নির্বাচন করুন।
+                </div>
+            </div>
+
+            <!-- Live Camera Controls -->
+            <div id="camera-live-controls" class="flex items-center justify-center gap-2.5">
+                <button type="button" onclick="switchCameraFacing()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                    🔄 ক্যামেরা বদলান
+                </button>
+                <button type="button" onclick="captureCameraPhoto()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow">
+                    📸 ছবি তুলুন (Capture)
+                </button>
+            </div>
+
+            <!-- Captured Preview Controls + Save Form -->
+            <form id="camera-save-form" action="{{ route('investor.profile-photo') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
+                @csrf
+                <input type="hidden" name="profile_photo_data" id="profile-photo-data">
+
+                <div id="camera-captured-controls" class="hidden flex items-center gap-2.5">
+                    <button type="button" onclick="retakeCameraPhoto()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                        🔄 আবার তুলুন
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-extrabold shadow">
+                        ✓ ছবি সংরক্ষণ করুন (Save)
+                    </button>
+                </div>
+
+                <!-- Fallback for devices / HTTP environments without getUserMedia -->
+                <div class="pt-3 border-t border-slate-100 space-y-2">
+                    <p class="text-[11px] font-semibold text-slate-500 text-center">অথবা মোবাইল ক্যামেরা / গ্যালারি থেকে আপলোড করুন:</p>
+                    <input type="file" name="profile_photo" id="fallback-photo-input" accept="image/*" capture="user"
+                           onchange="submitFallbackPhoto(this)"
+                           class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-slate-800 file:text-white cursor-pointer">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let cameraStream = null;
+        let cameraFacing = 'user';
+
+        async function startCamera() {
+            stopCameraStream();
+            const video = document.getElementById('camera-video');
+            const errBox = document.getElementById('camera-error');
+            const placeholder = document.getElementById('camera-placeholder');
+            const capturedImg = document.getElementById('camera-captured-img');
+            const liveControls = document.getElementById('camera-live-controls');
+            const capturedControls = document.getElementById('camera-captured-controls');
+
+            errBox.classList.add('hidden');
+            placeholder.classList.add('hidden');
+            capturedImg.classList.add('hidden');
+            capturedControls.classList.add('hidden');
+            video.classList.remove('hidden');
+            liveControls.classList.remove('hidden');
+            document.getElementById('profile-photo-data').value = '';
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                video.classList.add('hidden');
+                liveControls.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                errBox.textContent = 'এই ব্রাউজারে সরাসরি লাইভ ক্যামেরা সাপোর্ট করছে না (HTTPS প্রয়োজন হতে পারে)। নিচের ফাইল/ক্যামেরা বাটন ব্যবহার করুন।';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: cameraFacing, width: { ideal: 720 }, height: { ideal: 720 } },
+                    audio: false
+                });
+                video.srcObject = cameraStream;
+            } catch (err) {
+                video.classList.add('hidden');
+                liveControls.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                errBox.textContent = 'ক্যামেরা পারমিশন পাওয়া যায়নি। ব্রাউজার সেটিংসে ক্যামেরা Allow করুন অথবা নিচের বাটন দিয়ে ছবি আপলোড করুন।';
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        function stopCameraStream() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            const video = document.getElementById('camera-video');
+            if (video) video.srcObject = null;
+        }
+
+        function openCameraModal() {
+            toggleMemberSidebar(false);
+            const modal = document.getElementById('camera-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            startCamera();
+        }
+
+        function closeCameraModal() {
+            stopCameraStream();
+            const modal = document.getElementById('camera-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchCameraFacing() {
+            cameraFacing = cameraFacing === 'user' ? 'environment' : 'user';
+            startCamera();
+        }
+
+        function captureCameraPhoto() {
+            const video = document.getElementById('camera-video');
+            const canvas = document.getElementById('camera-canvas');
+            const capturedImg = document.getElementById('camera-captured-img');
+            const liveControls = document.getElementById('camera-live-controls');
+            const capturedControls = document.getElementById('camera-captured-controls');
+
+            if (!video.videoWidth || !video.videoHeight) return;
+
+            const size = Math.min(video.videoWidth, video.videoHeight);
+            const sx = (video.videoWidth - size) / 2;
+            const sy = (video.videoHeight - size) / 2;
+            canvas.width = 600;
+            canvas.height = 600;
+
+            const ctx = canvas.getContext('2d');
+            if (cameraFacing === 'user') {
+                ctx.translate(canvas.width, 0);
+                ctx.scale(-1, 1);
+            }
+            ctx.drawImage(video, sx, sy, size, size, 0, 0, 600, 600);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            document.getElementById('profile-photo-data').value = dataUrl;
+            capturedImg.src = dataUrl;
+
+            stopCameraStream();
+            video.classList.add('hidden');
+            liveControls.classList.add('hidden');
+            capturedImg.classList.remove('hidden');
+            capturedControls.classList.remove('hidden');
+        }
+
+        function retakeCameraPhoto() {
+            startCamera();
+        }
+
+        function submitFallbackPhoto(input) {
+            if (input.files && input.files.length > 0) {
+                document.getElementById('profile-photo-data').value = '';
+                document.getElementById('camera-save-form').submit();
+            }
+        }
+    </script>
+
     @include('partials.image-preview-script')
     @stack('scripts')
 </body>

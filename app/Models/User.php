@@ -25,6 +25,7 @@ class User extends Authenticatable
         'phone',
         'nid_number',
         'nid_image_path',
+        'profile_photo_path',
         'phone_verified_at',
         'password',
         'is_admin',

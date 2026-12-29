@@ -46,6 +46,7 @@ Route::prefix('investor')->name('investor.')->group(function () {
         Route::get('/dashboard', [InvestorPortalController::class, 'dashboard'])->name('dashboard');
         Route::post('/request-package', [InvestorPortalController::class, 'requestPackage'])->name('request-package');
         Route::post('/requests/{packageRequest}/confirm-payment', [InvestorPortalController::class, 'confirmPayment'])->name('confirm-payment');
+        Route::post('/profile-photo', [InvestorPortalController::class, 'updateProfilePhoto'])->name('profile-photo');
     });
 });
 

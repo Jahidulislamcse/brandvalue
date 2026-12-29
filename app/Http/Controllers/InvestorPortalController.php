@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class InvestorPortalController extends Controller
@@ -95,6 +96,45 @@ class InvestorPortalController extends Controller
         ]);
 
         return back()->with('success', 'আপনার পেমেন্ট তথ্য জমা দেওয়া হয়েছে! অ্যাডমিন যাচাই করে অফিসিয়াল রসিদ প্রদান করবেন।');
+    }
+
+    public function updateProfilePhoto(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+        $oldPath = $user->profile_photo_path;
+        $newPath = null;
+
+        if ($request->filled('profile_photo_data')) {
+            $dataUrl = (string) $request->input('profile_photo_data');
+            if (!preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/', $dataUrl, $matches)) {
+                return back()->withErrors(['profile_photo' => 'Invalid camera image format.']);
+            }
+
+            $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
+            $binary = base64_decode($matches[2], true);
+
+            if ($binary === false || strlen($binary) === 0 || strlen($binary) > 5 * 1024 * 1024) {
+                return back()->withErrors(['profile_photo' => 'Captured image is invalid or exceeds 5MB.']);
+            }
+
+            $newPath = 'profiles/' . $user->id . '_' . Str::random(16) . '.' . $ext;
+            Storage::disk('public')->put($newPath, $binary);
+        } elseif ($request->hasFile('profile_photo')) {
+            $request->validate([
+                'profile_photo' => ['required', 'image', 'max:5120'],
+            ]);
+            $newPath = $request->file('profile_photo')->store('profiles', 'public');
+        } else {
+            return back()->withErrors(['profile_photo' => 'Please capture a photo using the camera or select an image.']);
+        }
+
+        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        $user->update(['profile_photo_path' => $newPath]);
+
+        return back()->with('success', 'আপনার প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে!');
     }
 
     public function showReceipt(PackageRequest $packageRequest): View

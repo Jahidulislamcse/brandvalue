@@ -344,4 +344,39 @@ class InvestmentPlanTest extends TestCase
         $this->assertEquals('Nagad Merchant', $pkgReq->payment_method);
         Storage::disk('public')->assertExists($pkgReq->member_payment_proof_path);
     }
+
+    public function test_member_can_set_profile_picture_from_direct_camera(): void
+    {
+        Storage::fake('public');
+
+        $member = User::create([
+            'name' => 'Camera Member',
+            'phone' => '8801722334455',
+            'password' => bcrypt('secret123'),
+            'phone_verified_at' => now(),
+            'is_admin' => false,
+            'is_active' => true,
+        ]);
+
+        // 1x1 valid PNG base64 captured from camera canvas
+        $tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+        $this->actingAs($member)->post('/investor/profile-photo', [
+            'profile_photo_data' => $tinyPng,
+        ])->assertRedirect();
+
+        $member->refresh();
+        $this->assertNotNull($member->profile_photo_path);
+        Storage::disk('public')->assertExists($member->profile_photo_path);
+
+        $this->get('/media/' . $member->profile_photo_path)->assertStatus(200);
+        $this->actingAs($member)->get('/investor/dashboard')
+            ->assertStatus(200)
+            ->assertSee($member->profile_photo_path);
+
+        $admin = User::where('email', 'admin@brandvalue.com')->first();
+        $this->actingAs($admin)->get('/admin/members')
+            ->assertStatus(200)
+            ->assertSee($member->profile_photo_path);
+    }
 }
