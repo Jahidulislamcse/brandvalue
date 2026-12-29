@@ -64,6 +64,37 @@ class InvestorPortalController extends Controller
             ->take(15)
             ->get();
 
+        // Build chronological chart series for Earned Growth graph
+        $allProfitsAsc = DailyProfit::where('user_id', $user->id)
+            ->selectRaw('profit_date, SUM(amount) as day_total')
+            ->groupBy('profit_date')
+            ->orderBy('profit_date')
+            ->get();
+
+        $profitChartLabels = [];
+        $profitChartDaily = [];
+        $profitChartCumulative = [];
+        $running = 0.0;
+        foreach ($allProfitsAsc as $row) {
+            $running += (float) $row->day_total;
+            $profitChartLabels[] = \Carbon\Carbon::parse($row->profit_date)->format('d M');
+            $profitChartDaily[] = round((float) $row->day_total, 2);
+            $profitChartCumulative[] = round($running, 2);
+        }
+
+        // 12-Month Projected Growth curve (principal + monthly profit)
+        $baseCapital = $approvedAmount > 0 ? $approvedAmount : 50000;
+        $estMonthlyTotal = $estDailyProfit > 0 ? $estDailyProfit * 30 : ($baseCapital * 0.05);
+        $forecastLabels = [];
+        $forecastValues = [];
+        $forecastProfits = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $forecastLabels[] = "মাস {$m}";
+            $cumProfit = round($estMonthlyTotal * $m);
+            $forecastProfits[] = $cumProfit;
+            $forecastValues[] = round($baseCapital + $cumProfit);
+        }
+
         // Suggest the highest-ROI or next-tier package to inspire more investment
         $highestApprovedMaxRoi = (float) $approvedRequests->max(fn ($r) => (float) ($r->package->max_roi ?? 0));
         $suggestedUpgradePackage = $packages->first(fn ($p) => (float) $p->max_roi > $highestApprovedMaxRoi)
@@ -92,7 +123,14 @@ class InvestorPortalController extends Controller
             'paymentOptionsMap',
             'dailyProfits',
             'suggestedUpgradePackage',
-            'activePackageProfits'
+            'activePackageProfits',
+            'profitChartLabels',
+            'profitChartDaily',
+            'profitChartCumulative',
+            'forecastLabels',
+            'forecastValues',
+            'forecastProfits',
+            'baseCapital'
         ));
     }
 

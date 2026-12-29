@@ -78,6 +78,45 @@
         .profit-3d-card:hover .profit-3d-glare { opacity: 1; }
         .profit-3d-depth { transform: translateZ(26px); }
         .profit-3d-depth-lg { transform: translateZ(42px); }
+
+        @keyframes profitShimmer {
+            0% { transform: translateX(-120%) skewX(-20deg); }
+            100% { transform: translateX(220%) skewX(-20deg); }
+        }
+        .profit-shimmer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            animation: profitShimmer 3.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes growBar {
+            0%, 100% { transform: scaleY(0.35); opacity: 0.7; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+        .growing-eq span {
+            display: inline-block;
+            width: 3px;
+            height: 12px;
+            border-radius: 999px;
+            background: #6ee7b7;
+            transform-origin: bottom;
+            animation: growBar 1.1s ease-in-out infinite;
+        }
+        .growing-eq span:nth-child(2) { animation-delay: 0.18s; }
+        .growing-eq span:nth-child(3) { animation-delay: 0.36s; }
+        .growing-eq span:nth-child(4) { animation-delay: 0.54s; }
+
+        @keyframes fadeUp3d {
+            0% { opacity: 0; transform: translateY(18px) rotateX(10deg); }
+            100% { opacity: 1; transform: translateY(0) rotateX(0deg); }
+        }
+        .animate-3d-enter {
+            animation: fadeUp3d 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
     </style>
     @stack('head')
 </head>

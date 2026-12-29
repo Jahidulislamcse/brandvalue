@@ -107,23 +107,31 @@
         </div>
     @endif
 
-    <!-- Live Balance & Profit Cards (with 3D tilt) -->
+    <!-- Live Balance & Profit Cards (with 3D tilt & animated count-up) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 profit-3d-scene">
-        <div class="profit-3d-card bg-gradient-to-br from-navy-900 via-indigo-950 to-navy-950 text-white rounded-2xl p-5 shadow-xl overflow-hidden border border-gold-400/30">
+        <div class="profit-3d-card profit-shimmer animate-3d-enter bg-gradient-to-br from-navy-900 via-indigo-950 to-navy-950 text-white rounded-2xl p-5 shadow-xl overflow-hidden border border-gold-400/30">
             <div class="profit-3d-glare"></div>
             <div class="relative profit-3d-depth">
                 <p class="text-xs font-semibold text-gold-400">মোট ব্যালেন্স (মূলধন + লাভ)</p>
-                <p class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $currency }}{{ number_format($stats['total_balance'], 2) }}</p>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-1">
+                    {{ $currency }}<span class="count-up" data-target="{{ $stats['total_balance'] }}" data-decimals="2">{{ number_format($stats['total_balance'], 2) }}</span>
+                </p>
                 <p class="text-[11px] text-slate-300 font-semibold mt-1">সর্বমোট অ্যাকাউন্ট মূল্য</p>
             </div>
         </div>
 
         <a href="#profit-history" onclick="navigateMemberSection('profit-history')"
-           class="profit-3d-card bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl p-5 shadow-xl overflow-hidden">
+           style="animation-delay: 80ms"
+           class="profit-3d-card profit-shimmer animate-3d-enter bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl p-5 shadow-xl overflow-hidden">
             <div class="profit-3d-glare"></div>
             <div class="relative profit-3d-depth">
-                <p class="text-xs font-semibold text-emerald-100">অর্জিত লাভ ব্যালেন্স</p>
-                <p class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $currency }}{{ number_format($stats['profit_balance'], 2) }}</p>
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-semibold text-emerald-100">অর্জিত লাভ ব্যালেন্স</p>
+                    <span class="growing-eq flex items-end gap-0.5" title="Growing Daily"><span></span><span></span><span></span><span></span></span>
+                </div>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-1">
+                    {{ $currency }}<span class="count-up" data-target="{{ $stats['profit_balance'] }}" data-decimals="2">{{ number_format($stats['profit_balance'], 2) }}</span>
+                </p>
                 <p class="text-[11px] text-emerald-100 font-bold mt-1">
                     আজকের লাভ: +{{ $currency }}{{ number_format($stats['today_profit'], 2) }}
                 </p>
@@ -131,21 +139,27 @@
         </a>
 
         <button type="button" onclick="navigateMemberSection('my-requests', 'approved')"
-                class="profit-3d-card text-left bg-gradient-to-br from-indigo-50 to-white hover:border-indigo-400 rounded-2xl border border-indigo-200 p-5 shadow-md overflow-hidden">
+                style="animation-delay: 160ms"
+                class="profit-3d-card animate-3d-enter text-left bg-gradient-to-br from-indigo-50 to-white hover:border-indigo-400 rounded-2xl border border-indigo-200 p-5 shadow-md overflow-hidden">
             <div class="profit-3d-glare"></div>
             <div class="relative profit-3d-depth">
                 <p class="text-xs font-semibold text-indigo-800">অনুমোদিত মূলধন</p>
-                <p class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">{{ $currency }}{{ number_format($stats['approved_amount']) }}</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">
+                    {{ $currency }}<span class="count-up" data-target="{{ $stats['approved_amount'] }}" data-decimals="0">{{ number_format($stats['approved_amount']) }}</span>
+                </p>
                 <p class="text-[11px] text-indigo-700 font-semibold mt-1">{{ $stats['approved_count'] }} টি সক্রিয় প্যাকেজ &rarr;</p>
             </div>
         </button>
 
         <button type="button" onclick="navigateMemberSection('my-requests', 'awaiting_payment')"
-                class="profit-3d-card text-left bg-gradient-to-br from-amber-50 to-white hover:border-amber-400 rounded-2xl border border-amber-200 p-5 shadow-md overflow-hidden">
+                style="animation-delay: 240ms"
+                class="profit-3d-card animate-3d-enter text-left bg-gradient-to-br from-amber-50 to-white hover:border-amber-400 rounded-2xl border border-amber-200 p-5 shadow-md overflow-hidden">
             <div class="profit-3d-glare"></div>
             <div class="relative profit-3d-depth">
                 <p class="text-xs font-semibold text-amber-800">দৈনিক সম্ভাব্য লাভ</p>
-                <p class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">+{{ $currency }}{{ number_format($stats['est_daily_profit'], 2) }}</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">
+                    +{{ $currency }}<span class="count-up" data-target="{{ $stats['est_daily_profit'] }}" data-decimals="2">{{ number_format($stats['est_daily_profit'], 2) }}</span>
+                </p>
                 <p class="text-[11px] text-amber-800 font-semibold mt-1">
                     @if($stats['awaiting_payment'] > 0)
                         {{ $stats['awaiting_payment'] }} টি পেমেন্ট বাকি &rarr;
@@ -155,6 +169,40 @@
                 </p>
             </div>
         </button>
+    </div>
+
+    <!-- Interactive Growing Profit Graph (3D Styled Chart Card) -->
+    <div id="profit-graph" class="profit-3d-scene scroll-mt-24">
+        <div class="bg-gradient-to-br from-navy-950 via-navy-900 to-indigo-950 rounded-3xl border border-gold-400/25 shadow-2xl p-6 sm:p-7 text-white relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold">
+                        <span class="growing-eq flex items-end gap-0.5"><span></span><span></span><span></span><span></span></span>
+                        <span>লাইভ গ্রোয়িং প্রফিট গ্রাফ</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-extrabold mt-2">আপনার বিনিয়োগ ও লাভের বৃদ্ধি (Growth Chart)</h3>
+                    <p class="text-xs text-slate-300 mt-0.5" id="chart-subtitle">প্রতিদিনের অর্জিত লাভ ও ১২ মাসের সম্ভাব্য গ্রোথ প্রজেকশন দেখুন</p>
+                </div>
+
+                <div class="inline-flex rounded-xl bg-white/10 border border-white/15 p-1 shrink-0">
+                    <button type="button" id="tab-earned-chart" onclick="switchProfitChart('earned')"
+                            class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition-colors bg-emerald-500 text-white shadow">
+                        অর্জিত গ্রোথ
+                    </button>
+                    <button type="button" id="tab-forecast-chart" onclick="switchProfitChart('forecast')"
+                            class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition-colors text-slate-200 hover:bg-white/10">
+                        ১২ মাসের প্রজেকশন
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative h-64 sm:h-72 bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4">
+                <canvas id="memberProfitChart"></canvas>
+            </div>
+        </div>
     </div>
 
     <!-- 3D Interactive Per-Package Profit Cards -->
@@ -184,7 +232,8 @@
                         $pReq = $item['request'];
                         $theme = $cardThemes[$pIdx % count($cardThemes)];
                     @endphp
-                    <div class="profit-3d-card rounded-3xl bg-gradient-to-br {{ $theme }} text-white p-6 shadow-2xl border border-white/20 overflow-hidden cursor-pointer flex flex-col justify-between min-h-[260px]">
+                    <div style="animation-delay: {{ $pIdx * 100 }}ms"
+                         class="profit-3d-card profit-shimmer animate-3d-enter rounded-3xl bg-gradient-to-br {{ $theme }} text-white p-6 shadow-2xl border border-white/20 overflow-hidden cursor-pointer flex flex-col justify-between min-h-[260px]">
                         <div class="profit-3d-glare"></div>
                         <!-- Decorative depth orbs -->
                         <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/15 blur-2xl pointer-events-none"></div>
@@ -194,7 +243,7 @@
                             <div class="flex items-start justify-between gap-2 profit-3d-depth">
                                 <div>
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-extrabold uppercase tracking-wider">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                                        <span class="growing-eq flex items-end gap-0.5"><span></span><span></span><span></span><span></span></span>
                                         Active Earning
                                     </span>
                                     <h4 class="text-lg font-extrabold mt-1.5 leading-tight">{{ $pReq->package->name ?? 'Package' }}</h4>
@@ -215,7 +264,7 @@
                                     @endif
                                 </div>
                                 <p class="text-3xl font-extrabold tracking-tight mt-1">
-                                    +{{ $currency }}{{ number_format($item['earned'], 2) }}
+                                    +{{ $currency }}<span class="count-up" data-target="{{ $item['earned'] }}" data-decimals="2">{{ number_format($item['earned'], 2) }}</span>
                                 </p>
                             </div>
 
@@ -244,7 +293,7 @@
                                     <span>মাসিক লক্ষ্য: {{ $currency }}{{ number_format($item['est_monthly']) }}</span>
                                 </div>
                                 <div class="w-full h-1.5 bg-black/25 rounded-full overflow-hidden">
-                                    <div class="h-full bg-white rounded-full transition-all duration-500" style="width: {{ max(4, $item['cycle_percent']) }}%"></div>
+                                    <div class="grow-progress h-full bg-white rounded-full transition-all duration-1000 ease-out" data-width="{{ max(4, $item['cycle_percent']) }}%" style="width: 0%"></div>
                                 </div>
                             </div>
                             <div class="flex items-center justify-between gap-2 text-[11px]">
@@ -686,8 +735,167 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
     const portalCurrency = @json($currency);
+    const earnedLabels = @json($profitChartLabels);
+    const earnedDaily = @json($profitChartDaily);
+    const earnedCum = @json($profitChartCumulative);
+    const forecastLabels = @json($forecastLabels);
+    const forecastValues = @json($forecastValues);
+    const forecastProfits = @json($forecastProfits);
+    let profitChartInstance = null;
+
+    function renderProfitChart(mode) {
+        const canvas = document.getElementById('memberProfitChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+
+        if (profitChartInstance) profitChartInstance.destroy();
+
+        const emeraldGrad = ctx.createLinearGradient(0, 0, 0, 260);
+        emeraldGrad.addColorStop(0, 'rgba(16, 185, 129, 0.55)');
+        emeraldGrad.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
+
+        const goldGrad = ctx.createLinearGradient(0, 0, 0, 260);
+        goldGrad.addColorStop(0, 'rgba(251, 191, 36, 0.50)');
+        goldGrad.addColorStop(1, 'rgba(251, 191, 36, 0.02)');
+
+        if (mode === 'earned' && earnedLabels.length > 0) {
+            profitChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: earnedLabels,
+                    datasets: [
+                        {
+                            label: `মোট অর্জিত লাভ (${portalCurrency})`,
+                            data: earnedCum,
+                            borderColor: '#34d399',
+                            backgroundColor: emeraldGrad,
+                            borderWidth: 3,
+                            tension: 0.38,
+                            fill: true,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#fbbf24',
+                            pointBorderColor: '#0b1d3a',
+                            pointBorderWidth: 2,
+                        },
+                        {
+                            type: 'bar',
+                            label: `দৈনিক লাভ (${portalCurrency})`,
+                            data: earnedDaily,
+                            backgroundColor: 'rgba(251, 191, 36, 0.65)',
+                            borderRadius: 6,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 900, easing: 'easeOutQuart' },
+                    plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 11 } } } },
+                    scales: {
+                        x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                        y: { beginAtZero: true, ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                    }
+                }
+            });
+        } else {
+            profitChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: forecastLabels,
+                    datasets: [
+                        {
+                            label: `মোট সম্পদ: মূলধন + লাভ (${portalCurrency})`,
+                            data: forecastValues,
+                            borderColor: '#fbbf24',
+                            backgroundColor: goldGrad,
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#34d399',
+                        },
+                        {
+                            type: 'bar',
+                            label: `সম্ভাব্য ক্রমবর্ধমান লাভ (${portalCurrency})`,
+                            data: forecastProfits,
+                            backgroundColor: 'rgba(52, 211, 153, 0.55)',
+                            borderRadius: 6,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 1000, easing: 'easeOutQuart' },
+                    plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 11 } } } },
+                    scales: {
+                        x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                        y: { beginAtZero: true, ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                    }
+                }
+            });
+        }
+    }
+
+    function switchProfitChart(mode) {
+        const earnedBtn = document.getElementById('tab-earned-chart');
+        const forecastBtn = document.getElementById('tab-forecast-chart');
+        const subtitle = document.getElementById('chart-subtitle');
+        const isEarned = mode === 'earned';
+
+        earnedBtn.classList.toggle('bg-emerald-500', isEarned);
+        earnedBtn.classList.toggle('text-white', isEarned);
+        earnedBtn.classList.toggle('shadow', isEarned);
+        earnedBtn.classList.toggle('text-slate-200', !isEarned);
+
+        forecastBtn.classList.toggle('bg-amber-400', !isEarned);
+        forecastBtn.classList.toggle('text-navy-950', !isEarned);
+        forecastBtn.classList.toggle('shadow', !isEarned);
+        forecastBtn.classList.toggle('text-slate-200', isEarned);
+
+        if (subtitle) {
+            subtitle.textContent = isEarned
+                ? (earnedLabels.length ? 'আপনার প্রতিদিনের অর্জিত ও মোট লাভের বাস্তব বৃদ্ধি' : 'এখনো দৈনিক লাভ যুক্ত হয়নি — সম্ভাব্য ১২ মাসের গ্রোথ দেখানো হচ্ছে')
+                : 'বর্তমান বিনিয়োগের ওপর ভিত্তি করে আগামী ১২ মাসের সম্ভাব্য বৃদ্ধি';
+        }
+        renderProfitChart(mode);
+    }
+
+    // Animated Count-Up Numbers & Smooth Growing Progress Bars
+    function animateCountUps() {
+        document.querySelectorAll('.count-up').forEach(el => {
+            const target = parseFloat(el.dataset.target || 0);
+            const decimals = parseInt(el.dataset.decimals || 0, 10);
+            if (!target || target <= 0) return;
+
+            const duration = 900;
+            const start = performance.now();
+
+            function tick(now) {
+                const progress = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const val = target * eased;
+                el.textContent = val.toLocaleString('en-IN', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals,
+                });
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        });
+
+        setTimeout(() => {
+            document.querySelectorAll('.grow-progress').forEach(bar => {
+                bar.style.width = bar.dataset.width || '0%';
+            });
+        }, 120);
+    }
+
+    switchProfitChart(earnedLabels.length > 0 ? 'earned' : 'forecast');
+    animateCountUps();
 
     function selectUpgradePackage(pkgId, amount) {
         const select = document.getElementById('investment_package_id');
