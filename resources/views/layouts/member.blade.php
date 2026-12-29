@@ -536,6 +536,7 @@
         }
     </script>
 
+    @include('partials.whatsapp-chat')
     @include('partials.image-preview-script')
     @stack('scripts')
 </body>

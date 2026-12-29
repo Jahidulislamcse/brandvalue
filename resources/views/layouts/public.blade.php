@@ -189,16 +189,8 @@
         </div>
     </footer>
 
-    <!-- Floating WhatsApp Button (Dynamic) -->
-    @if($waNumber)
-        <a href="{{ $waUrl }}" target="_blank" rel="noopener"
-           aria-label="Contact via WhatsApp"
-           title="{{ $settings['whatsapp_button_label'] ?? 'Chat on WhatsApp' }}"
-           class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-2xl shadow-emerald-500/40 hover:scale-105 transition-all">
-            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.953-.125-.453-.141-1.047-.344-1.797-.672-3.141-1.359-5.188-4.547-5.344-4.75-.156-.203-1.281-1.703-1.281-3.25s.813-2.313 1.094-2.625c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.313.328-.141.641.172.313.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.438 1.5.313.156.5.125.688-.078.188-.203.781-.906 1-1.219.219-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>
-            <span class="hidden sm:inline text-sm font-bold">{{ $settings['whatsapp_button_label'] ?? 'Chat on WhatsApp' }}</span>
-        </a>
-    @endif
+    <!-- Interactive Floating WhatsApp Chat Widget (Dynamic) -->
+    @include('partials.whatsapp-chat')
 
     <script>
         document.getElementById('mobile-menu-btn')?.addEventListener('click', function () {
