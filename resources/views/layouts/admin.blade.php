@@ -54,6 +54,12 @@
             <a href="{{ route('admin.ranks.index') }}" class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('admin.ranks.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold' : 'text-slate-300 hover:bg-white/10' }}">
                 Leadership Ranks
             </a>
+            <a href="{{ route('admin.members.index') }}" class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('admin.members.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold' : 'text-slate-300 hover:bg-white/10' }}">
+                Members (NID & OTP)
+            </a>
+            <a href="{{ route('admin.requests.index') }}" class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('admin.requests.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold' : 'text-slate-300 hover:bg-white/10' }}">
+                Package Requests
+            </a>
             <a href="{{ route('admin.messages.index') }}" class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('admin.messages.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold' : 'text-slate-300 hover:bg-white/10' }}">
                 Messages & Attachments
             </a>

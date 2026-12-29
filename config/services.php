@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'adibarta' => [
+        'base_url' => env('ADIBARTA_BASE_URL', 'https://voice.adibarta.com/api/v1'),
+        'api_key' => env('ADIBARTA_API_KEY'),
+        'gateway_id' => env('ADIBARTA_GATEWAY_ID', 22),
+        'sender_id' => env('ADIBARTA_SENDER_ID', '8809643214620'),
+    ],
+
 ];

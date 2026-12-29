@@ -8,7 +8,9 @@ use App\Models\ContactMessage;
 use App\Models\InvestmentPackage;
 use App\Models\LeadershipRank;
 use App\Models\MarketingPayout;
+use App\Models\PackageRequest;
 use App\Models\SiteSetting;
+use App\Models\User;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -27,6 +29,8 @@ class DashboardController extends Controller
             'ranks_count' => LeadershipRank::count(),
             'unread_messages' => ContactMessage::where('is_read', false)->count(),
             'total_messages' => ContactMessage::count(),
+            'members_count' => User::where('is_admin', false)->count(),
+            'pending_requests_count' => PackageRequest::where('status', 'pending')->count(),
         ];
 
         $recentMessages = ContactMessage::latest()->take(5)->get();

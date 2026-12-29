@@ -85,7 +85,21 @@
                 </nav>
 
                 <!-- Desktop Actions -->
-                <div class="hidden md:flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2.5">
+                    @auth
+                        @if(!auth()->user()->is_admin)
+                            <a href="{{ route('investor.dashboard') }}" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition-colors">
+                                মেম্বার পোর্টাল
+                            </a>
+                        @endif
+                    @else
+                        <a href="{{ route('investor.register') }}" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition-colors">
+                            রেজিস্ট্রেশন
+                        </a>
+                        <a href="{{ route('investor.login') }}" class="px-3 py-2 rounded-xl border border-white/25 hover:border-gold-400 text-xs font-semibold text-white transition-colors">
+                            লগইন
+                        </a>
+                    @endauth
                     @if($waNumber)
                         <a href="{{ $waUrl }}" target="_blank" rel="noopener"
                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-md transition-all">
@@ -93,7 +107,7 @@
                             <span>WhatsApp</span>
                         </a>
                     @endif
-                    <a href="{{ route('admin.login') }}" class="px-3.5 py-2 rounded-xl border border-white/20 hover:border-gold-400 text-xs font-semibold text-slate-200 hover:text-gold-400 transition-colors">
+                    <a href="{{ route('admin.login') }}" class="px-3 py-2 rounded-xl border border-white/20 hover:border-gold-400 text-xs font-semibold text-slate-200 hover:text-gold-400 transition-colors">
                         Admin
                     </a>
                 </div>
@@ -115,7 +129,15 @@
             <a href="{{ route('home') }}#payouts" class="block py-2.5 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-medium">টিম ও রেফার কমিশন</a>
             <a href="{{ route('home') }}#ranks" class="block py-2.5 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-medium">লিডারশিপ র‍্যাংক</a>
             <a href="{{ route('contact.index') }}" class="block py-2.5 px-3 rounded-lg hover:bg-white/5 text-gold-400 font-semibold">যোগাযোগ করুন</a>
-            <div class="pt-2 flex gap-2">
+            <div class="pt-2 flex flex-wrap gap-2">
+                @auth
+                    @if(!auth()->user()->is_admin)
+                        <a href="{{ route('investor.dashboard') }}" class="flex-1 text-center py-2.5 rounded-xl bg-gold-500 text-navy-950 font-bold">মেম্বার পোর্টাল</a>
+                    @endif
+                @else
+                    <a href="{{ route('investor.register') }}" class="flex-1 text-center py-2.5 rounded-xl bg-gold-500 text-navy-950 font-bold">রেজিস্ট্রেশন</a>
+                    <a href="{{ route('investor.login') }}" class="px-4 py-2.5 rounded-xl border border-white/20 text-white font-semibold">লগইন</a>
+                @endauth
                 @if($waNumber)
                     <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-500 text-white font-semibold">WhatsApp</a>
                 @endif

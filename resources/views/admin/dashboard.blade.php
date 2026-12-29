@@ -25,9 +25,9 @@
         <p class="text-xs text-slate-500 mt-1">Packages / Leadership Ranks</p>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <p class="text-xs font-semibold text-slate-500 uppercase">Visitor Messages</p>
-        <p class="text-3xl font-extrabold text-amber-600 mt-1">{{ $stats['unread_messages'] }}</p>
-        <p class="text-xs text-slate-500 mt-1">Unread of {{ $stats['total_messages'] }} total</p>
+        <p class="text-xs font-semibold text-slate-500 uppercase">Members & Requests</p>
+        <p class="text-3xl font-extrabold text-amber-600 mt-1">{{ $stats['members_count'] }} / {{ $stats['pending_requests_count'] }}</p>
+        <p class="text-xs text-slate-500 mt-1">Registered / Pending Requests &bull; {{ $stats['unread_messages'] }} Unread Msgs</p>
     </div>
 </div>
 

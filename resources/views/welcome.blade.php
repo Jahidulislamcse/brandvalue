@@ -212,9 +212,14 @@
                             <span>🔊</span>
                             <span class="voice-label">ভয়েস শুনুন (Play Voice Guide)</span>
                         </button>
+                        <a href="{{ auth()->check() && !auth()->user()->is_admin ? route('investor.dashboard', ['package' => $pkg->id]) : route('investor.register') }}"
+                           onclick="event.stopPropagation()"
+                           class="block w-full text-center py-3 rounded-xl font-extrabold text-sm transition-colors bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                            প্যাকেজ রিকোয়েস্ট করুন (Apply Now)
+                        </a>
                         <a href="#calculator"
                            onclick="event.stopPropagation(); selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
-                           class="block w-full text-center py-3 rounded-xl font-bold text-sm transition-colors bg-navy-900 hover:bg-navy-800 text-white">
+                           class="block w-full text-center py-2.5 rounded-xl font-bold text-xs transition-colors bg-navy-900 hover:bg-navy-800 text-white">
                             এই প্যাকেজের লাভ হিসাব করুন
                         </a>
                         @if($waNumber)

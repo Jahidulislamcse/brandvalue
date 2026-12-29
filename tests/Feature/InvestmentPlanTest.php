@@ -4,11 +4,15 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\ContactMessage;
+use App\Models\InvestmentPackage;
+use App\Models\PackageRequest;
+use App\Models\PhoneOtp;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Database\Seeders\InvestmentPlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -134,5 +138,82 @@ class InvestmentPlanTest extends TestCase
 
         $this->get('/media/' . $logoPath)->assertStatus(200);
         $this->get('/media/' . $faviconPath)->assertStatus(200);
+    }
+
+    public function test_investor_otp_registration_package_request_and_admin_receipt_approval(): void
+    {
+        Storage::fake('public');
+        config(['services.adibarta.api_key' => 'test_key']);
+
+        Http::fake([
+            'https://voice.adibarta.com/api/v1/sms/send' => Http::response([
+                'status' => 'success',
+                'request_id' => 999,
+            ], 200),
+        ]);
+
+        // 1. Send OTP to valid BD phone
+        $otpRes = $this->postJson('/investor/send-otp', [
+            'phone' => '01712345678',
+        ]);
+        $otpRes->assertStatus(200);
+        $otpRecord = PhoneOtp::where('phone', '8801712345678')->first();
+        $this->assertNotNull($otpRecord);
+
+        // 2. Register with NID + OTP
+        $nidFile = UploadedFile::fake()->image('nid.jpg');
+        $regRes = $this->post('/investor/register', [
+            'name' => 'Rahim Uddin',
+            'phone' => '01712345678',
+            'otp_code' => $otpRecord->otp_code,
+            'nid_number' => '1234567890',
+            'nid_image' => $nidFile,
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ]);
+        $regRes->assertRedirect('/investor/dashboard');
+
+        $member = User::where('phone', '8801712345678')->first();
+        $this->assertNotNull($member);
+        $this->assertNotNull($member->phone_verified_at);
+        $this->assertEquals('1234567890', $member->nid_number);
+
+        // 3. Member requests a package
+        $pkg = InvestmentPackage::first();
+        $this->actingAs($member)->post('/investor/request-package', [
+            'investment_package_id' => $pkg->id,
+            'amount' => 50000,
+            'member_note' => 'Call me after 5 PM',
+        ])->assertRedirect();
+
+        $pkgRequest = PackageRequest::where('user_id', $member->id)->first();
+        $this->assertNotNull($pkgRequest);
+        $this->assertEquals('pending', $pkgRequest->status);
+
+        // 4. Admin views members & requests, marks contacted, and approves with receipt
+        $admin = User::where('email', 'admin@brandvalue.com')->first();
+        $this->actingAs($admin);
+
+        $this->get('/admin/members')->assertStatus(200)->assertSee('Rahim Uddin')->assertSee('1234567890');
+        $this->get('/admin/requests')->assertStatus(200)->assertSee('Rahim Uddin');
+
+        $this->patch("/admin/requests/{$pkgRequest->id}/contacted")->assertRedirect();
+        $this->assertEquals('contacted', $pkgRequest->fresh()->status);
+
+        $receipt = UploadedFile::fake()->image('receipt.png');
+        $this->post("/admin/requests/{$pkgRequest->id}/approve", [
+            'payment_receipt' => $receipt,
+            'admin_note' => 'bKash verified',
+        ])->assertRedirect();
+
+        $pkgRequest->refresh();
+        $this->assertEquals('approved', $pkgRequest->status);
+        Storage::disk('public')->assertExists($pkgRequest->payment_receipt_path);
+
+        // 5. Member sees approved status & receipt
+        $this->actingAs($member)->get('/investor/dashboard')
+            ->assertStatus(200)
+            ->assertSee('approved')
+            ->assertSee('bKash verified');
     }
 }
