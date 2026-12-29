@@ -111,7 +111,7 @@
             box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(245, 158, 11, 0.4);
         }
 
-        /* Mobile Sibling Card Slider (Peek Next Card) */
+        /* Mobile Sibling Card Slider — Fits Parent With Zero Cropping */
         @media (max-width: 767px) {
             .mobile-slider {
                 display: flex !important;
@@ -119,19 +119,40 @@
                 overflow-x: auto;
                 scroll-snap-type: x mandatory;
                 -webkit-overflow-scrolling: touch;
-                gap: 1rem;
-                padding-left: 0.25rem;
-                padding-right: 1.5rem;
+                gap: 0.875rem;
+                width: 100%;
+                box-sizing: border-box;
+                padding-left: 0;
+                padding-right: 1rem;
                 padding-bottom: 0.75rem;
                 scrollbar-width: none;
             }
             .mobile-slider::-webkit-scrollbar { display: none; }
             .mobile-slider > .slide-card {
-                flex: 0 0 84vw;
-                max-width: 340px;
-                scroll-snap-align: center;
+                flex: 0 0 calc(100% - 1.25rem);
+                min-width: 0;
+                max-width: 100%;
+                box-sizing: border-box;
+                scroll-snap-align: start;
             }
         }
+
+        /* Animated Swipe Indicator */
+        @keyframes swipeArrowLeft {
+            0%, 100% { transform: translateX(0); opacity: 0.7; }
+            50% { transform: translateX(-5px); opacity: 1; }
+        }
+        @keyframes swipeArrowRight {
+            0%, 100% { transform: translateX(0); opacity: 0.7; }
+            50% { transform: translateX(5px); opacity: 1; }
+        }
+        @keyframes swipeHandGlide {
+            0%, 100% { transform: translateX(-6px) rotate(-6deg); }
+            50% { transform: translateX(6px) rotate(6deg); }
+        }
+        .swipe-arrow-l { display: inline-block; animation: swipeArrowLeft 1.2s ease-in-out infinite; }
+        .swipe-arrow-r { display: inline-block; animation: swipeArrowRight 1.2s ease-in-out infinite; }
+        .swipe-hand { display: inline-block; animation: swipeHandGlide 1.5s ease-in-out infinite; }
     </style>
     @stack('head')
 </head>

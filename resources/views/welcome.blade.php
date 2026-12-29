@@ -171,7 +171,14 @@
             No packages configured yet.
         </div>
     @else
-        <p class="md:hidden text-center text-[11px] font-bold text-slate-500 mb-2">← ডানে-বামে সোয়াইপ করে সবগুলো প্যাকেজ দেখুন →</p>
+        <div class="md:hidden flex justify-center mb-3">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-extrabold shadow-sm">
+                <span class="swipe-arrow-l">&larr;</span>
+                <span class="swipe-hand">👆</span>
+                <span>সোয়াইপ করে সব প্যাকেজ দেখুন</span>
+                <span class="swipe-arrow-r">&rarr;</span>
+            </span>
+        </div>
         <div id="slider-packages" class="mobile-slider grid grid-cols-1 md:grid-cols-3 gap-6 card-3d-scene" data-dots="dots-packages">
             @foreach($packages as $idx => $pkg)
                 @php
@@ -354,8 +361,8 @@
 </section>
 
 <!-- Highlighted Portfolio Companies & Share Growth -->
-<section id="companies" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-indigo-950 p-6 sm:p-10 shadow-2xl border border-gold-400/25">
+<section id="companies" class="max-w-6xl mx-auto px-3 sm:px-6 pt-16">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-indigo-950 px-4 py-6 sm:p-10 shadow-2xl border border-gold-400/25">
         <div class="absolute -top-24 -right-24 w-72 h-72 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -388,7 +395,14 @@
                     'from-sky-400 to-indigo-500',
                 ];
             @endphp
-            <p class="md:hidden relative text-center text-[11px] font-bold text-slate-300 mb-2">← ডানে-বামে সোয়াইপ করে সব কোম্পানি দেখুন →</p>
+            <div class="md:hidden relative flex justify-center mb-3">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-amber-300 text-[11px] font-extrabold backdrop-blur-sm">
+                    <span class="swipe-arrow-l">&larr;</span>
+                    <span class="swipe-hand">👆</span>
+                    <span>সোয়াইপ করে সব কোম্পানি দেখুন</span>
+                    <span class="swipe-arrow-r">&rarr;</span>
+                </span>
+            </div>
             <div id="slider-companies" class="mobile-slider relative grid grid-cols-1 md:grid-cols-3 gap-6 card-3d-scene" data-dots="dots-companies">
                 @foreach($companies as $cIdx => $company)
                     @php
@@ -400,7 +414,7 @@
                          class="slide-card reveal-3d card-3d card-shimmer bg-white rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between border border-white/20">
                         <div class="card-3d-glare"></div>
                         <div class="h-2.5 w-full bg-gradient-to-r {{ $accent }}"></div>
-                        <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div class="p-4 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
                                     <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">কোম্পানি {{ $cIdx + 1 }} / {{ $companies->count() }}</span>
@@ -475,7 +489,14 @@
         </div>
     </div>
 
-    <p class="md:hidden text-center text-[11px] font-bold text-slate-500 mb-2">← টিম ও রেফার কমিশন কার্ড সোয়াইপ করুন →</p>
+    <div class="md:hidden flex justify-center mb-3">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-extrabold shadow-sm">
+            <span class="swipe-arrow-l">&larr;</span>
+            <span class="swipe-hand">👆</span>
+            <span>টিম ও রেফার কমিশন কার্ড সোয়াইপ করুন</span>
+            <span class="swipe-arrow-r">&rarr;</span>
+        </span>
+    </div>
     <div id="slider-payouts" class="mobile-slider grid grid-cols-1 md:grid-cols-2 gap-6 card-3d-scene" data-dots="dots-payouts">
         <div class="slide-card reveal-3d card-3d bg-white rounded-3xl border-2 border-indigo-200 shadow-lg overflow-hidden">
             <div class="card-3d-glare"></div>
@@ -564,7 +585,14 @@
             No leadership ranks configured.
         </div>
     @else
-        <p class="md:hidden text-center text-[11px] font-bold text-slate-500 mb-2">← ডানে-বামে সোয়াইপ করে সবগুলো র‍্যাংক দেখুন ({{ $ranks->count() }} টি) →</p>
+        <div class="md:hidden flex justify-center mb-3">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-50 border border-purple-200 text-purple-900 text-[11px] font-extrabold shadow-sm">
+                <span class="swipe-arrow-l">&larr;</span>
+                <span class="swipe-hand">👆</span>
+                <span>সোয়াইপ করে সব র‍্যাংক দেখুন ({{ $ranks->count() }} টি)</span>
+                <span class="swipe-arrow-r">&rarr;</span>
+            </span>
+        </div>
         <div id="slider-ranks" class="mobile-slider grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 card-3d-scene" data-dots="dots-ranks">
             @foreach($ranks as $idx => $rank)
                 @php
@@ -634,7 +662,14 @@
         <p class="text-sm sm:text-base text-slate-600 mt-1">স্বচ্ছ ৪টি ধাপে আপনার বিনিয়োগ অনুমোদন থেকে শুরু করে প্রতিদিন ব্যালেন্সে লাভ যুক্ত হওয়ার সম্পূর্ণ প্রক্রিয়া:</p>
     </div>
 
-    <p class="md:hidden text-center text-[11px] font-bold text-slate-500 mb-2">← ৪টি ধাপ দেখতে ডানে-বামে সোয়াইপ করুন →</p>
+    <div class="md:hidden flex justify-center mb-3">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 text-[11px] font-extrabold shadow-sm">
+            <span class="swipe-arrow-l">&larr;</span>
+            <span class="swipe-hand">👆</span>
+            <span>৪টি ধাপ দেখতে সোয়াইপ করুন</span>
+            <span class="swipe-arrow-r">&rarr;</span>
+        </span>
+    </div>
     <div id="slider-process" class="mobile-slider grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 card-3d-scene" data-dots="dots-process">
         <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-sky-50 to-white rounded-3xl border-2 border-sky-200 shadow-md p-6 space-y-3">
             <div class="card-3d-glare"></div>
@@ -1327,8 +1362,8 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
         function slideToCard(idx, smooth = true) {
             const target = cards[idx];
             if (!target) return;
-            const left = target.offsetLeft - (slider.clientWidth - target.offsetWidth) / 2;
-            slider.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
+            const left = Math.max(0, target.offsetLeft - slider.offsetLeft);
+            slider.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
             updateDots(idx);
         }
 
