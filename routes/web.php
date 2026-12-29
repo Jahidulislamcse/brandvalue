@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PackageRequestController;
 use App\Http\Controllers\Admin\PaymentOptionController;
 use App\Http\Controllers\Admin\PayoutController;
+use App\Http\Controllers\Admin\ProfitController;
 use App\Http\Controllers\Admin\RankController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\ContactController;
@@ -112,6 +113,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/payment-options', [PaymentOptionController::class, 'store'])->name('payment-options.store');
         Route::put('/payment-options/{paymentOption}', [PaymentOptionController::class, 'update'])->name('payment-options.update');
         Route::delete('/payment-options/{paymentOption}', [PaymentOptionController::class, 'destroy'])->name('payment-options.destroy');
+
+        // Daily Profits & Investor Balance Ledger
+        Route::get('/profits', [ProfitController::class, 'index'])->name('profits.index');
+        Route::post('/profits/run', [ProfitController::class, 'runDaily'])->name('profits.run');
 
         // Visitor Contact Messages & Attachments
         Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');

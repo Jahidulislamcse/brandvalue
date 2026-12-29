@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\ContactMessage;
+use App\Models\DailyProfit;
 use App\Models\InvestmentPackage;
 use App\Models\PackageRequest;
 use App\Models\PaymentOption;
@@ -434,5 +435,55 @@ class InvestmentPlanTest extends TestCase
 
         Http::assertSentCount(4);
         Http::assertSent(fn ($req) => $req['number'] === '8801733445566' && str_contains($req['message'], 'রসিদ নং:'));
+    }
+
+    public function test_daily_profits_credit_idempotently_and_show_member_balance_and_appreciation(): void
+    {
+        $admin = User::where('email', 'admin@brandvalue.com')->first();
+        $member = User::create([
+            'name' => 'Tanvir Ahmed',
+            'phone' => '8801755667788',
+            'password' => bcrypt('secret123'),
+            'phone_verified_at' => now(),
+            'is_admin' => false,
+            'is_active' => true,
+        ]);
+
+        // Package 1 has min_roi = 3, max_roi = 5 -> avg 4%/month -> 40 Tk/day on 30,000 Tk
+        $pkg = InvestmentPackage::orderBy('sort_order')->first();
+        $req = PackageRequest::create([
+            'user_id' => $member->id,
+            'investment_package_id' => $pkg->id,
+            'amount' => 30000,
+            'status' => 'approved',
+            'approved_at' => now(),
+            'receipt_number' => 'BV-TEST-0001',
+        ]);
+
+        // Run artisan command twice for same day -> should only credit ONCE
+        $this->artisan('profits:credit')->assertExitCode(0);
+        $this->artisan('profits:credit')->assertExitCode(0);
+
+        $this->assertEquals(1, DailyProfit::where('package_request_id', $req->id)->count());
+        $expectedDaily = round((30000 * ((float) $pkg->min_roi + (float) $pkg->max_roi) / 2) / 100 / 30, 2);
+        $this->assertEquals($expectedDaily, (float) DailyProfit::where('package_request_id', $req->id)->sum('amount'));
+
+        // Member portal displays appreciation banner, balance, daily profit history, and inspire card
+        $this->actingAs($member)->get('/investor/dashboard')
+            ->assertStatus(200)
+            ->assertSee('Tanvir Ahmed')
+            ->assertSee('আস্থা ও')
+            ->assertSee(number_format($expectedDaily, 2))
+            ->assertSee('আয় আরও বাড়ানোর সুযোগ');
+
+        // Admin Daily Profits page renders & manual run skips duplicate
+        $this->actingAs($admin)->get('/admin/profits')
+            ->assertStatus(200)
+            ->assertSee('Tanvir Ahmed')
+            ->assertSee(number_format($expectedDaily, 2));
+
+        $this->actingAs($admin)->post('/admin/profits/run', [
+            'profit_date' => now()->toDateString(),
+        ])->assertRedirect()->assertSessionHas('success', fn ($m) => str_contains($m, 'skipped 1'));
     }
 }

@@ -62,4 +62,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(PackageRequest::class);
     }
+
+    public function dailyProfits(): HasMany
+    {
+        return $this->hasMany(DailyProfit::class);
+    }
 }

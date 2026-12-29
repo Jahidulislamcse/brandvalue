@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DailyProfit;
 use App\Models\InvestmentPackage;
 use App\Models\PackageRequest;
 use App\Models\PaymentOption;
 use App\Models\SiteSetting;
+use App\Services\DailyProfitService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +17,7 @@ use Illuminate\View\View;
 
 class InvestorPortalController extends Controller
 {
-    public function dashboard(Request $request): View
+    public function dashboard(Request $request, DailyProfitService $profitService): View
     {
         $settings = SiteSetting::allMap();
         $user = Auth::user();
@@ -26,16 +28,50 @@ class InvestorPortalController extends Controller
             ->latest()
             ->get();
 
+        $approvedRequests = $requests->where('status', 'approved');
+        $approvedAmount = (float) $approvedRequests->sum('amount');
+        $profitBalance = (float) DailyProfit::where('user_id', $user->id)->sum('amount');
+        $todayProfit = (float) DailyProfit::where('user_id', $user->id)
+            ->whereDate('profit_date', today())
+            ->sum('amount');
+        $estDailyProfit = round($approvedRequests->sum(fn ($r) => $profitService->calculateDailyAmount($r)), 2);
+
+        $dailyProfits = DailyProfit::with('packageRequest.package')
+            ->where('user_id', $user->id)
+            ->orderByDesc('profit_date')
+            ->orderByDesc('id')
+            ->take(15)
+            ->get();
+
+        // Suggest the highest-ROI or next-tier package to inspire more investment
+        $highestApprovedMaxRoi = (float) $approvedRequests->max(fn ($r) => (float) ($r->package->max_roi ?? 0));
+        $suggestedUpgradePackage = $packages->first(fn ($p) => (float) $p->max_roi > $highestApprovedMaxRoi)
+            ?? $packages->sortByDesc('max_roi')->first();
+
         $selectedPackageId = $request->query('package');
 
         $stats = [
             'total_requests' => $requests->count(),
-            'approved_count' => $requests->where('status', 'approved')->count(),
+            'approved_count' => $approvedRequests->count(),
             'awaiting_payment' => $requests->where('status', 'awaiting_payment')->count(),
-            'approved_amount' => $requests->where('status', 'approved')->sum('amount'),
+            'approved_amount' => $approvedAmount,
+            'profit_balance' => round($profitBalance, 2),
+            'today_profit' => round($todayProfit, 2),
+            'est_daily_profit' => $estDailyProfit,
+            'total_balance' => round($approvedAmount + $profitBalance, 2),
         ];
 
-        return view('investor.dashboard', compact('settings', 'user', 'packages', 'requests', 'selectedPackageId', 'stats', 'paymentOptionsMap'));
+        return view('investor.dashboard', compact(
+            'settings',
+            'user',
+            'packages',
+            'requests',
+            'selectedPackageId',
+            'stats',
+            'paymentOptionsMap',
+            'dailyProfits',
+            'suggestedUpgradePackage'
+        ));
     }
 
     public function requestPackage(Request $request): RedirectResponse

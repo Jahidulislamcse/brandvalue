@@ -17,6 +17,8 @@
         $memberApproved = \App\Models\PackageRequest::where('user_id', $authMember->id)
             ->where('status', 'approved')->count();
         $memberTotalReqs = \App\Models\PackageRequest::where('user_id', $authMember->id)->count();
+        $memberProfitBal = (float) \App\Models\DailyProfit::where('user_id', $authMember->id)->sum('amount');
+        $memberCurrency = $memberSettings['currency_symbol'] ?? '৳';
         $memberInitials = collect(explode(' ', trim($authMember->name)))
             ->filter()
             ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
@@ -109,6 +111,10 @@
                     </button>
                 </div>
             </div>
+            <div class="mt-3 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-between text-xs">
+                <span class="text-emerald-200 font-semibold">লাভ ব্যালেন্স:</span>
+                <span class="font-extrabold text-emerald-300">{{ $memberCurrency }}{{ number_format($memberProfitBal, 2) }}</span>
+            </div>
         </div>
 
         <!-- Navigation -->
@@ -119,6 +125,12 @@
                class="member-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-gold-400 text-navy-950 font-bold transition-colors">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                 <span>ড্যাশবোর্ড (Overview)</span>
+            </a>
+
+            <a href="#profit-history" onclick="navigateMemberSection('profit-history')" data-member-nav="profit-history"
+               class="member-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition-colors">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                <span>দৈনিক লাভ ও ব্যালেন্স</span>
             </a>
 
             <a href="#new-request" onclick="navigateMemberSection('new-request')" data-member-nav="new-request"

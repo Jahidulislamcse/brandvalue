@@ -65,35 +65,111 @@
         </div>
     </div>
 
-    <!-- Interactive Stats Cards -->
+    <!-- Appreciation & Motivation Banner -->
+    @if($stats['approved_amount'] > 0)
+        <div class="rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-5 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold tracking-wide">
+                    🙏 আন্তরিক ধন্যবাদ ও অভিনন্দন!
+                </span>
+                <h3 class="text-lg sm:text-xl font-extrabold">
+                    {{ $user->name }}, আপনার আস্থা ও {{ $currency }}{{ number_format($stats['approved_amount']) }} বিনিয়োগের জন্য ধন্যবাদ!
+                </h3>
+                <p class="text-xs sm:text-sm text-emerald-50">
+                    আপনার {{ $stats['approved_count'] }} টি সক্রিয় প্যাকেজ থেকে প্রতিদিন লাভ যুক্ত হচ্ছে। এখন পর্যন্ত আপনার মোট অর্জিত লাভ <strong>{{ $currency }}{{ number_format($stats['profit_balance'], 2) }}</strong>
+                    @if($stats['today_profit'] > 0)
+                        (আজ যুক্ত হয়েছে <strong>+{{ $currency }}{{ number_format($stats['today_profit'], 2) }}</strong>)!
+                    @endif
+                </p>
+            </div>
+            <a href="#new-request" onclick="navigateMemberSection('new-request')"
+               class="shrink-0 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow transition-colors text-center">
+                + আরও বিনিয়োগ করে আয় বাড়ান
+            </a>
+        </div>
+    @else
+        <div class="rounded-3xl bg-gradient-to-r from-amber-400 via-gold-400 to-amber-500 text-navy-950 p-5 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-navy-900/10 text-[11px] font-extrabold">
+                    ✨ আপনার আর্থিক যাত্রা শুরু করুন
+                </span>
+                <h3 class="text-lg sm:text-xl font-extrabold">
+                    স্বাগতম {{ $user->name }}! প্রথম বিনিয়োগেই প্রতিদিন লাভ পেতে শুরু করুন
+                </h3>
+                <p class="text-xs sm:text-sm text-navy-900/80">
+                    আমাদের যেকোনো প্যাকেজে বিনিয়োগ অনুমোদন হওয়ার পর থেকেই প্রতিদিন স্বয়ংক্রিয়ভাবে আপনার ব্যালেন্সে লাভ যুক্ত হবে।
+                </p>
+            </div>
+            <a href="#new-request" onclick="navigateMemberSection('new-request')"
+               class="shrink-0 px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-xs sm:text-sm shadow transition-colors text-center">
+                এখনই প্যাকেজ নিন &rarr;
+            </a>
+        </div>
+    @endif
+
+    <!-- Live Balance & Profit Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <button type="button" onclick="navigateMemberSection('my-requests', 'all')"
-                class="text-left bg-white hover:border-navy-900/40 rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <p class="text-xs font-semibold text-slate-500">মোট রিকোয়েস্ট</p>
-            <p class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">{{ $stats['total_requests'] }}</p>
-            <p class="text-[11px] text-slate-400 font-semibold mt-1">সবগুলো দেখুন &rarr;</p>
+        <div class="bg-gradient-to-br from-navy-900 to-indigo-950 text-white rounded-2xl p-5 shadow-md">
+            <p class="text-xs font-semibold text-gold-400">মোট ব্যালেন্স (মূলধন + লাভ)</p>
+            <p class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $currency }}{{ number_format($stats['total_balance'], 2) }}</p>
+            <p class="text-[11px] text-slate-300 font-semibold mt-1">সর্বমোট অ্যাকাউন্ট মূল্য</p>
+        </div>
+
+        <a href="#profit-history" onclick="navigateMemberSection('profit-history')"
+           class="bg-emerald-50/80 hover:border-emerald-400 rounded-2xl border border-emerald-200 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <p class="text-xs font-semibold text-emerald-800">অর্জিত লাভ ব্যালেন্স</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">{{ $currency }}{{ number_format($stats['profit_balance'], 2) }}</p>
+            <p class="text-[11px] text-emerald-700 font-bold mt-1">
+                আজকের লাভ: +{{ $currency }}{{ number_format($stats['today_profit'], 2) }}
+            </p>
+        </a>
+
+        <button type="button" onclick="navigateMemberSection('my-requests', 'approved')"
+                class="text-left bg-indigo-50/70 hover:border-indigo-400 rounded-2xl border border-indigo-200 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <p class="text-xs font-semibold text-indigo-800">অনুমোদিত মূলধন</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">{{ $currency }}{{ number_format($stats['approved_amount']) }}</p>
+            <p class="text-[11px] text-indigo-700 font-semibold mt-1">{{ $stats['approved_count'] }} টি সক্রিয় প্যাকেজ &rarr;</p>
         </button>
 
         <button type="button" onclick="navigateMemberSection('my-requests', 'awaiting_payment')"
                 class="text-left bg-amber-50/70 hover:border-amber-400 rounded-2xl border border-amber-200 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <p class="text-xs font-semibold text-amber-800">পেমেন্ট অপেক্ষমান</p>
-            <p class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">{{ $stats['awaiting_payment'] }}</p>
-            <p class="text-[11px] text-amber-700 font-semibold mt-1">পেমেন্ট তথ্য দেখুন &rarr;</p>
+            <p class="text-xs font-semibold text-amber-800">দৈনিক সম্ভাব্য লাভ</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">+{{ $currency }}{{ number_format($stats['est_daily_profit'], 2) }}</p>
+            <p class="text-[11px] text-amber-800 font-semibold mt-1">
+                @if($stats['awaiting_payment'] > 0)
+                    {{ $stats['awaiting_payment'] }} টি পেমেন্ট বাকি &rarr;
+                @else
+                    প্রতিদিন যুক্ত হবে
+                @endif
+            </p>
         </button>
-
-        <button type="button" onclick="navigateMemberSection('my-requests', 'approved')"
-                class="text-left bg-emerald-50/70 hover:border-emerald-400 rounded-2xl border border-emerald-200 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <p class="text-xs font-semibold text-emerald-800">অনুমোদিত প্যাকেজ</p>
-            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">{{ $stats['approved_count'] }}</p>
-            <p class="text-[11px] text-emerald-700 font-semibold mt-1">রসিদ দেখুন &rarr;</p>
-        </button>
-
-        <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-5 shadow-sm">
-            <p class="text-xs font-semibold text-indigo-800">মোট অনুমোদিত বিনিয়োগ</p>
-            <p class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">{{ $currency }}{{ number_format($stats['approved_amount']) }}</p>
-            <p class="text-[11px] text-indigo-600 font-semibold mt-1">ভেরিফাইড মূলধন</p>
-        </div>
     </div>
+
+    <!-- Inspire Investor to Invest More Card -->
+    @if(!empty($suggestedUpgradePackage))
+        @php
+            $upgradeSample = max(50000, (float) $suggestedUpgradePackage->min_amount);
+            $upgradeDaily = round(($upgradeSample * (((float) $suggestedUpgradePackage->min_roi + (float) $suggestedUpgradePackage->max_roi) / 2)) / 100 / 30, 2);
+            $upgradeMonthly = round($upgradeDaily * 30);
+        @endphp
+        <div class="rounded-3xl bg-white border-2 border-indigo-200 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold">
+                    🚀 আয় আরও বাড়ানোর সুযোগ
+                </span>
+                <h3 class="text-lg font-extrabold text-navy-900">
+                    {{ $suggestedUpgradePackage->name }} ({{ $suggestedUpgradePackage->roi_label }}) নিয়ে আপনার দৈনিক আয় বাড়ান!
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600">
+                    যেমন {{ $currency }}{{ number_format($upgradeSample) }} অতিরিক্ত বিনিয়োগে গড়ে প্রতিদিন প্রায় <strong class="text-emerald-700">+{{ $currency }}{{ number_format($upgradeDaily, 2) }}</strong> (মাসে প্রায় <strong class="text-emerald-700">{{ $currency }}{{ number_format($upgradeMonthly) }}</strong>) বাড়তি লাভ পাবেন।
+                </p>
+            </div>
+            <button type="button" onclick="selectUpgradePackage({{ $suggestedUpgradePackage->id }}, {{ $upgradeSample }})"
+                    class="shrink-0 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow transition-colors">
+                এই প্যাকেজটি বেছে নিন &rarr;
+            </button>
+        </div>
+    @endif
 
     @if(session('success'))
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold">
@@ -442,12 +518,63 @@
             </div>
         </div>
     </div>
+
+    <!-- Daily Profit History Ledger -->
+    <div id="profit-history" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden scroll-mt-24">
+        <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h3 class="text-lg font-extrabold text-navy-900">দৈনিক লাভের হিসাব (Daily Profit History)</h3>
+                <p class="text-xs text-slate-500">আপনার অনুমোদিত প্যাকেজ থেকে প্রতিদিন যুক্ত হওয়া লাভের তালিকা</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                মোট লাভ: {{ $currency }}{{ number_format($stats['profit_balance'], 2) }}
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase">
+                        <th class="py-3 px-5 font-bold">তারিখ (Date)</th>
+                        <th class="py-3 px-5 font-bold">প্যাকেজ</th>
+                        <th class="py-3 px-5 font-bold text-right">দৈনিক হার</th>
+                        <th class="py-3 px-5 font-bold text-right">যুক্ত হওয়া লাভ</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($dailyProfits as $dp)
+                        <tr class="hover:bg-emerald-50/40">
+                            <td class="py-3 px-5 font-mono text-xs font-semibold text-slate-700">{{ $dp->profit_date->format('d M Y') }}</td>
+                            <td class="py-3 px-5 font-bold text-navy-900">{{ $dp->packageRequest->package->name ?? 'Package' }}</td>
+                            <td class="py-3 px-5 text-right font-mono text-xs text-slate-600">{{ number_format($dp->daily_rate, 3) }}%</td>
+                            <td class="py-3 px-5 text-right font-extrabold text-emerald-700">+{{ $currency }}{{ number_format($dp->amount, 2) }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="py-8 text-center text-slate-500 text-xs">
+                                এখনো কোনো দৈনিক লাভ যুক্ত হয়নি। আপনার বিনিয়োগ অনুমোদিত হওয়ার পর থেকে প্রতিদিন স্বয়ংক্রিয়ভাবে লাভ যুক্ত হবে।
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
     const portalCurrency = @json($currency);
+
+    function selectUpgradePackage(pkgId, amount) {
+        const select = document.getElementById('investment_package_id');
+        const amtInput = document.getElementById('amount');
+        if (select) select.value = pkgId;
+        if (amtInput && amount > 0) amtInput.value = amount;
+        updatePortalRoiPreview();
+        navigateMemberSection('new-request');
+    }
 
     function setPortalAmount(val) {
         const input = document.getElementById('amount');

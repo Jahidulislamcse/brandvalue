@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PackageRequest extends Model
 {
@@ -47,5 +48,10 @@ class PackageRequest extends Model
     public function package(): BelongsTo
     {
         return $this->belongsTo(InvestmentPackage::class, 'investment_package_id');
+    }
+
+    public function dailyProfits(): HasMany
+    {
+        return $this->hasMany(DailyProfit::class);
     }
 }

@@ -82,6 +82,11 @@
                 <span>Payment Options</span>
             </a>
 
+            <a href="{{ route('admin.profits.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-colors {{ request()->routeIs('admin.profits.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold shadow' : 'text-slate-200 hover:bg-white/10' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                <span>Daily Profits</span>
+            </a>
+
             <a href="{{ route('admin.messages.index') }}" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl transition-colors {{ request()->routeIs('admin.messages.*') ? 'bg-amber-400 text-[#0b1d3a] font-bold shadow' : 'text-slate-200 hover:bg-white/10' }}">
                 <span class="flex items-center gap-3">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
