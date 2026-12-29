@@ -379,4 +379,60 @@ class InvestmentPlanTest extends TestCase
             ->assertStatus(200)
             ->assertSee($member->profile_photo_path);
     }
+
+    public function test_admin_sends_sms_on_every_package_request_step_update(): void
+    {
+        config(['services.adibarta.api_key' => 'test_key']);
+        Http::fake([
+            'https://voice.adibarta.com/api/v1/sms/send' => Http::response([
+                'status' => 'success',
+                'request_id' => 101,
+            ], 200),
+        ]);
+
+        $admin = User::where('email', 'admin@brandvalue.com')->first();
+        $member = User::create([
+            'name' => 'SMS Investor',
+            'phone' => '8801733445566',
+            'password' => bcrypt('secret123'),
+            'phone_verified_at' => now(),
+            'is_admin' => false,
+            'is_active' => true,
+        ]);
+        $pkg = InvestmentPackage::first();
+        $pkgReq = PackageRequest::create([
+            'user_id' => $member->id,
+            'investment_package_id' => $pkg->id,
+            'amount' => 30000,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($admin);
+
+        // 1. Contacted
+        $this->patch("/admin/requests/{$pkgReq->id}/contacted")
+            ->assertRedirect()
+            ->assertSessionHas('success', fn ($msg) => str_contains($msg, 'SMS notification sent'));
+
+        // 2. Payment info sent
+        $this->post("/admin/requests/{$pkgReq->id}/payment-info", [
+            'payment_instructions' => "bKash Personal\n01700000000",
+        ])->assertRedirect()
+            ->assertSessionHas('success', fn ($msg) => str_contains($msg, 'SMS notification sent'));
+
+        // 3. Approved with formal receipt
+        $this->post("/admin/requests/{$pkgReq->id}/approve", [
+            'admin_note' => 'Verified',
+        ])->assertRedirect()
+            ->assertSessionHas('success', fn ($msg) => str_contains($msg, 'SMS notification sent'));
+
+        // 4. Rejected
+        $this->patch("/admin/requests/{$pkgReq->id}/reject", [
+            'admin_note' => 'Duplicate entry',
+        ])->assertRedirect()
+            ->assertSessionHas('success', fn ($msg) => str_contains($msg, 'SMS notification sent'));
+
+        Http::assertSentCount(4);
+        Http::assertSent(fn ($req) => $req['number'] === '8801733445566' && str_contains($req['message'], 'Receipt No:'));
+    }
 }

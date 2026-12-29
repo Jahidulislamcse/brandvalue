@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PackageRequest;
 use App\Models\PaymentOption;
+use App\Models\SiteSetting;
+use App\Services\AdibartaSmsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +26,7 @@ class PackageRequestController extends Controller
         return view('admin.requests', compact('requests', 'pendingCount', 'paymentOptions'));
     }
 
-    public function markContacted(Request $request, PackageRequest $packageRequest): RedirectResponse
+    public function markContacted(Request $request, PackageRequest $packageRequest, AdibartaSmsService $sms): RedirectResponse
     {
         $packageRequest->update([
             'status' => 'contacted',
@@ -32,10 +34,17 @@ class PackageRequestController extends Controller
             'admin_note' => $request->input('admin_note', $packageRequest->admin_note),
         ]);
 
-        return back()->with('success', 'Marked as contacted.');
+        $smsNote = $this->notifyMember(
+            $sms,
+            $packageRequest,
+            'contacted',
+            $this->buildMemberSms($packageRequest, 'contacted')
+        );
+
+        return back()->with('success', 'Marked as contacted.' . $smsNote);
     }
 
-    public function providePaymentInfo(Request $request, PackageRequest $packageRequest): RedirectResponse
+    public function providePaymentInfo(Request $request, PackageRequest $packageRequest, AdibartaSmsService $sms): RedirectResponse
     {
         $instructions = null;
         $sentIds = null;
@@ -74,10 +83,17 @@ class PackageRequestController extends Controller
             'status' => 'awaiting_payment',
         ]);
 
-        return back()->with('success', 'Selected payment option(s) sent to member portal.');
+        $smsNote = $this->notifyMember(
+            $sms,
+            $packageRequest,
+            'payment_info',
+            $this->buildMemberSms($packageRequest, 'awaiting_payment')
+        );
+
+        return back()->with('success', 'Selected payment option(s) sent to member portal.' . $smsNote);
     }
 
-    public function approve(Request $request, PackageRequest $packageRequest): RedirectResponse
+    public function approve(Request $request, PackageRequest $packageRequest, AdibartaSmsService $sms): RedirectResponse
     {
         $validated = $request->validate([
             'payment_receipt' => ['nullable', 'file', 'max:10240', 'extensions:jpg,jpeg,png,webp,pdf'],
@@ -109,16 +125,67 @@ class PackageRequestController extends Controller
             'admin_note' => $validated['admin_note'] ?? $packageRequest->admin_note,
         ]);
 
-        return back()->with('success', "Payment confirmed & formal receipt ({$receiptNumber}) issued!");
+        $smsNote = $this->notifyMember(
+            $sms,
+            $packageRequest,
+            'approved',
+            $this->buildMemberSms($packageRequest, 'approved')
+        );
+
+        return back()->with('success', "Payment confirmed & formal receipt ({$receiptNumber}) issued!" . $smsNote);
     }
 
-    public function reject(Request $request, PackageRequest $packageRequest): RedirectResponse
+    public function reject(Request $request, PackageRequest $packageRequest, AdibartaSmsService $sms): RedirectResponse
     {
         $packageRequest->update([
             'status' => 'rejected',
             'admin_note' => $request->input('admin_note', $packageRequest->admin_note),
         ]);
 
-        return back()->with('success', 'Package request rejected.');
+        $smsNote = $this->notifyMember(
+            $sms,
+            $packageRequest,
+            'rejected',
+            $this->buildMemberSms($packageRequest, 'rejected')
+        );
+
+        return back()->with('success', 'Package request rejected.' . $smsNote);
+    }
+
+    private function buildMemberSms(PackageRequest $packageRequest, string $step): string
+    {
+        $packageRequest->loadMissing(['user', 'package']);
+
+        $brand = SiteSetting::getValue('brand_name', 'Brand Value');
+        $name = $packageRequest->user->name ?? 'Member';
+        $pkgName = $packageRequest->package->name ?? 'Package';
+        $amount = number_format((float) $packageRequest->amount);
+        $note = trim((string) ($packageRequest->admin_note ?? ''));
+        $notePart = $note !== '' ? " Note: {$note}" : '';
+
+        return match ($step) {
+            'contacted' => "Dear {$name}, our team has reviewed your {$pkgName} request (Tk {$amount}). We will contact you shortly.{$notePart} - {$brand}",
+            'awaiting_payment' => "Dear {$name}, payment method(s) for your {$pkgName} request (Tk {$amount}) are now available in your member portal. Please pay and upload your receipt: " . route('investor.dashboard') . " - {$brand}",
+            'approved' => "Congratulations {$name}! Your payment for {$pkgName} (Tk {$amount}) is confirmed. Receipt No: {$packageRequest->receipt_number}. View receipt: " . route('receipt.show', $packageRequest) . " - {$brand}",
+            'rejected' => "Dear {$name}, your {$pkgName} request (Tk {$amount}) could not be approved at this time.{$notePart} Please contact support for assistance. - {$brand}",
+            default => "Dear {$name}, your {$pkgName} request status has been updated to {$step}. - {$brand}",
+        };
+    }
+
+    private function notifyMember(AdibartaSmsService $sms, PackageRequest $packageRequest, string $step, string $message): string
+    {
+        $packageRequest->loadMissing('user');
+        $phone = AdibartaSmsService::normalizeBangladeshiPhone((string) ($packageRequest->user->phone ?? ''));
+
+        if (!$phone) {
+            return ' (SMS skipped: no valid phone number on file.)';
+        }
+
+        $brand = SiteSetting::getValue('brand_name', 'Brand Value');
+        $result = $sms->send($phone, $message, "{$brand} Request {$step}");
+
+        return $result['success']
+            ? ' SMS notification sent to member.'
+            : ' (SMS failed: ' . ($result['message'] ?? 'unknown error') . ')';
     }
 }
