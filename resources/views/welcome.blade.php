@@ -1254,22 +1254,20 @@
             }
         }
 
-        function startAutoSlide(initialDelay = 900) {
+        function startAutoSlide(initialDelay = 4500) {
             stopAutoSlide();
             if (window.innerWidth >= 768 || isTouching || !isInView) return;
 
             resumeTimeout = setTimeout(() => {
                 if (window.innerWidth >= 768 || isTouching || !isInView) return;
-                // First step quickly (< 1s hold)
                 slideToCard((activeIdx + 1) % cards.length);
-                // Then continue smoothly
                 autoTimer = setInterval(() => {
                     if (window.innerWidth >= 768 || isTouching || !isInView) {
                         stopAutoSlide();
                         return;
                     }
                     slideToCard((activeIdx + 1) % cards.length);
-                }, 2600);
+                }, 5000);
             }, initialDelay);
         }
 
@@ -1281,7 +1279,7 @@
             dot.addEventListener('click', () => {
                 stopAutoSlide();
                 slideToCard(i);
-                startAutoSlide(1500);
+                startAutoSlide(10000);
             });
             dotsWrap.appendChild(dot);
         });
@@ -1301,14 +1299,14 @@
             updateDots(nearest);
         }, { passive: true });
 
-        // Pause immediately when user touches/holds, resume after release
+        // Pause immediately when user touches/holds, stay paused for 10s after release
         const onHoldStart = () => {
             isTouching = true;
             stopAutoSlide();
         };
         const onHoldEnd = () => {
             isTouching = false;
-            startAutoSlide(900);
+            startAutoSlide(10000);
         };
 
         slider.addEventListener('touchstart', onHoldStart, { passive: true });
@@ -1324,7 +1322,7 @@
                 entries.forEach(entry => {
                     isInView = entry.isIntersecting;
                     if (isInView) {
-                        startAutoSlide(900);
+                        startAutoSlide(4500);
                     } else {
                         stopAutoSlide();
                     }
@@ -1333,14 +1331,14 @@
             io.observe(slider);
         } else {
             isInView = true;
-            startAutoSlide(900);
+            startAutoSlide(4500);
         }
 
         window.addEventListener('resize', () => {
             if (window.innerWidth >= 768) {
                 stopAutoSlide();
             } else if (isInView && !isTouching) {
-                startAutoSlide(900);
+                startAutoSlide(4500);
             }
         });
     });
