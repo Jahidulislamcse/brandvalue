@@ -161,14 +161,14 @@ class PackageRequestController extends Controller
         $pkgName = $packageRequest->package->name ?? 'Package';
         $amount = number_format((float) $packageRequest->amount);
         $note = trim((string) ($packageRequest->admin_note ?? ''));
-        $notePart = $note !== '' ? " Note: {$note}" : '';
+        $notePart = $note !== '' ? " নোট: {$note}" : '';
 
         return match ($step) {
-            'contacted' => "Dear {$name}, our team has reviewed your {$pkgName} request (Tk {$amount}). We will contact you shortly.{$notePart} - {$brand}",
-            'awaiting_payment' => "Dear {$name}, payment method(s) for your {$pkgName} request (Tk {$amount}) are now available in your member portal. Please pay and upload your receipt: " . route('investor.dashboard') . " - {$brand}",
-            'approved' => "Congratulations {$name}! Your payment for {$pkgName} (Tk {$amount}) is confirmed. Receipt No: {$packageRequest->receipt_number}. View receipt: " . route('receipt.show', $packageRequest) . " - {$brand}",
-            'rejected' => "Dear {$name}, your {$pkgName} request (Tk {$amount}) could not be approved at this time.{$notePart} Please contact support for assistance. - {$brand}",
-            default => "Dear {$name}, your {$pkgName} request status has been updated to {$step}. - {$brand}",
+            'contacted' => "প্রিয় {$name}, আপনার {$pkgName} (৳{$amount}) রিকোয়েস্টটি আমাদের টিম পর্যালোচনা করেছে। শীঘ্রই আপনার সাথে যোগাযোগ করা হবে।{$notePart} - {$brand}",
+            'awaiting_payment' => "প্রিয় {$name}, আপনার {$pkgName} (৳{$amount}) রিকোয়েস্টের জন্য পেমেন্ট মাধ্যম মেম্বার পোর্টালে পাঠানো হয়েছে। পেমেন্ট সম্পন্ন করে রসিদ আপলোড করুন: " . route('investor.dashboard') . " - {$brand}",
+            'approved' => "অভিনন্দন {$name}! আপনার {$pkgName} (৳{$amount}) পেমেন্ট নিশ্চিত করা হয়েছে। রসিদ নং: {$packageRequest->receipt_number}। রসিদ দেখুন: " . route('receipt.show', $packageRequest) . " - {$brand}",
+            'rejected' => "প্রিয় {$name}, দুঃখিত! আপনার {$pkgName} (৳{$amount}) রিকোয়েস্টটি অনুমোদন করা যায়নি।{$notePart} বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন। - {$brand}",
+            default => "প্রিয় {$name}, আপনার {$pkgName} রিকোয়েস্টের স্ট্যাটাস আপডেট করা হয়েছে ({$step})। - {$brand}",
         };
     }
 

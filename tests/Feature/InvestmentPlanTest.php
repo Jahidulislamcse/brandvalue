@@ -433,6 +433,6 @@ class InvestmentPlanTest extends TestCase
             ->assertSessionHas('success', fn ($msg) => str_contains($msg, 'SMS notification sent'));
 
         Http::assertSentCount(4);
-        Http::assertSent(fn ($req) => $req['number'] === '8801733445566' && str_contains($req['message'], 'Receipt No:'));
+        Http::assertSent(fn ($req) => $req['number'] === '8801733445566' && str_contains($req['message'], 'রসিদ নং:'));
     }
 }
