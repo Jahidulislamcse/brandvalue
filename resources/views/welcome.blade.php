@@ -1363,9 +1363,12 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
 
         function updateDots(idx) {
             activeIdx = idx;
+            const nextIdx = cards.length > 1 ? (activeIdx + 1) % cards.length : -1;
             dotsWrap.querySelectorAll('.mini-preview-card').forEach((chip, i) => {
                 const active = i === activeIdx;
+                const isNext = i === nextIdx && !active;
                 chip.classList.toggle('is-active', active);
+                chip.classList.toggle('is-next-bump', isNext);
                 if (isDarkContainer) {
                     chip.classList.toggle('border-amber-400', active);
                     chip.classList.toggle('bg-white', active);
@@ -1461,7 +1464,7 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
                 i === 0
                     ? (isDarkContainer ? 'is-active border-amber-400 bg-white text-navy-950 shadow-lg' : 'is-active border-navy-900 bg-navy-900 text-white shadow-md')
                     : (isDarkContainer ? 'border-white/25 bg-white/10 text-slate-100' : 'border-slate-200 bg-white text-slate-700')
-            }`;
+            }${i === 1 && cards.length > 1 ? ' is-next-bump' : ''}`;
             chip.innerHTML = `<span class="block text-[9px] font-extrabold uppercase opacity-75">কার্ড ${i + 1}/${cards.length}</span>`
                 + `<span class="block text-[11px] font-extrabold leading-tight truncate mt-0.5">${label}</span>`;
             chip.addEventListener('click', () => {

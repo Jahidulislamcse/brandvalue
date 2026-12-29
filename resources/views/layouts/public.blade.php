@@ -193,6 +193,17 @@
         .mini-preview-card:not(.is-active) {
             opacity: 0.72;
         }
+        @keyframes miniNextBump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-5px) scale(1.06); }
+            70% { transform: translateY(-1px) scale(1.02); }
+        }
+        .mini-preview-card.is-next-bump {
+            opacity: 0.96;
+            border-color: #f59e0b !important;
+            box-shadow: 0 6px 14px rgba(245, 158, 11, 0.35);
+            animation: miniNextBump 1.35s ease-in-out infinite;
+        }
 
         /* Animated Swipe Indicator */
         @keyframes swipeArrowLeft {
