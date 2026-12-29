@@ -154,11 +154,11 @@
             </form>
         </div>
 
-        <!-- Right: My Package Requests with Interactive Filter & Step Tracker -->
+        <!-- Right: My Package Requests as Expandable List -->
         <div id="my-requests" class="xl:col-span-7 space-y-4 scroll-mt-24">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h3 class="text-xl font-extrabold text-navy-900">আমার প্যাকেজ রিকোয়েস্টসমূহ</h3>
-                <div class="flex flex-wrap gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
                     @foreach(['all' => 'সবগুলো', 'pending' => 'অপেক্ষমান', 'awaiting_payment' => 'পেমেন্ট করুন', 'payment_submitted' => 'যাচাই চলছে', 'approved' => 'অনুমোদিত'] as $fKey => $fLabel)
                         <button type="button" data-filter="{{ $fKey }}" onclick="filterRequests('{{ $fKey }}')"
                                 class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold transition-colors {{ $fKey === 'all' ? 'bg-navy-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
@@ -168,6 +168,15 @@
                 </div>
             </div>
 
+            @if($requests->count() > 1)
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="toggleAllMemberRequests(true)" class="text-[11px] font-bold text-navy-900 hover:underline">সব খুলুন (Expand All)</button>
+                    <span class="text-slate-300">|</span>
+                    <button type="button" onclick="toggleAllMemberRequests(false)" class="text-[11px] font-bold text-slate-500 hover:underline">সব বন্ধ করুন (Collapse All)</button>
+                </div>
+            @endif
+
+            <div class="space-y-3">
             @forelse($requests as $req)
                 @php
                     $statusColors = [
@@ -180,11 +189,11 @@
                     ];
                     $statusLabels = [
                         'pending' => 'অপেক্ষমান (Pending)',
-                        'contacted' => 'যোগাযোগ হয়েছে (Contacted)',
-                        'awaiting_payment' => 'পেমেন্ট তথ্য দেওয়া হয়েছে',
-                        'payment_submitted' => 'পেমেন্ট তথ্য জমা হয়েছে',
-                        'approved' => 'অনুমোদিত (Approved)',
-                        'rejected' => 'বাতিল (Rejected)',
+                        'contacted' => 'যোগাযোগ হয়েছে',
+                        'awaiting_payment' => 'পেমেন্ট করুন',
+                        'payment_submitted' => 'যাচাই চলছে',
+                        'approved' => 'অনুমোদিত',
+                        'rejected' => 'বাতিল',
                     ];
                     $stepIndex = match($req->status) {
                         'pending' => 1,
@@ -193,145 +202,157 @@
                         'approved' => 4,
                         default => 0,
                     };
+                    $sentOptions = collect($req->sent_payment_option_ids ?? [])
+                        ->map(fn ($id) => ($paymentOptionsMap ?? collect())->get($id))
+                        ->filter()
+                        ->values();
+
+                    // Also split manual/legacy multi-block payment instructions into separate cards
+                    $manualCards = collect();
+                    if ($sentOptions->isEmpty() && !empty($req->payment_instructions)) {
+                        $blocks = array_values(array_filter(array_map('trim', preg_split('/\r?\n\s*\r?\n/', $req->payment_instructions))));
+                        $manualCards = collect($blocks)->map(function ($block) {
+                            $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $block))));
+                            return [
+                                'name' => $lines[0] ?? 'Payment Method',
+                                'details' => count($lines) > 1 ? implode("\n", array_slice($lines, 1)) : $block,
+                            ];
+                        });
+                    }
+
+                    $displayMethodCards = $sentOptions->isNotEmpty()
+                        ? $sentOptions->map(fn ($o) => ['id' => $o->id, 'name' => $o->name, 'type' => $o->type, 'details' => $o->details])
+                        : $manualCards->values()->map(fn ($m, $i) => ['id' => 'm' . $i, 'name' => $m['name'], 'type' => 'bank', 'details' => $m['details']]);
+
+                    $hasMultipleOptions = $displayMethodCards->count() > 1;
+                    $defaultMethod = $req->payment_method
+                        ?: ($displayMethodCards->first()['name'] ?? 'Payment');
                 @endphp
-                <div data-req-status="{{ $req->status }}" class="req-card bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow p-5 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <h4 class="font-extrabold text-navy-900 text-lg">{{ $req->package->name ?? 'Package' }}</h4>
-                            <p class="text-xs text-slate-500">{{ $req->created_at->format('d M Y, h:i A') }}</p>
-                        </div>
-                        <span class="px-3 py-1 rounded-full text-xs font-extrabold {{ $statusColors[$req->status] ?? 'bg-slate-100 text-slate-700' }}">
-                            {{ $statusLabels[$req->status] ?? $req->status }}
-                        </span>
-                    </div>
-
-                    <!-- Step Progress Bar -->
-                    @if($stepIndex > 0)
-                        <div class="grid grid-cols-4 gap-1.5 text-[10px] sm:text-[11px] font-bold text-center">
-                            @foreach([1 => 'রিকোয়েস্ট', 2 => 'পেমেন্ট তথ্য', 3 => 'প্রমাণ জমা', 4 => 'রসিদ ও অনুমোদন'] as $sNum => $sLabel)
-                                <div class="space-y-1">
-                                    <div class="h-1.5 rounded-full {{ $stepIndex >= $sNum ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
-                                    <span class="block {{ $stepIndex >= $sNum ? 'text-emerald-700' : 'text-slate-400' }}">{{ $sLabel }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    <div class="flex items-center justify-between bg-slate-50 rounded-2xl p-3.5 text-sm">
-                        <span class="text-slate-600 font-medium">বিনিয়োগ অ্যামাউন্ট:</span>
-                        <span class="font-extrabold text-navy-900 text-base">{{ $currency }}{{ number_format($req->amount, 2) }}</span>
-                    </div>
-
-                    @if($req->member_note)
-                        <p class="text-xs text-slate-600"><span class="font-bold">আপনার নোট:</span> {{ $req->member_note }}</p>
-                    @endif
-
-                    @php
-                        $sentOptions = collect($req->sent_payment_option_ids ?? [])
-                            ->map(fn ($id) => ($paymentOptionsMap ?? collect())->get($id))
-                            ->filter()
-                            ->values();
-                        $inferredMethod = null;
-                        if ($sentOptions->isEmpty() && !empty($req->payment_instructions)) {
-                            $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $req->payment_instructions))));
-                            $inferredMethod = $lines[0] ?? 'Admin Provided Payment';
-                        }
-                        $hasMultipleOptions = $sentOptions->count() > 1;
-                        $defaultMethod = $req->payment_method
-                            ?: ($sentOptions->first()->name ?? $inferredMethod ?? 'Payment');
-                    @endphp
-
-                    <!-- Admin Provided Bank / Mobile Banking Details -->
-                    @if($sentOptions->isNotEmpty())
-                        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">
-                                    {{ $hasMultipleOptions ? '🏦 ১. যে মাধ্যমে পেমেন্ট করবেন তা নির্বাচন করুন ও তথ্য কপি করুন' : '🏦 ১. এই পেমেন্ট তথ্যে টাকা পাঠান ও তথ্য কপি করুন' }}
-                                </p>
-                                @if($hasMultipleOptions)
-                                    <span class="text-[11px] font-semibold text-amber-800">{{ $sentOptions->count() }} টি অপশন</span>
+                <div data-req-status="{{ $req->status }}" class="req-card bg-white rounded-2xl border border-slate-200 hover:border-slate-300 shadow-sm transition-all overflow-hidden">
+                    <!-- Compact List Row Header (Click to Expand) -->
+                    <button type="button" onclick="toggleMemberRequest({{ $req->id }})"
+                            class="w-full px-5 py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-extrabold text-navy-900 text-sm sm:text-base truncate">{{ $req->package->name ?? 'Package' }}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $statusColors[$req->status] ?? 'bg-slate-100 text-slate-700' }}">
+                                    {{ $statusLabels[$req->status] ?? $req->status }}
+                                </span>
+                                @if($req->receipt_number)
+                                    <span class="hidden sm:inline-block font-mono text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">{{ $req->receipt_number }}</span>
                                 @endif
                             </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                {{ $req->created_at->format('d M Y, h:i A') }}
+                                @if($displayMethodCards->isNotEmpty())
+                                    &bull; {{ $displayMethodCards->count() }} টি পেমেন্ট মাধ্যম
+                                @endif
+                            </p>
+                        </div>
 
-                            <div class="grid grid-cols-1 {{ $hasMultipleOptions ? 'sm:grid-cols-2' : '' }} gap-3">
-                                @foreach($sentOptions as $oIdx => $opt)
-                                    @php
-                                        $isSelected = !$hasMultipleOptions || $defaultMethod === $opt->name || ($oIdx === 0 && !$req->payment_method);
-                                        $optBadge = [
-                                            'bkash' => 'bg-pink-600 text-white',
-                                            'nagad' => 'bg-orange-600 text-white',
-                                            'rocket' => 'bg-purple-600 text-white',
-                                            'bank' => 'bg-sky-700 text-white',
-                                            'cash' => 'bg-emerald-700 text-white',
-                                            'other' => 'bg-slate-700 text-white',
-                                        ][$opt->type] ?? 'bg-slate-700 text-white';
-                                    @endphp
-                                    <div data-pay-opt-card="{{ $req->id }}"
-                                         data-opt-name="{{ $opt->name }}"
-                                         @if($hasMultipleOptions) onclick="selectPaymentOption({{ $req->id }}, @js($opt->name), this)" @endif
-                                         class="pay-opt-card-{{ $req->id }} {{ $hasMultipleOptions ? 'cursor-pointer' : '' }} rounded-2xl p-3.5 bg-white border-2 transition-all space-y-2 {{ $isSelected ? 'border-emerald-500 ring-2 ring-emerald-200 shadow-md' : 'border-slate-200 hover:border-amber-400' }}">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase {{ $optBadge }}">
-                                                {{ $opt->type }}
-                                            </span>
-                                            <span class="pay-opt-check text-[11px] font-extrabold text-emerald-700 {{ $isSelected ? '' : 'hidden' }}">
-                                                ✓ {{ $hasMultipleOptions ? 'নির্বাচিত' : 'নির্ধারিত মাধ্যম' }}
-                                            </span>
-                                        </div>
-                                        <p class="text-sm font-extrabold text-navy-900">{{ $opt->name }}</p>
-                                        <div id="opt-details-{{ $req->id }}-{{ $opt->id }}" class="text-xs font-semibold text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50 rounded-xl p-2.5 border border-slate-100">{{ $opt->details }}</div>
-                                        <button type="button" onclick="event.stopPropagation(); copyPaymentInfo('opt-details-{{ $req->id }}-{{ $opt->id }}', this)"
-                                                class="w-full py-1.5 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-slate-800 text-[11px] font-bold transition-colors">
-                                            তথ্য কপি করুন (Copy Details)
-                                        </button>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="text-right">
+                                <p class="text-sm sm:text-base font-extrabold text-navy-900">{{ $currency }}{{ number_format($req->amount, 2) }}</p>
+                                @if($stepIndex > 0)
+                                    <p class="text-[10px] font-bold text-emerald-700">ধাপ {{ $stepIndex }}/4</p>
+                                @endif
+                            </div>
+                            <span id="member-chevron-{{ $req->id }}" class="member-chevron w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center transition-transform duration-200">
+                                &#9662;
+                            </span>
+                        </div>
+                    </button>
+
+                    <!-- Expandable Body -->
+                    <div id="member-req-body-{{ $req->id }}" class="member-req-body hidden px-5 pb-5 pt-3 border-t border-slate-100 space-y-4 bg-white">
+                        <!-- Step Progress Bar -->
+                        @if($stepIndex > 0)
+                            <div class="grid grid-cols-4 gap-1.5 text-[10px] sm:text-[11px] font-bold text-center">
+                                @foreach([1 => 'রিকোয়েস্ট', 2 => 'পেমেন্ট তথ্য', 3 => 'প্রমাণ জমা', 4 => 'রসিদ ও অনুমোদন'] as $sNum => $sLabel)
+                                    <div class="space-y-1">
+                                        <div class="h-1.5 rounded-full {{ $stepIndex >= $sNum ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
+                                        <span class="block {{ $stepIndex >= $sNum ? 'text-emerald-700' : 'text-slate-400' }}">{{ $sLabel }}</span>
                                     </div>
                                 @endforeach
                             </div>
-                        </div>
-                    @elseif($req->payment_instructions)
-                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <p class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">
-                                    🏦 পেমেন্টের জন্য ব্যাংক / মোবাইল ব্যাংকিং তথ্য
-                                </p>
-                                <button type="button" onclick="copyPaymentInfo('pi-{{ $req->id }}', this)"
-                                        class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-[11px] font-bold hover:bg-amber-100 transition-colors shrink-0">
-                                    কপি করুন
-                                </button>
+                        @endif
+
+                        @if($req->member_note)
+                            <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl"><span class="font-bold">আপনার নোট:</span> {{ $req->member_note }}</p>
+                        @endif
+
+                        <!-- Separate Payment Method Cards -->
+                        @if($displayMethodCards->isNotEmpty())
+                            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">
+                                        {{ $hasMultipleOptions ? '🏦 ১. যে মাধ্যমে পেমেন্ট করবেন তার কার্ড নির্বাচন করুন ও তথ্য কপি করুন' : '🏦 ১. এই পেমেন্ট তথ্যে টাকা পাঠান ও কপি করুন' }}
+                                    </p>
+                                    @if($hasMultipleOptions)
+                                        <span class="text-[11px] font-semibold text-amber-800">{{ $displayMethodCards->count() }} টি অপশন</span>
+                                    @endif
+                                </div>
+
+                                <div class="grid grid-cols-1 {{ $hasMultipleOptions ? 'sm:grid-cols-2' : '' }} gap-3">
+                                    @foreach($displayMethodCards as $oIdx => $card)
+                                        @php
+                                            $isSelected = !$hasMultipleOptions || $defaultMethod === $card['name'] || ($oIdx === 0 && !$req->payment_method);
+                                            $optBadge = [
+                                                'bkash' => 'bg-pink-600 text-white',
+                                                'nagad' => 'bg-orange-600 text-white',
+                                                'rocket' => 'bg-purple-600 text-white',
+                                                'bank' => 'bg-sky-700 text-white',
+                                                'cash' => 'bg-emerald-700 text-white',
+                                                'other' => 'bg-slate-700 text-white',
+                                            ][$card['type']] ?? 'bg-slate-700 text-white';
+                                        @endphp
+                                        <div data-pay-opt-card="{{ $req->id }}"
+                                             data-opt-name="{{ $card['name'] }}"
+                                             @if($hasMultipleOptions) onclick="selectPaymentOption({{ $req->id }}, @js($card['name']), this)" @endif
+                                             class="pay-opt-card-{{ $req->id }} {{ $hasMultipleOptions ? 'cursor-pointer' : '' }} rounded-2xl p-3.5 bg-white border-2 transition-all space-y-2 {{ $isSelected ? 'border-emerald-500 ring-2 ring-emerald-200 shadow-md' : 'border-slate-200 hover:border-amber-400' }}">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase {{ $optBadge }}">
+                                                    {{ $card['type'] }}
+                                                </span>
+                                                <span class="pay-opt-check text-[11px] font-extrabold text-emerald-700 {{ $isSelected ? '' : 'hidden' }}">
+                                                    ✓ {{ $hasMultipleOptions ? 'নির্বাচিত' : 'নির্ধারিত মাধ্যম' }}
+                                                </span>
+                                            </div>
+                                            <p class="text-sm font-extrabold text-navy-900">{{ $card['name'] }}</p>
+                                            <div id="opt-details-{{ $req->id }}-{{ $card['id'] }}" class="text-xs font-semibold text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50 rounded-xl p-2.5 border border-slate-100">{{ $card['details'] }}</div>
+                                            <button type="button" onclick="event.stopPropagation(); copyPaymentInfo('opt-details-{{ $req->id }}-{{ $card['id'] }}', this)"
+                                                    class="w-full py-1.5 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-slate-800 text-[11px] font-bold transition-colors">
+                                                তথ্য কপি করুন (Copy Details)
+                                            </button>
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
-                            <div id="pi-{{ $req->id }}" class="text-sm font-semibold text-slate-800 whitespace-pre-line leading-relaxed">{{ $req->payment_instructions }}</div>
-                        </div>
-                    @endif
+                        @endif
 
-                    <!-- Member Submitted Payment Summary -->
-                    @if($req->payment_method)
-                        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1 text-xs">
-                            <p class="font-extrabold text-indigo-900">✓ আপনার জমাকৃত পেমেন্ট তথ্য:</p>
-                            <p><span class="font-semibold">মাধ্যম:</span> {{ $req->payment_method }}</p>
-                            @if($req->member_payment_number)
-                                <p><span class="font-semibold">নম্বর / অ্যাকাউন্ট:</span> {{ $req->member_payment_number }}</p>
-                            @endif
-                            @if($req->member_transaction_id)
-                                <p><span class="font-semibold">Transaction ID:</span> {{ $req->member_transaction_id }}</p>
-                            @endif
-                            @if($req->member_payment_proof_path)
-                                <a href="{{ route('media.show', $req->member_payment_proof_path) }}" target="_blank" class="inline-block mt-1 font-bold text-indigo-700 underline">
-                                    আপলোড করা স্ক্রিনশট/রসিদ দেখুন ↗
-                                </a>
-                            @endif
-                        </div>
-                    @endif
+                        <!-- Member Submitted Payment Summary -->
+                        @if($req->payment_method)
+                            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1 text-xs">
+                                <p class="font-extrabold text-indigo-900">✓ আপনার জমাকৃত পেমেন্ট তথ্য:</p>
+                                <p><span class="font-semibold">মাধ্যম:</span> {{ $req->payment_method }}</p>
+                                @if($req->member_payment_number)
+                                    <p><span class="font-semibold">নম্বর / অ্যাকাউন্ট:</span> {{ $req->member_payment_number }}</p>
+                                @endif
+                                @if($req->member_transaction_id)
+                                    <p><span class="font-semibold">Transaction ID:</span> {{ $req->member_transaction_id }}</p>
+                                @endif
+                                @if($req->member_payment_proof_path)
+                                    <a href="{{ route('media.show', $req->member_payment_proof_path) }}" target="_blank" class="inline-block mt-1 font-bold text-indigo-700 underline">
+                                        আপলোড করা স্ক্রিনশট/রসিদ দেখুন ↗
+                                    </a>
+                                @endif
+                            </div>
+                        @endif
 
-                    <!-- Easy Receipt-Only Confirmation Form (Locked method when only 1 method was sent) -->
-                    @if(in_array($req->status, ['awaiting_payment', 'contacted', 'payment_submitted']))
-                        <div class="border-t border-slate-100 pt-3">
-                            <button type="button" onclick="document.getElementById('pay-form-{{ $req->id }}').classList.toggle('hidden')"
-                                    class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm transition-colors">
-                                {{ $req->status === 'payment_submitted' ? 'পেমেন্ট রসিদ আপডেট করুন (Update Receipt)' : '✓ ২. পেমেন্ট রসিদ / স্ক্রিনশট আপলোড করুন' }}
-                            </button>
-
+                        <!-- Easy Receipt-Only Confirmation Form -->
+                        @if(in_array($req->status, ['awaiting_payment', 'contacted', 'payment_submitted']))
                             <form id="pay-form-{{ $req->id }}" action="{{ route('investor.confirm-payment', $req) }}" method="POST" enctype="multipart/form-data"
-                                  class="{{ $req->status === 'awaiting_payment' ? '' : 'hidden' }} mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                                  class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                                 @csrf
 
                                 <input type="hidden" id="selected-method-{{ $req->id }}" name="payment_method" value="{{ $defaultMethod }}">
@@ -340,7 +361,6 @@
                                     <span id="selected-method-label-{{ $req->id }}" class="font-extrabold text-emerald-700">{{ $defaultMethod }}</span>
                                 </div>
 
-                                <!-- Primary Receipt Upload -->
                                 <div class="p-3.5 rounded-xl bg-white border-2 border-dashed border-emerald-300 space-y-1.5">
                                     <label class="block text-xs font-extrabold text-navy-900">
                                         পেমেন্ট রসিদ বা স্ক্রিনশট আপলোড করুন (Image / PDF) *
@@ -351,7 +371,6 @@
                                     <p class="text-[11px] text-slate-500">শুধু রসিদ/স্ক্রিনশট দিলেই হবে — আর কিছু লেখা বাধ্যতামূলক নয়।</p>
                                 </div>
 
-                                <!-- Optional TrxID / Number -->
                                 <details class="text-xs">
                                     <summary class="cursor-pointer font-semibold text-slate-600 hover:text-navy-900 select-none">
                                         ঐচ্ছিক: TrxID বা অ্যাকাউন্ট নম্বর যোগ করতে চাইলে ক্লিক করুন
@@ -371,39 +390,40 @@
                                 </details>
 
                                 <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition-colors">
-                                    ✓ পেমেন্ট রসিদ জমা দিন
+                                    ✓ {{ $req->status === 'payment_submitted' ? 'পেমেন্ট রসিদ আপডেট করুন' : 'পেমেন্ট রসিদ জমা দিন' }}
                                 </button>
                             </form>
-                        </div>
-                    @endif
+                        @endif
 
-                    @if($req->admin_note)
-                        <p class="text-xs text-indigo-800 bg-indigo-50 p-3 rounded-xl"><span class="font-bold">অ্যাডমিন নোট:</span> {{ $req->admin_note }}</p>
-                    @endif
+                        @if($req->admin_note)
+                            <p class="text-xs text-indigo-800 bg-indigo-50 p-3 rounded-xl"><span class="font-bold">অ্যাডমিন নোট:</span> {{ $req->admin_note }}</p>
+                        @endif
 
-                    @if($req->status === 'approved')
-                        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-emerald-700">✓ পেমেন্ট অনুমোদিত ({{ $req->receipt_number }})</span>
-                            <div class="flex flex-wrap gap-2">
-                                <a href="{{ route('receipt.show', $req) }}" target="_blank"
-                                   class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow">
-                                    📄 অফিসিয়াল রসিদ দেখুন / প্রিন্ট
-                                </a>
-                                @if($req->payment_receipt_path)
-                                    <a href="{{ route('media.show', $req->payment_receipt_path) }}" target="_blank"
-                                       class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                                        সংযুক্ত রসিদ ↗
+                        @if($req->status === 'approved')
+                            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-emerald-700">✓ পেমেন্ট অনুমোদিত ({{ $req->receipt_number }})</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="{{ route('receipt.show', $req) }}" target="_blank"
+                                       class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow">
+                                        📄 অফিসিয়াল রসিদ দেখুন / প্রিন্ট
                                     </a>
-                                @endif
+                                    @if($req->payment_receipt_path)
+                                        <a href="{{ route('media.show', $req->payment_receipt_path) }}" target="_blank"
+                                           class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                                            সংযুক্ত রসিদ ↗
+                                        </a>
+                                    @endif
+                                </div>
                             </div>
-                        </div>
-                    @endif
+                        @endif
+                    </div>
                 </div>
             @empty
                 <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
                     আপনি এখনো কোনো প্যাকেজ রিকোয়েস্ট পাঠাননি।
                 </div>
             @endforelse
+            </div>
         </div>
     </div>
 </div>
@@ -455,6 +475,23 @@
             const match = status === 'all' || card.dataset.reqStatus === status;
             card.classList.toggle('hidden', !match);
             if (match) visibleCount++;
+        });
+    }
+
+    function toggleMemberRequest(reqId) {
+        const body = document.getElementById(`member-req-body-${reqId}`);
+        const chevron = document.getElementById(`member-chevron-${reqId}`);
+        if (!body) return;
+        const isHidden = body.classList.toggle('hidden');
+        if (chevron) chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function toggleAllMemberRequests(expand) {
+        document.querySelectorAll('.member-req-body').forEach(body => {
+            body.classList.toggle('hidden', !expand);
+        });
+        document.querySelectorAll('.member-chevron').forEach(chev => {
+            chev.style.transform = expand ? 'rotate(180deg)' : 'rotate(0deg)';
         });
     }
 
