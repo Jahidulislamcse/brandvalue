@@ -15,6 +15,7 @@ class PackageRequest extends Model
         'status',
         'admin_note',
         'payment_instructions',
+        'sent_payment_option_ids',
         'payment_method',
         'member_payment_number',
         'member_transaction_id',
@@ -31,6 +32,7 @@ class PackageRequest extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'sent_payment_option_ids' => 'array',
             'contacted_at' => 'datetime',
             'payment_submitted_at' => 'datetime',
             'approved_at' => 'datetime',

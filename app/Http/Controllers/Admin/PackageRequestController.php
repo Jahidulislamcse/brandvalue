@@ -38,6 +38,7 @@ class PackageRequestController extends Controller
     public function providePaymentInfo(Request $request, PackageRequest $packageRequest): RedirectResponse
     {
         $instructions = null;
+        $sentIds = null;
 
         if ($request->boolean('send_all_options')) {
             $options = PaymentOption::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
@@ -45,9 +46,11 @@ class PackageRequestController extends Controller
                 return back()->withErrors(['payment_instructions' => 'No active payment options found. Please create one first.']);
             }
             $instructions = $options->map(fn ($o) => $o->formattedText())->implode("\n\n");
+            $sentIds = $options->pluck('id')->values()->all();
         } elseif ($request->filled('payment_option_id')) {
             $option = PaymentOption::findOrFail($request->input('payment_option_id'));
             $instructions = $option->formattedText();
+            $sentIds = [$option->id];
         } else {
             $validated = $request->validate([
                 'payment_instructions' => ['required', 'string', 'max:2000'],
@@ -57,6 +60,7 @@ class PackageRequestController extends Controller
 
         $packageRequest->update([
             'payment_instructions' => $instructions,
+            'sent_payment_option_ids' => $sentIds,
             'admin_note' => $request->input('admin_note') ?? $packageRequest->admin_note,
             'contacted_at' => $packageRequest->contacted_at ?? now(),
             'status' => 'awaiting_payment',

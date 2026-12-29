@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\InvestmentPackage;
 use App\Models\PackageRequest;
+use App\Models\PaymentOption;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ class InvestorPortalController extends Controller
         $settings = SiteSetting::allMap();
         $user = Auth::user();
         $packages = InvestmentPackage::where('is_active', true)->orderBy('sort_order')->get();
+        $paymentOptionsMap = PaymentOption::query()->get()->keyBy('id');
         $requests = PackageRequest::with('package')
             ->where('user_id', $user->id)
             ->latest()
@@ -32,7 +34,7 @@ class InvestorPortalController extends Controller
             'approved_amount' => $requests->where('status', 'approved')->sum('amount'),
         ];
 
-        return view('investor.dashboard', compact('settings', 'user', 'packages', 'requests', 'selectedPackageId', 'stats'));
+        return view('investor.dashboard', compact('settings', 'user', 'packages', 'requests', 'selectedPackageId', 'stats', 'paymentOptionsMap'));
     }
 
     public function requestPackage(Request $request): RedirectResponse

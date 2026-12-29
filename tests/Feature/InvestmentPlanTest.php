@@ -304,5 +304,24 @@ class InvestmentPlanTest extends TestCase
         $pkgReq->refresh();
         $this->assertStringContainsString('01711000000', $pkgReq->payment_instructions);
         $this->assertStringContainsString('01811000000', $pkgReq->payment_instructions);
+        $this->assertCount(2, $pkgReq->sent_payment_option_ids);
+
+        // Member sees selectable option cards and can submit ONLY a receipt screenshot
+        $this->actingAs($member)->get('/investor/dashboard')
+            ->assertStatus(200)
+            ->assertSee('bKash Personal')
+            ->assertSee('Nagad Merchant');
+
+        Storage::fake('public');
+        $receiptOnly = UploadedFile::fake()->image('only-receipt.png');
+        $this->actingAs($member)->post("/investor/requests/{$pkgReq->id}/confirm-payment", [
+            'payment_method' => 'Nagad Merchant',
+            'member_payment_proof' => $receiptOnly,
+        ])->assertRedirect();
+
+        $pkgReq->refresh();
+        $this->assertEquals('payment_submitted', $pkgReq->status);
+        $this->assertEquals('Nagad Merchant', $pkgReq->payment_method);
+        Storage::disk('public')->assertExists($pkgReq->member_payment_proof_path);
     }
 }
