@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -32,9 +33,9 @@ class AdibartaSmsService
      */
     public function send(string $phone, string $message, string $label = 'BrandValue OTP'): array
     {
-        $apiKey = config('services.adibarta.api_key');
-        $baseUrl = rtrim((string) config('services.adibarta.base_url', 'https://voice.adibarta.com/api/v1'), '/');
-        $gatewayId = config('services.adibarta.gateway_id');
+        $apiKey = SiteSetting::getValue('adibarta_api_key') ?: config('services.adibarta.api_key');
+        $baseUrl = rtrim((string) (SiteSetting::getValue('adibarta_base_url') ?: config('services.adibarta.base_url', 'https://voice.adibarta.com/api/v1')), '/');
+        $gatewayId = SiteSetting::getValue('adibarta_gateway_id') ?: config('services.adibarta.gateway_id');
 
         if (empty($apiKey)) {
             Log::warning('Adi Barta SMS API key is not configured.');

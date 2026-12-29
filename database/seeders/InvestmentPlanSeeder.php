@@ -53,6 +53,10 @@ class InvestmentPlanSeeder extends Seeder
             ['key' => 'contact_email', 'value' => 'info@brandvalue.com', 'group' => 'contact', 'label' => 'Contact Email', 'type' => 'email'],
             ['key' => 'contact_phone', 'value' => '+880 1700-000000', 'group' => 'contact', 'label' => 'Display Phone Number', 'type' => 'text'],
             ['key' => 'contact_address', 'value' => 'Dhaka, Bangladesh', 'group' => 'contact', 'label' => 'Office Address', 'type' => 'text'],
+
+            ['key' => 'adibarta_base_url', 'value' => 'https://voice.adibarta.com/api/v1', 'group' => 'sms', 'label' => 'Adi Barta SMS API Base URL', 'type' => 'text'],
+            ['key' => 'adibarta_api_key', 'value' => 'adb_4573bbf3171f0a329548b8c9be5d6413352540a6a1478790', 'group' => 'sms', 'label' => 'Adi Barta SMS API Key', 'type' => 'text'],
+            ['key' => 'adibarta_gateway_id', 'value' => '22', 'group' => 'sms', 'label' => 'Adi Barta Gateway ID (Sender: 8809643214620)', 'type' => 'text'],
         ];
 
         foreach ($settings as $setting) {
