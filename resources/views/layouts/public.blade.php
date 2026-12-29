@@ -169,6 +169,31 @@
             backdrop-filter: blur(4px);
         }
 
+        /* Tiny Card Preview Strip Below Mobile Sliders */
+        .mini-preview-strip {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 0.35rem 0.15rem 0.25rem;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            justify-content: flex-start;
+        }
+        .mini-preview-strip::-webkit-scrollbar { display: none; }
+        .mini-preview-card {
+            flex: 0 0 auto;
+            min-width: 82px;
+            max-width: 120px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+        }
+        .mini-preview-card.is-active {
+            transform: translateY(-3px) scale(1.04);
+            opacity: 1;
+        }
+        .mini-preview-card:not(.is-active) {
+            opacity: 0.72;
+        }
+
         /* Animated Swipe Indicator */
         @keyframes swipeArrowLeft {
             0%, 100% { transform: translateX(0); opacity: 0.7; }

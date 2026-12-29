@@ -1349,14 +1349,48 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
         let isTouching = false;
         let isInView = false;
 
+        const isDarkContainer = slider.id === 'slider-companies';
+        dotsWrap.className = 'md:hidden mini-preview-strip mt-2.5';
+
+        function getCardPreviewLabel(card, idx) {
+            const heading = card.querySelector('h3, h2, h4');
+            let text = heading ? heading.textContent.trim() : `কার্ড ${idx + 1}`;
+            text = text.replace(/\s+/g, ' ');
+            // Keep tiny preview label concise
+            if (text.length > 18) text = text.slice(0, 17).trim() + '…';
+            return text;
+        }
+
         function updateDots(idx) {
             activeIdx = idx;
-            dotsWrap.querySelectorAll('button').forEach((d, i) => {
-                d.classList.toggle('w-6', i === activeIdx);
-                d.classList.toggle('bg-navy-900', i === activeIdx);
-                d.classList.toggle('w-2', i !== activeIdx);
-                d.classList.toggle('bg-slate-300', i !== activeIdx);
+            dotsWrap.querySelectorAll('.mini-preview-card').forEach((chip, i) => {
+                const active = i === activeIdx;
+                chip.classList.toggle('is-active', active);
+                if (isDarkContainer) {
+                    chip.classList.toggle('border-amber-400', active);
+                    chip.classList.toggle('bg-white', active);
+                    chip.classList.toggle('text-navy-950', active);
+                    chip.classList.toggle('shadow-lg', active);
+                    chip.classList.toggle('border-white/25', !active);
+                    chip.classList.toggle('bg-white/10', !active);
+                    chip.classList.toggle('text-slate-100', !active);
+                } else {
+                    chip.classList.toggle('border-navy-900', active);
+                    chip.classList.toggle('bg-navy-900', active);
+                    chip.classList.toggle('text-white', active);
+                    chip.classList.toggle('shadow-md', active);
+                    chip.classList.toggle('border-slate-200', !active);
+                    chip.classList.toggle('bg-white', !active);
+                    chip.classList.toggle('text-slate-700', !active);
+                }
             });
+            // Keep active thumbnail visible in strip
+            const activeChip = dotsWrap.querySelectorAll('.mini-preview-card')[activeIdx];
+            if (activeChip && isInView) {
+                const stripCenter = dotsWrap.clientWidth / 2;
+                const chipCenter = activeChip.offsetLeft + activeChip.offsetWidth / 2;
+                dotsWrap.scrollTo({ left: Math.max(0, chipCenter - stripCenter), behavior: 'smooth' });
+            }
         }
 
         function slideToCard(idx, smooth = true) {
@@ -1419,16 +1453,24 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
         }
 
         cards.forEach((card, i) => {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.setAttribute('aria-label', `Card ${i + 1}`);
-            dot.className = `h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-6 bg-navy-900' : 'w-2 bg-slate-300'}`;
-            dot.addEventListener('click', () => {
+            const label = getCardPreviewLabel(card, i);
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.setAttribute('aria-label', `Show card ${i + 1}: ${label}`);
+            chip.className = `mini-preview-card rounded-xl border-2 px-2.5 py-2 text-left cursor-pointer ${
+                i === 0
+                    ? (isDarkContainer ? 'is-active border-amber-400 bg-white text-navy-950 shadow-lg' : 'is-active border-navy-900 bg-navy-900 text-white shadow-md')
+                    : (isDarkContainer ? 'border-white/25 bg-white/10 text-slate-100' : 'border-slate-200 bg-white text-slate-700')
+            }`;
+            chip.innerHTML = `<span class="block text-[9px] font-extrabold uppercase opacity-75">কার্ড ${i + 1}/${cards.length}</span>`
+                + `<span class="block text-[11px] font-extrabold leading-tight truncate mt-0.5">${label}</span>`;
+            chip.addEventListener('click', () => {
+                hideSwipeOverlay();
                 stopAutoSlide();
                 slideToCard(i);
                 startAutoSlide(10000);
             });
-            dotsWrap.appendChild(dot);
+            dotsWrap.appendChild(chip);
         });
 
         slider.addEventListener('scroll', () => {
