@@ -23,18 +23,39 @@ class InvestorPortalController extends Controller
         $user = Auth::user();
         $packages = InvestmentPackage::where('is_active', true)->orderBy('sort_order')->get();
         $paymentOptionsMap = PaymentOption::query()->get()->keyBy('id');
-        $requests = PackageRequest::with('package')
+        $requests = PackageRequest::with(['package', 'dailyProfits'])
             ->where('user_id', $user->id)
             ->latest()
             ->get();
 
-        $approvedRequests = $requests->where('status', 'approved');
+        $approvedRequests = $requests->where('status', 'approved')->values();
         $approvedAmount = (float) $approvedRequests->sum('amount');
         $profitBalance = (float) DailyProfit::where('user_id', $user->id)->sum('amount');
         $todayProfit = (float) DailyProfit::where('user_id', $user->id)
             ->whereDate('profit_date', today())
             ->sum('amount');
         $estDailyProfit = round($approvedRequests->sum(fn ($r) => $profitService->calculateDailyAmount($r)), 2);
+
+        $activePackageProfits = $approvedRequests->map(function ($req) use ($profitService) {
+            $earned = (float) $req->dailyProfits->sum('amount');
+            $today = (float) $req->dailyProfits
+                ->filter(fn ($dp) => $dp->profit_date && $dp->profit_date->isToday())
+                ->sum('amount');
+            $days = $req->dailyProfits->count();
+            $estDaily = $profitService->calculateDailyAmount($req);
+            $cycleDays = max(1, $days % 30 === 0 && $days > 0 ? 30 : ($days % 30));
+
+            return [
+                'request' => $req,
+                'earned' => round($earned, 2),
+                'today' => round($today, 2),
+                'days' => $days,
+                'est_daily' => $estDaily,
+                'est_monthly' => round($estDaily * 30, 2),
+                'total_value' => round((float) $req->amount + $earned, 2),
+                'cycle_percent' => $days > 0 ? min(100, round(($cycleDays / 30) * 100, 1)) : 0,
+            ];
+        });
 
         $dailyProfits = DailyProfit::with('packageRequest.package')
             ->where('user_id', $user->id)
@@ -70,7 +91,8 @@ class InvestorPortalController extends Controller
             'stats',
             'paymentOptionsMap',
             'dailyProfits',
-            'suggestedUpgradePackage'
+            'suggestedUpgradePackage',
+            'activePackageProfits'
         ));
     }
 

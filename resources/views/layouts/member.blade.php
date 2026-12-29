@@ -59,6 +59,25 @@
     </script>
     <style>
         body { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif; }
+        .profit-3d-scene { perspective: 1200px; }
+        .profit-3d-card {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.18s ease-out, box-shadow 0.25s ease;
+            will-change: transform;
+        }
+        .profit-3d-card .profit-3d-glare {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.35), transparent 55%);
+        }
+        .profit-3d-card:hover .profit-3d-glare { opacity: 1; }
+        .profit-3d-depth { transform: translateZ(26px); }
+        .profit-3d-depth-lg { transform: translateZ(42px); }
     </style>
     @stack('head')
 </head>

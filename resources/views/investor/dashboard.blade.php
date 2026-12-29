@@ -107,43 +107,159 @@
         </div>
     @endif
 
-    <!-- Live Balance & Profit Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-gradient-to-br from-navy-900 to-indigo-950 text-white rounded-2xl p-5 shadow-md">
-            <p class="text-xs font-semibold text-gold-400">মোট ব্যালেন্স (মূলধন + লাভ)</p>
-            <p class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $currency }}{{ number_format($stats['total_balance'], 2) }}</p>
-            <p class="text-[11px] text-slate-300 font-semibold mt-1">সর্বমোট অ্যাকাউন্ট মূল্য</p>
+    <!-- Live Balance & Profit Cards (with 3D tilt) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 profit-3d-scene">
+        <div class="profit-3d-card bg-gradient-to-br from-navy-900 via-indigo-950 to-navy-950 text-white rounded-2xl p-5 shadow-xl overflow-hidden border border-gold-400/30">
+            <div class="profit-3d-glare"></div>
+            <div class="relative profit-3d-depth">
+                <p class="text-xs font-semibold text-gold-400">মোট ব্যালেন্স (মূলধন + লাভ)</p>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $currency }}{{ number_format($stats['total_balance'], 2) }}</p>
+                <p class="text-[11px] text-slate-300 font-semibold mt-1">সর্বমোট অ্যাকাউন্ট মূল্য</p>
+            </div>
         </div>
 
         <a href="#profit-history" onclick="navigateMemberSection('profit-history')"
-           class="bg-emerald-50/80 hover:border-emerald-400 rounded-2xl border border-emerald-200 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <p class="text-xs font-semibold text-emerald-800">অর্জিত লাভ ব্যালেন্স</p>
-            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">{{ $currency }}{{ number_format($stats['profit_balance'], 2) }}</p>
-            <p class="text-[11px] text-emerald-700 font-bold mt-1">
-                আজকের লাভ: +{{ $currency }}{{ number_format($stats['today_profit'], 2) }}
-            </p>
+           class="profit-3d-card bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl p-5 shadow-xl overflow-hidden">
+            <div class="profit-3d-glare"></div>
+            <div class="relative profit-3d-depth">
+                <p class="text-xs font-semibold text-emerald-100">অর্জিত লাভ ব্যালেন্স</p>
+                <p class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $currency }}{{ number_format($stats['profit_balance'], 2) }}</p>
+                <p class="text-[11px] text-emerald-100 font-bold mt-1">
+                    আজকের লাভ: +{{ $currency }}{{ number_format($stats['today_profit'], 2) }}
+                </p>
+            </div>
         </a>
 
         <button type="button" onclick="navigateMemberSection('my-requests', 'approved')"
-                class="text-left bg-indigo-50/70 hover:border-indigo-400 rounded-2xl border border-indigo-200 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <p class="text-xs font-semibold text-indigo-800">অনুমোদিত মূলধন</p>
-            <p class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">{{ $currency }}{{ number_format($stats['approved_amount']) }}</p>
-            <p class="text-[11px] text-indigo-700 font-semibold mt-1">{{ $stats['approved_count'] }} টি সক্রিয় প্যাকেজ &rarr;</p>
+                class="profit-3d-card text-left bg-gradient-to-br from-indigo-50 to-white hover:border-indigo-400 rounded-2xl border border-indigo-200 p-5 shadow-md overflow-hidden">
+            <div class="profit-3d-glare"></div>
+            <div class="relative profit-3d-depth">
+                <p class="text-xs font-semibold text-indigo-800">অনুমোদিত মূলধন</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mt-1">{{ $currency }}{{ number_format($stats['approved_amount']) }}</p>
+                <p class="text-[11px] text-indigo-700 font-semibold mt-1">{{ $stats['approved_count'] }} টি সক্রিয় প্যাকেজ &rarr;</p>
+            </div>
         </button>
 
         <button type="button" onclick="navigateMemberSection('my-requests', 'awaiting_payment')"
-                class="text-left bg-amber-50/70 hover:border-amber-400 rounded-2xl border border-amber-200 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <p class="text-xs font-semibold text-amber-800">দৈনিক সম্ভাব্য লাভ</p>
-            <p class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">+{{ $currency }}{{ number_format($stats['est_daily_profit'], 2) }}</p>
-            <p class="text-[11px] text-amber-800 font-semibold mt-1">
-                @if($stats['awaiting_payment'] > 0)
-                    {{ $stats['awaiting_payment'] }} টি পেমেন্ট বাকি &rarr;
-                @else
-                    প্রতিদিন যুক্ত হবে
-                @endif
-            </p>
+                class="profit-3d-card text-left bg-gradient-to-br from-amber-50 to-white hover:border-amber-400 rounded-2xl border border-amber-200 p-5 shadow-md overflow-hidden">
+            <div class="profit-3d-glare"></div>
+            <div class="relative profit-3d-depth">
+                <p class="text-xs font-semibold text-amber-800">দৈনিক সম্ভাব্য লাভ</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">+{{ $currency }}{{ number_format($stats['est_daily_profit'], 2) }}</p>
+                <p class="text-[11px] text-amber-800 font-semibold mt-1">
+                    @if($stats['awaiting_payment'] > 0)
+                        {{ $stats['awaiting_payment'] }} টি পেমেন্ট বাকি &rarr;
+                    @else
+                        প্রতিদিন যুক্ত হবে
+                    @endif
+                </p>
+            </div>
         </button>
     </div>
+
+    <!-- 3D Interactive Per-Package Profit Cards -->
+    @if($activePackageProfits->isNotEmpty())
+        @php
+            $cardThemes = [
+                'from-emerald-600 via-teal-600 to-cyan-700 shadow-emerald-600/30',
+                'from-indigo-600 via-violet-600 to-purple-700 shadow-indigo-600/30',
+                'from-amber-500 via-orange-600 to-rose-600 shadow-orange-600/30',
+                'from-navy-900 via-slate-800 to-indigo-950 shadow-navy-900/40',
+            ];
+        @endphp
+        <div id="active-packages" class="space-y-4 scroll-mt-24">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-xl font-extrabold text-navy-900">প্যাকেজ অনুযায়ী আপনার আলাদা লাভ (3D Profit Cards)</h3>
+                    <p class="text-xs text-slate-500">মাউস ঘুরিয়ে প্রতিটি সক্রিয় প্যাকেজের আলাদা মূলধন, অর্জিত লাভ ও দৈনিক আয় দেখুন</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                    {{ $activePackageProfits->count() }} টি সক্রিয় প্যাকেজ
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 profit-3d-scene">
+                @foreach($activePackageProfits as $pIdx => $item)
+                    @php
+                        $pReq = $item['request'];
+                        $theme = $cardThemes[$pIdx % count($cardThemes)];
+                    @endphp
+                    <div class="profit-3d-card rounded-3xl bg-gradient-to-br {{ $theme }} text-white p-6 shadow-2xl border border-white/20 overflow-hidden cursor-pointer flex flex-col justify-between min-h-[260px]">
+                        <div class="profit-3d-glare"></div>
+                        <!-- Decorative depth orbs -->
+                        <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/15 blur-2xl pointer-events-none"></div>
+                        <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-black/15 blur-2xl pointer-events-none"></div>
+
+                        <div class="relative space-y-4">
+                            <div class="flex items-start justify-between gap-2 profit-3d-depth">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-extrabold uppercase tracking-wider">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                                        Active Earning
+                                    </span>
+                                    <h4 class="text-lg font-extrabold mt-1.5 leading-tight">{{ $pReq->package->name ?? 'Package' }}</h4>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-xl bg-black/25 text-xs font-extrabold shrink-0">
+                                    {{ $pReq->package->roi_label ?? '—' }}
+                                </span>
+                            </div>
+
+                            <!-- Floating 3D Earned Profit -->
+                            <div class="profit-3d-depth-lg rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4">
+                                <div class="flex items-center justify-between text-[11px] text-white/85 font-semibold">
+                                    <span>এই প্যাকেজের মোট অর্জিত লাভ</span>
+                                    @if($item['today'] > 0)
+                                        <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-navy-950 font-extrabold text-[10px]">
+                                            আজ +{{ $currency }}{{ number_format($item['today'], 2) }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <p class="text-3xl font-extrabold tracking-tight mt-1">
+                                    +{{ $currency }}{{ number_format($item['earned'], 2) }}
+                                </p>
+                            </div>
+
+                            <!-- Key Stats Grid -->
+                            <div class="grid grid-cols-3 gap-2 text-center profit-3d-depth">
+                                <div class="rounded-xl bg-black/20 p-2">
+                                    <p class="text-[10px] text-white/75">মূলধন</p>
+                                    <p class="text-xs font-extrabold mt-0.5">{{ $currency }}{{ number_format($pReq->amount) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-black/20 p-2">
+                                    <p class="text-[10px] text-white/75">দৈনিক আয়</p>
+                                    <p class="text-xs font-extrabold mt-0.5">+{{ $currency }}{{ number_format($item['est_daily'], 2) }}</p>
+                                </div>
+                                <div class="rounded-xl bg-black/20 p-2">
+                                    <p class="text-[10px] text-white/75">মোট মূল্য</p>
+                                    <p class="text-xs font-extrabold mt-0.5">{{ $currency }}{{ number_format($item['total_value']) }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress + Actions -->
+                        <div class="relative mt-4 pt-3 border-t border-white/20 space-y-2.5 profit-3d-depth">
+                            <div>
+                                <div class="flex justify-between text-[10px] font-bold text-white/90 mb-1">
+                                    <span>লাভ প্রদত্ত দিন: {{ $item['days'] }} দিন</span>
+                                    <span>মাসিক লক্ষ্য: {{ $currency }}{{ number_format($item['est_monthly']) }}</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-black/25 rounded-full overflow-hidden">
+                                    <div class="h-full bg-white rounded-full transition-all duration-500" style="width: {{ max(4, $item['cycle_percent']) }}%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-[11px]">
+                                <span class="font-mono opacity-80">{{ $pReq->receipt_number }}</span>
+                                <a href="{{ route('receipt.show', $pReq) }}" target="_blank"
+                                   class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-extrabold transition-colors">
+                                    রসিদ ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <!-- Inspire Investor to Invest More Card -->
     @if(!empty($suggestedUpgradePackage))
@@ -319,6 +435,7 @@
                     $hasMultipleOptions = $displayMethodCards->count() > 1;
                     $defaultMethod = $req->payment_method
                         ?: ($displayMethodCards->first()['name'] ?? 'Payment');
+                    $reqEarnedProfit = (float) $req->dailyProfits->sum('amount');
                 @endphp
                 <div data-req-status="{{ $req->status }}" class="req-card bg-white rounded-2xl border border-slate-200 hover:border-slate-300 shadow-sm transition-all overflow-hidden">
                     <!-- Compact List Row Header (Click to Expand) -->
@@ -330,6 +447,11 @@
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold {{ $statusColors[$req->status] ?? 'bg-slate-100 text-slate-700' }}">
                                     {{ $statusLabels[$req->status] ?? $req->status }}
                                 </span>
+                                @if($req->status === 'approved')
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
+                                        লাভ: +{{ $currency }}{{ number_format($reqEarnedProfit, 2) }}
+                                    </span>
+                                @endif
                                 @if($req->receipt_number)
                                     <span class="hidden sm:inline-block font-mono text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">{{ $req->receipt_number }}</span>
                                 @endif
@@ -671,5 +793,27 @@
     }
 
     updatePortalRoiPreview();
+
+    // Interactive 3D Parallax Tilt + Dynamic Glare for Profit Cards
+    document.querySelectorAll('.profit-3d-card').forEach(card => {
+        card.addEventListener('pointermove', function (e) {
+            if (e.pointerType !== 'mouse') return;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -9;
+            const rotateY = ((x - centerX) / centerX) * 9;
+
+            card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+            card.style.setProperty('--gx', `${((x / rect.width) * 100).toFixed(1)}%`);
+            card.style.setProperty('--gy', `${((y / rect.height) * 100).toFixed(1)}%`);
+        });
+
+        card.addEventListener('pointerleave', function () {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        });
+    });
 </script>
 @endpush
