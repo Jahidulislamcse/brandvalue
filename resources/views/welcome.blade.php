@@ -277,44 +277,51 @@
     @endif
 </section>
 
-<!-- Clean, Easy-to-Use Profit Calculator -->
-<section id="calculator" class="max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-14">
-    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-lg p-4 sm:p-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-center">
+<!-- Clean, Easy-to-Use Profit Calculator (Vibrant Color + 3D Effect) -->
+<section id="calculator" class="max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-14 card-3d-scene">
+    <div class="reveal-3d relative overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-indigo-50 rounded-2xl sm:rounded-3xl border-2 border-emerald-200 shadow-[0_18px_45px_-12px_rgba(16,185,129,0.28),0_6px_0_rgba(15,39,71,0.08)]">
+        <div class="h-2 sm:h-2.5 w-full bg-gradient-to-r from-emerald-500 via-amber-400 to-indigo-600"></div>
+        <div class="absolute -top-20 -right-20 w-56 h-56 bg-amber-300/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-16 w-56 h-56 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative p-4 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-center">
             <div class="lg:col-span-6 space-y-3.5 sm:space-y-6">
                 <div>
-                    <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600">সহজ লাভ ক্যালকুলেটর</span>
-                    <h2 class="text-xl sm:text-3xl font-extrabold text-navy-900 mt-0.5 sm:mt-1 leading-tight">কত টাকায় কত লাভ পাবেন?</h2>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-0.5 sm:py-1 rounded-full bg-emerald-600 text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shadow-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
+                        সহজ লাভ ক্যালকুলেটর
+                    </span>
+                    <h2 class="text-xl sm:text-3xl font-extrabold text-navy-900 mt-1.5 sm:mt-2 leading-tight">কত টাকায় কত লাভ পাবেন?</h2>
                     <p class="text-xs sm:text-sm text-slate-600 mt-0.5 sm:mt-1">নিচের বাটন বা স্লাইডার ব্যবহার করে সাথে সাথে হিসাব দেখুন।</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5 sm:mb-2">১. অ্যামাউন্ট বাছাই করুন:</label>
+                    <label class="block text-xs sm:text-sm font-extrabold text-navy-900 mb-1.5 sm:mb-2">১. অ্যামাউন্ট বাছাই করুন:</label>
                     <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5 sm:gap-2 mb-2 sm:mb-3">
                         @foreach([10000 => '৳১০,০০০', 25000 => '৳২৫,০০০', 50000 => '৳৫০,০০০', 100000 => '৳১ লক্ষ', 200000 => '৳২ লক্ষ', 500000 => '৳৫ লক্ষ'] as $presetVal => $presetLabel)
                             <button type="button" onclick="setCalculatorAmount({{ $presetVal }})"
-                                    class="px-2 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-navy-900 hover:text-white text-slate-800 text-[11px] sm:text-sm font-bold transition-colors text-center">
+                                    class="px-2 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-white hover:bg-gradient-to-r hover:from-navy-900 hover:to-indigo-700 hover:text-white text-navy-900 border border-indigo-200/80 shadow-[0_3px_0_rgba(79,70,229,0.16)] active:translate-y-0.5 active:shadow-none text-[11px] sm:text-sm font-extrabold transition-all text-center">
                                 {{ $presetLabel }}
                             </button>
                         @endforeach
                     </div>
 
                     <input id="calc-slider" type="range" min="1000" max="500000" step="1000" value="50000"
-                           class="w-full accent-navy-900 cursor-pointer mb-1.5 sm:mb-2">
+                           class="w-full accent-emerald-600 cursor-pointer mb-1.5 sm:mb-2">
 
                     <div class="relative">
-                        <span class="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 font-extrabold text-slate-500 text-sm sm:text-base">{{ $currency }}</span>
+                        <span class="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 font-extrabold text-emerald-700 text-sm sm:text-base">{{ $currency }}</span>
                         <input id="calc-amount" type="number" min="1000" step="500" value="50000"
-                               class="w-full pl-8 sm:pl-9 pr-3 sm:pr-4 py-2 sm:py-3 rounded-xl bg-slate-50 border border-slate-300 text-navy-900 font-extrabold text-base sm:text-lg focus:outline-none focus:border-navy-900">
+                               class="w-full pl-8 sm:pl-9 pr-3 sm:pr-4 py-2 sm:py-3 rounded-xl bg-white border-2 border-emerald-300 text-navy-900 font-extrabold text-base sm:text-lg shadow-inner focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 transition-all">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5 sm:mb-2">২. সময়কাল (কত মাস):</label>
+                    <label class="block text-xs sm:text-sm font-extrabold text-navy-900 mb-1.5 sm:mb-2">২. সময়কাল (কত মাস):</label>
                     <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
                         @foreach([1 => '১ মাস', 3 => '৩ মাস', 6 => '৬ মাস', 12 => '১২ মাস'] as $mVal => $mLabel)
                             <button type="button" data-months="{{ $mVal }}" onclick="setCalculatorMonths({{ $mVal }})"
-                                    class="month-pill py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold border transition-all {{ $mVal === 6 ? 'bg-navy-900 text-white border-navy-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100' }}">
+                                    class="month-pill py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-extrabold border-2 shadow-[0_3px_0_rgba(15,39,71,0.12)] active:translate-y-0.5 active:shadow-none transition-all {{ $mVal === 6 ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50' }}">
                                 {{ $mLabel }}
                             </button>
                         @endforeach
@@ -322,39 +329,43 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-6 bg-slate-50 rounded-2xl sm:rounded-3xl p-3.5 sm:p-8 border border-slate-200 space-y-2.5 sm:space-y-5">
-                <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2 sm:pb-3">
-                    <span class="text-xs sm:text-sm font-semibold text-slate-600 shrink-0">আপনার প্যাকেজ:</span>
-                    <span id="calc-pkg-name" class="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-amber-400 text-navy-950 text-[10px] sm:text-xs font-extrabold text-right leading-tight">—</span>
+            <div class="lg:col-span-6 card-3d card-shimmer relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-indigo-950 rounded-2xl sm:rounded-3xl p-3.5 sm:p-8 border-2 border-amber-400/40 shadow-[0_20px_40px_-14px_rgba(11,29,58,0.55),0_6px_0_rgba(11,29,58,0.35)] space-y-2.5 sm:space-y-5 text-white">
+                <div class="card-3d-glare"></div>
+                <div class="absolute -top-16 -right-16 w-40 h-40 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-40 h-40 bg-amber-400/20 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="relative flex items-center justify-between gap-2 border-b border-white/15 pb-2 sm:pb-3 card-3d-depth">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-200 shrink-0">আপনার প্যাকেজ:</span>
+                    <span id="calc-pkg-name" class="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 text-navy-950 text-[10px] sm:text-xs font-extrabold text-right leading-tight shadow-md">—</span>
                 </div>
 
-                <div class="space-y-2 sm:space-y-4">
-                    <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-slate-200 flex sm:block items-center justify-between gap-2">
-                        <p class="text-[11px] sm:text-xs font-semibold text-slate-500">প্রতি মাসে লাভ পাবেন</p>
-                        <p id="calc-monthly-roi" class="text-base sm:text-3xl font-extrabold text-emerald-600 sm:mt-1">—</p>
+                <div class="relative space-y-2 sm:space-y-4 card-3d-depth">
+                    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-emerald-300/40 shadow-[0_6px_0_rgba(4,120,87,0.45),0_12px_22px_rgba(16,185,129,0.28)] flex sm:block items-center justify-between gap-2">
+                        <p class="text-[11px] sm:text-xs font-bold text-emerald-50">প্রতি মাসে লাভ পাবেন</p>
+                        <p id="calc-monthly-roi" class="text-base sm:text-3xl font-extrabold text-white sm:mt-1 drop-shadow-sm">—</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2 sm:gap-4">
-                        <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-slate-200">
-                            <p class="text-[10px] sm:text-xs font-semibold text-slate-500"><span id="calc-months-label">৬</span> মাসে মোট লাভ</p>
-                            <p id="calc-total-roi" class="text-xs sm:text-xl font-extrabold text-navy-900 mt-0.5 sm:mt-1 leading-tight">—</p>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-white/20 shadow-inner">
+                            <p class="text-[10px] sm:text-xs font-semibold text-sky-200"><span id="calc-months-label">৬</span> মাসে মোট লাভ</p>
+                            <p id="calc-total-roi" class="text-xs sm:text-xl font-extrabold text-amber-300 mt-0.5 sm:mt-1 leading-tight">—</p>
                         </div>
-                        <div class="bg-emerald-600 text-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4">
-                            <p class="text-[10px] sm:text-xs text-emerald-100 font-semibold">মোট ফেরত (মূলধন+লাভ)</p>
+                        <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-navy-950 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-white/40 shadow-[0_5px_0_rgba(180,83,9,0.5)]">
+                            <p class="text-[10px] sm:text-xs text-navy-950/80 font-extrabold">মোট ফেরত (মূলধন+লাভ)</p>
                             <p id="calc-grand-total" class="text-xs sm:text-xl font-extrabold mt-0.5 sm:mt-1 leading-tight">—</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-1.5 sm:gap-2.5">
+                <div class="relative grid grid-cols-1 gap-1.5 sm:gap-2.5 card-3d-depth">
                     <button type="button" data-voice-btn="calculator" onclick="playCalculatorVoice()"
-                            class="w-full py-2 sm:py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2">
+                            class="w-full py-2 sm:py-3 rounded-xl bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 hover:brightness-105 text-navy-950 font-extrabold text-xs sm:text-sm shadow-[0_4px_0_#b45309] active:translate-y-0.5 active:shadow-none transition-all flex items-center justify-center gap-1.5 sm:gap-2">
                         <span>🔊</span>
                         <span class="voice-label">এই লাভের হিসাব ভয়েসে শুনুন</span>
                     </button>
                     @if($waNumber)
                         <a href="{{ $waUrl }}" target="_blank" rel="noopener"
-                           class="block w-full text-center py-2.5 sm:py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow transition-colors">
+                           class="block w-full text-center py-2.5 sm:py-3.5 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:brightness-105 text-white font-extrabold text-xs sm:text-sm shadow-[0_4px_0_#047857] active:translate-y-0.5 active:shadow-none transition-all">
                             WhatsApp এ এই প্ল্যান নিয়ে কথা বলুন
                         </a>
                     @endif
@@ -915,7 +926,7 @@
             btn.classList.toggle('bg-navy-900', isSelected);
             btn.classList.toggle('text-white', isSelected);
             btn.classList.toggle('border-navy-900', isSelected);
-            btn.classList.toggle('bg-slate-50', !isSelected);
+            btn.classList.toggle('bg-white', !isSelected);
             btn.classList.toggle('text-slate-700', !isSelected);
             btn.classList.toggle('border-slate-200', !isSelected);
         });
