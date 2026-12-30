@@ -14,6 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
+
+        $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
+            return $request->is('admin') || $request->is('admin/*')
+                ? route('admin.login')
+                : route('investor.login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

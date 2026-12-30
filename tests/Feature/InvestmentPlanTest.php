@@ -38,6 +38,9 @@ class InvestmentPlanTest extends TestCase
         $response->assertSee('Sales Officer');
         $response->assertSee('PSP Agro');
         $response->assertSee('https://wa.me/8801700000000');
+
+        // Unauthenticated guests hitting investor dashboard redirect cleanly to investor login
+        $this->get('/investor/dashboard')->assertRedirect('/investor/login');
     }
 
     public function test_contact_page_stores_message_and_attachment(): void
