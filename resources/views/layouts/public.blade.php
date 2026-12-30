@@ -138,37 +138,6 @@
             }
         }
 
-        /* Floating Swipe Hand Animation Over Card */
-        @keyframes cardSwipeOverlay {
-            0% { transform: translateX(36px) rotate(10deg); opacity: 0; }
-            20% { opacity: 0.95; }
-            75% { opacity: 0.95; }
-            100% { transform: translateX(-36px) rotate(-10deg); opacity: 0; }
-        }
-        .swipe-card-overlay {
-            position: absolute;
-            top: 44%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 30;
-            pointer-events: none;
-            transition: opacity 0.4s ease;
-        }
-        .swipe-card-overlay .swipe-ghost-hand {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 14px;
-            border-radius: 999px;
-            background: rgba(11, 29, 58, 0.82);
-            color: #fbbf24;
-            font-size: 12px;
-            font-weight: 800;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-            animation: cardSwipeOverlay 2.4s ease-in-out infinite;
-            backdrop-filter: blur(4px);
-        }
-
         /* Tiny Card Preview Strip Below Mobile Sliders */
         .mini-preview-strip {
             display: flex;

@@ -1500,29 +1500,6 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
             updateDots(idx);
         }
 
-        // Inject subtle animated swipe gesture overlay over the slider on mobile
-        let swipeOverlay = null;
-        if (window.innerWidth < 768) {
-            const wrap = slider.parentElement;
-            if (wrap) {
-                if (getComputedStyle(wrap).position === 'static') {
-                    wrap.style.position = 'relative';
-                }
-                swipeOverlay = document.createElement('div');
-                swipeOverlay.className = 'swipe-card-overlay md:hidden';
-                swipeOverlay.innerHTML = '<div class="swipe-ghost-hand"><span>&larr;</span><span>👆 সোয়াইপ</span><span>&rarr;</span></div>';
-                wrap.appendChild(swipeOverlay);
-            }
-        }
-
-        function hideSwipeOverlay() {
-            if (swipeOverlay) {
-                swipeOverlay.style.opacity = '0';
-                setTimeout(() => swipeOverlay?.remove(), 400);
-                swipeOverlay = null;
-            }
-        }
-
         function stopAutoSlide() {
             if (autoTimer) {
                 clearInterval(autoTimer);
@@ -1564,7 +1541,6 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
             chip.innerHTML = `<span class="block text-[9px] font-extrabold uppercase opacity-75">কার্ড ${i + 1}/${cards.length}</span>`
                 + `<span class="block text-[11px] font-extrabold leading-tight truncate mt-0.5">${label}</span>`;
             chip.addEventListener('click', () => {
-                hideSwipeOverlay();
                 stopAutoSlide();
                 slideToCard(i);
                 startAutoSlide(10000);
@@ -1590,7 +1566,6 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
         // Pause immediately when user touches/holds, stay paused for 10s after release
         const onHoldStart = () => {
             isTouching = true;
-            hideSwipeOverlay();
             stopAutoSlide();
         };
         const onHoldEnd = () => {
