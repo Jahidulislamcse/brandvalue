@@ -1,17 +1,17 @@
 @extends('layouts.admin')
 
 @section('title', 'Package Requests')
-@section('heading', 'Investor Package Requests, Bank/Mobile Info & Payment Receipts')
+@section('heading', 'Investor Package Requests')
 
 @section('content')
 <!-- Interactive Filter & Search Toolbar -->
-<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
     <div class="flex flex-wrap gap-1.5">
         @foreach([
             'all' => 'All',
-            'pending' => 'Pending',
-            'awaiting_payment' => 'Awaiting Payment',
-            'payment_submitted' => 'Proof Submitted',
+            'pending' => 'New Requests',
+            'awaiting_payment' => 'Waiting Payment',
+            'payment_submitted' => 'Check Proof',
             'approved' => 'Approved',
             'rejected' => 'Rejected',
         ] as $fKey => $fLabel)
@@ -22,13 +22,15 @@
         @endforeach
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5">
-        <span class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl whitespace-nowrap">
-            {{ $pendingCount }} Need Action
-        </span>
+    <div class="flex flex-wrap items-center gap-2">
+        @if($pendingCount > 0)
+            <span class="text-xs font-extrabold text-amber-800 bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-xl whitespace-nowrap">
+                {{ $pendingCount }} Need Action
+            </span>
+        @endif
         <input id="admin-req-search" type="search" oninput="applyAdminReqFilters()"
                placeholder="Search name, phone, NID, TrxID..."
-               class="w-full sm:w-60 px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:border-[#0b1d3a] outline-none">
+               class="w-full sm:w-56 px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:border-[#0b1d3a] outline-none">
         @if($requests->count() > 1)
             <button type="button" onclick="toggleAllAdminRequests(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Expand All</button>
             <button type="button" onclick="toggleAllAdminRequests(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Collapse All</button>
@@ -44,11 +46,20 @@
             $statusBadge = [
                 'pending' => 'bg-slate-100 text-slate-700',
                 'contacted' => 'bg-sky-100 text-sky-800',
-                'awaiting_payment' => 'bg-amber-100 text-amber-800 ring-1 ring-amber-300',
+                'awaiting_payment' => 'bg-amber-100 text-amber-900 ring-1 ring-amber-300',
                 'payment_submitted' => 'bg-indigo-100 text-indigo-800 ring-1 ring-indigo-300',
                 'approved' => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300',
                 'rejected' => 'bg-rose-100 text-rose-800',
             ][$req->status] ?? 'bg-slate-100 text-slate-700';
+
+            $statusLabel = [
+                'pending' => 'New Request',
+                'contacted' => 'Contacted',
+                'awaiting_payment' => 'Waiting Payment',
+                'payment_submitted' => 'Check Proof',
+                'approved' => 'Approved',
+                'rejected' => 'Rejected',
+            ][$req->status] ?? str_replace('_', ' ', $req->status);
 
             $stepNum = match($req->status) {
                 'pending' => 1,
@@ -64,6 +75,15 @@
                 ->filter()
                 ->values();
 
+            $typeBadgeMap = [
+                'bkash' => 'bg-pink-600 text-white',
+                'nagad' => 'bg-orange-600 text-white',
+                'rocket' => 'bg-purple-600 text-white',
+                'bank' => 'bg-sky-700 text-white',
+                'cash' => 'bg-emerald-700 text-white',
+                'other' => 'bg-slate-700 text-white',
+            ];
+
             $searchBlob = strtolower(implode(' ', array_filter([
                 $req->user->name ?? '',
                 $req->user->phone ?? '',
@@ -76,13 +96,14 @@
         @endphp
 
         <div data-status="{{ $req->status }}" data-search="{{ $searchBlob }}"
-             class="admin-req-card bg-white rounded-2xl border border-slate-200 hover:border-slate-300 shadow-sm transition-all overflow-hidden">
+             class="admin-req-card bg-white rounded-2xl border {{ $req->status === 'payment_submitted' ? 'border-indigo-300 ring-1 ring-indigo-100' : ($req->status === 'pending' ? 'border-amber-300' : 'border-slate-200') }} shadow-sm overflow-hidden transition-all">
+
             <!-- Compact List Row Header (Click to Expand) -->
             <div onclick="toggleAdminRequest({{ $req->id }})"
                  class="px-5 py-4 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 transition-colors">
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase {{ $statusBadge }}">{{ str_replace('_', ' ', $req->status) }}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase {{ $statusBadge }}">{{ $statusLabel }}</span>
                         <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">{{ $req->user->name ?? 'Member' }}</h3>
                         <span class="text-xs text-slate-500 font-semibold">&bull; {{ $req->package->name ?? 'N/A' }}</span>
                         @if($req->receipt_number)
@@ -96,7 +117,7 @@
                     </p>
                 </div>
 
-                <div class="flex items-center gap-2.5 shrink-0">
+                <div class="flex items-center gap-2 shrink-0">
                     <div class="text-right mr-1">
                         <p class="text-sm sm:text-base font-extrabold text-emerald-700">৳{{ number_format($req->amount, 2) }}</p>
                         @if($stepNum > 0)
@@ -116,30 +137,12 @@
                 </div>
             </div>
 
-            <!-- Expandable Full Details & Controls -->
-            <div id="admin-req-body-{{ $req->id }}" class="admin-req-body hidden px-5 pb-6 pt-4 border-t border-slate-100 space-y-5 bg-white">
-                <!-- Quick Action Links -->
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        @if($req->user->nid_image_path)
-                            <button type="button" onclick="openImageModal('{{ route('media.show', $req->user->nid_image_path) }}', 'NID — {{ addslashes($req->user->name ?? '') }}')"
-                                    class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">
-                                View NID Photo
-                            </button>
-                        @endif
-                        @if($req->status === 'approved' && $req->receipt_number)
-                            <a href="{{ route('receipt.show', $req) }}" target="_blank"
-                               class="px-3.5 py-1.5 rounded-xl bg-[#0b1d3a] hover:bg-[#102a4e] text-white text-xs font-bold">
-                                📄 Formal Receipt ({{ $req->receipt_number }})
-                            </a>
-                        @endif
-                    </div>
-                </div>
-
-                <!-- Step Progress Bar -->
+            <!-- Clean, Status-Driven Expandable Body -->
+            <div id="admin-req-body-{{ $req->id }}" class="admin-req-body hidden px-5 pb-5 pt-4 border-t border-slate-100 space-y-4 bg-white">
+                <!-- Progress Bar -->
                 @if($stepNum > 0)
                     <div class="grid grid-cols-4 gap-2 text-[11px] font-bold text-center">
-                        @foreach([1 => '1. Requested', 2 => '2. Payment Info Sent', 3 => '3. Proof Submitted', 4 => '4. Approved'] as $n => $lbl)
+                        @foreach([1 => '1. Requested', 2 => '2. Payment Sent', 3 => '3. Proof Submitted', 4 => '4. Approved'] as $n => $lbl)
                             <div class="space-y-1">
                                 <div class="h-1.5 rounded-full {{ $stepNum >= $n ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
                                 <span class="block {{ $stepNum >= $n ? 'text-emerald-700' : 'text-slate-400' }}">{{ $lbl }}</span>
@@ -148,190 +151,230 @@
                     </div>
                 @endif
 
-                @if($req->member_note)
-                    <div class="p-3 rounded-xl bg-slate-50 text-xs text-slate-700">
-                        <span class="font-bold">Member Note:</span> {{ $req->member_note }}
+                <!-- Member Info Strip -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-xl px-4 py-2.5 text-xs border border-slate-100">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700">
+                        <span><strong>Package:</strong> {{ $req->package->name ?? 'N/A' }}</span>
+                        <span><strong>Amount:</strong> ৳{{ number_format($req->amount, 2) }}</span>
+                        @if($req->member_note)
+                            <span><strong>Note:</strong> {{ $req->member_note }}</span>
+                        @endif
                     </div>
-                @endif
-
-                <!-- Currently Sent Payment Methods as Separate Cards -->
-                @if($sentCards->isNotEmpty())
-                    <div class="space-y-2">
-                        <p class="text-[11px] font-bold uppercase text-slate-500">Currently Sent Payment Method Cards:</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                            @foreach($sentCards as $sc)
-                                @php
-                                    $scBadge = [
-                                        'bkash' => 'bg-pink-600 text-white',
-                                        'nagad' => 'bg-orange-600 text-white',
-                                        'rocket' => 'bg-purple-600 text-white',
-                                        'bank' => 'bg-sky-700 text-white',
-                                        'cash' => 'bg-emerald-700 text-white',
-                                        'other' => 'bg-slate-700 text-white',
-                                    ][$sc->type] ?? 'bg-slate-700 text-white';
-                                @endphp
-                                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
-                                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase {{ $scBadge }}">{{ $sc->type }}</span>
-                                    <p class="text-xs font-extrabold text-slate-900">{{ $sc->name }}</p>
-                                    <p class="text-[11px] text-slate-600 whitespace-pre-line">{{ $sc->details }}</p>
-                                </div>
-                            @endforeach
-                        </div>
+                    <div class="flex flex-wrap gap-2">
+                        @if($req->user->nid_image_path)
+                            <button type="button" onclick="openImageModal('{{ route('media.show', $req->user->nid_image_path) }}', 'NID — {{ addslashes($req->user->name ?? '') }}')"
+                                    class="px-3 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-bold hover:bg-indigo-50">
+                                NID Photo
+                            </button>
+                        @endif
+                        @if($req->member_payment_proof_path)
+                            <button type="button" onclick="openImageModal('{{ route('media.show', $req->member_payment_proof_path) }}', 'Payment Proof — {{ addslashes($req->user->name ?? '') }}')"
+                                    class="px-3 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 font-bold hover:bg-emerald-50">
+                                Payment Proof
+                            </button>
+                        @endif
                     </div>
-                @endif
-
-                <!-- Step 1: Multi-Select Saved Payment Methods & Manual Fallback -->
-                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="text-xs font-extrabold text-amber-900 uppercase">
-                            1. Send Bank / Mobile Banking Methods as Separate Cards
-                        </label>
-                        <a href="{{ route('admin.payment-options.index') }}" class="text-[11px] font-bold text-indigo-700 hover:underline">
-                            + Manage Saved Payment Options
-                        </a>
-                    </div>
-
-                    @if(isset($paymentOptions) && $paymentOptions->isNotEmpty())
-                        <form action="{{ route('admin.requests.payment-info', $req) }}" method="POST" class="space-y-2.5 pb-3 border-b border-amber-200/80">
-                            @csrf
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                                @foreach($paymentOptions as $opt)
-                                    @php
-                                        $isChecked = in_array((int) $opt->id, $alreadySentIds, true);
-                                        $optTypeBadge = [
-                                            'bkash' => 'bg-pink-100 text-pink-800',
-                                            'nagad' => 'bg-orange-100 text-orange-800',
-                                            'rocket' => 'bg-purple-100 text-purple-800',
-                                            'bank' => 'bg-sky-100 text-sky-800',
-                                            'cash' => 'bg-emerald-100 text-emerald-800',
-                                            'other' => 'bg-slate-200 text-slate-700',
-                                        ][$opt->type] ?? 'bg-slate-200 text-slate-700';
-                                    @endphp
-                                    <label title="{{ $opt->details }}"
-                                           class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-amber-300 hover:border-[#0b1d3a] cursor-pointer select-none shadow-sm transition-colors">
-                                        <input type="checkbox" name="payment_option_ids[]" value="{{ $opt->id }}"
-                                               {{ $isChecked ? 'checked' : '' }}
-                                               class="mt-0.5 rounded border-slate-300 text-[#0b1d3a] focus:ring-[#0b1d3a]">
-                                        <div class="min-w-0">
-                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase {{ $optTypeBadge }}">{{ $opt->type }}</span>
-                                            <p class="text-xs font-extrabold text-slate-900 mt-0.5 truncate">{{ $opt->name }}</p>
-                                            <p class="text-[10px] text-slate-500 truncate">{{ $opt->details }}</p>
-                                        </div>
-                                    </label>
-                                @endforeach
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-2">
-                                <button type="submit"
-                                        class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-colors">
-                                    ✓ Send Selected Option(s)
-                                </button>
-                                @if($paymentOptions->count() > 1)
-                                    <button type="submit" name="send_all_options" value="1"
-                                            class="px-4 py-1.5 rounded-xl bg-[#0b1d3a] hover:bg-[#102a4e] text-amber-400 text-xs font-extrabold shadow-sm transition-colors">
-                                        Send All Options ({{ $paymentOptions->count() }})
-                                    </button>
-                                @endif
-                            </div>
-                        </form>
-                    @else
-                        <p class="text-[11px] text-amber-800">
-                            Tip: <a href="{{ route('admin.payment-options.index') }}" class="font-bold underline">Create saved Payment Options</a> to send one or multiple payment methods as separate cards.
-                        </p>
-                    @endif
-
-                    <form action="{{ route('admin.requests.payment-info', $req) }}" method="POST" class="space-y-2">
-                        @csrf
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] font-semibold text-slate-600">Or send custom details manually:</span>
-                            <div class="flex flex-wrap gap-1.5">
-                                <button type="button" onclick="insertTemplate('pi-input-{{ $req->id }}', 'bKash Personal/Merchant: \nReference: {{ $req->user->phone }}')"
-                                        class="px-2 py-0.5 rounded bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">+ bKash Template</button>
-                                <button type="button" onclick="insertTemplate('pi-input-{{ $req->id }}', 'Nagad Personal/Merchant: \nReference: {{ $req->user->phone }}')"
-                                        class="px-2 py-0.5 rounded bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">+ Nagad Template</button>
-                                <button type="button" onclick="insertTemplate('pi-input-{{ $req->id }}', 'Bank Name: \nBranch: \nAccount Name: \nAccount Number: ')"
-                                        class="px-2 py-0.5 rounded bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">+ Bank Template</button>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-                            <div class="lg:col-span-6">
-                                <textarea id="pi-input-{{ $req->id }}" name="payment_instructions" rows="2" required
-                                          placeholder="Enter your Bank / bKash / Nagad / Rocket account details..."
-                                          class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs">{{ $req->payment_instructions }}</textarea>
-                            </div>
-                            <div class="lg:col-span-3">
-                                <input name="admin_note" type="text" value="{{ $req->admin_note }}" placeholder="Optional note to member"
-                                       class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs">
-                            </div>
-                            <div class="lg:col-span-3">
-                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs">
-                                    Send Payment Details
-                                </button>
-                            </div>
-                        </div>
-                    </form>
                 </div>
 
-                <!-- Step 2: Member Submitted Payment Proof -->
-                @if($req->payment_method)
-                    <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1.5 text-xs">
-                        <p class="font-extrabold text-indigo-900 uppercase">2. Member Payment Confirmation Submitted</p>
-                        <div class="flex flex-wrap gap-x-6 gap-y-1 text-slate-800">
-                            <span><strong>Method:</strong> {{ $req->payment_method }}</span>
+                {{-- ================= STATUS: APPROVED ================= --}}
+                @if($req->status === 'approved')
+                    <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1 text-xs">
+                            <p class="text-sm font-extrabold text-emerald-900">✓ Completed — Payment Approved &amp; Official Receipt Issued</p>
+                            <div class="flex flex-wrap gap-x-5 gap-y-1 text-emerald-900/80">
+                                @if($req->receipt_number)
+                                    <span><strong>Receipt:</strong> <span class="font-mono">{{ $req->receipt_number }}</span></span>
+                                @endif
+                                @if($req->payment_method)
+                                    <span><strong>Method:</strong> {{ $req->payment_method }}</span>
+                                @endif
+                                @if($req->member_transaction_id)
+                                    <span><strong>TrxID:</strong> {{ $req->member_transaction_id }}</span>
+                                @endif
+                                @if($req->approved_at)
+                                    <span><strong>Approved:</strong> {{ $req->approved_at->format('d M Y, h:i A') }}</span>
+                                @endif
+                            </div>
+                            @if($req->admin_note)
+                                <p class="text-slate-600 pt-0.5"><strong>Admin Note:</strong> {{ $req->admin_note }}</p>
+                            @endif
+                        </div>
+
+                        @if($req->receipt_number)
+                            <a href="{{ route('receipt.show', $req) }}" target="_blank"
+                               class="shrink-0 px-5 py-2.5 rounded-xl bg-[#0b1d3a] hover:bg-[#102a4e] text-white text-xs font-extrabold shadow text-center">
+                                📄 View / Print Receipt
+                            </a>
+                        @endif
+                    </div>
+
+                    <details class="text-xs">
+                        <summary class="cursor-pointer font-semibold text-slate-500 hover:text-slate-800 select-none">
+                            Need to update signed receipt or note?
+                        </summary>
+                        <form action="{{ route('admin.requests.approve', $req) }}" method="POST" enctype="multipart/form-data"
+                              class="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            @csrf
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Replace Signed Receipt (optional)</label>
+                                <input name="payment_receipt" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="w-full text-xs text-slate-600">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Admin Note</label>
+                                <input name="admin_note" type="text" value="{{ $req->admin_note }}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                            </div>
+                            <button type="submit" class="py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                                Save Update
+                            </button>
+                        </form>
+                    </details>
+
+                {{-- ================= STATUS: PAYMENT SUBMITTED (CHECK PROOF) ================= --}}
+                @elseif($req->status === 'payment_submitted')
+                    <div class="rounded-2xl bg-indigo-50 border-2 border-indigo-200 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-xs font-extrabold text-indigo-950 uppercase">Next Action: Verify Member Payment Proof</p>
+                            @if($req->member_payment_proof_path)
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="openImageModal('{{ route('media.show', $req->member_payment_proof_path) }}', 'Payment Proof — {{ addslashes($req->user->name ?? '') }}')"
+                                            class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                                        Preview Proof
+                                    </button>
+                                    <a href="{{ route('media.show', $req->member_payment_proof_path) }}" target="_blank"
+                                       class="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-700 text-xs font-bold">
+                                        Open ↗
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-800 bg-white rounded-xl p-3 border border-indigo-100">
+                            <span><strong>Method:</strong> {{ $req->payment_method ?? 'N/A' }}</span>
                             @if($req->member_payment_number)
-                                <span><strong>Account / Mobile No:</strong> {{ $req->member_payment_number }}</span>
+                                <span><strong>Account/No:</strong> {{ $req->member_payment_number }}</span>
                             @endif
                             @if($req->member_transaction_id)
-                                <span><strong>Trx ID:</strong> {{ $req->member_transaction_id }}</span>
+                                <span><strong>TrxID:</strong> {{ $req->member_transaction_id }}</span>
                             @endif
                             @if($req->payment_submitted_at)
                                 <span><strong>Submitted:</strong> {{ $req->payment_submitted_at->format('d M Y, h:i A') }}</span>
                             @endif
                         </div>
-                        @if($req->member_payment_proof_path)
-                            <div class="pt-1 flex flex-wrap gap-2">
-                                <button type="button" onclick="openImageModal('{{ route('media.show', $req->member_payment_proof_path) }}', 'Payment Proof — {{ addslashes($req->user->name ?? '') }}')"
-                                        class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
-                                    Preview Proof
+
+                        <form action="{{ route('admin.requests.approve', $req) }}" method="POST" enctype="multipart/form-data" class="space-y-3">
+                            @csrf
+                            <details class="text-xs">
+                                <summary class="cursor-pointer font-semibold text-indigo-800 hover:underline select-none">
+                                    Optional: Add verification note or attach signed receipt file
+                                </summary>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 bg-white p-3 rounded-xl border border-indigo-100">
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Verification Note</label>
+                                        <input name="admin_note" type="text" value="{{ $req->admin_note }}" placeholder="Payment verified"
+                                               class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Signed Receipt File (optional)</label>
+                                        <input name="payment_receipt" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="w-full text-xs text-slate-600">
+                                    </div>
+                                </div>
+                            </details>
+
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">
+                                    ✓ Confirm Payment &amp; Issue Receipt
                                 </button>
-                                <a href="{{ route('media.show', $req->member_payment_proof_path) }}" target="_blank"
-                                   class="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-700 font-bold">
-                                    Open File ↗
-                                </a>
+                                <button type="submit" formaction="{{ route('admin.requests.reject', $req) }}" name="_method" value="PATCH"
+                                        onclick="return confirm('Reject this request?')"
+                                        class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">
+                                    Reject Request
+                                </button>
                             </div>
+                        </form>
+                    </div>
+
+                {{-- ================= STATUS: AWAITING PAYMENT ================= --}}
+                @elseif($req->status === 'awaiting_payment')
+                    <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-xs font-extrabold text-amber-950 uppercase">Waiting for Member to Pay &amp; Upload Receipt</p>
+                            <a href="{{ route('admin.payment-options.index') }}" class="text-[11px] font-bold text-indigo-700 hover:underline">Manage Payment Options</a>
+                        </div>
+
+                        @if($sentCards->isNotEmpty())
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                @foreach($sentCards as $sc)
+                                    <div class="rounded-xl border border-amber-200 bg-white p-3 space-y-0.5">
+                                        <span class="inline-block px-2 py-0.5 rounded text-[9px] font-extrabold uppercase {{ $typeBadgeMap[$sc->type] ?? 'bg-slate-700 text-white' }}">{{ $sc->type }}</span>
+                                        <p class="text-xs font-extrabold text-slate-900">{{ $sc->name }}</p>
+                                        <p class="text-[11px] text-slate-600 whitespace-pre-line">{{ $sc->details }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @elseif($req->payment_instructions)
+                            <div class="rounded-xl border border-amber-200 bg-white p-3 text-xs text-slate-700 whitespace-pre-line">{{ $req->payment_instructions }}</div>
                         @endif
+
+                        <details class="text-xs">
+                            <summary class="cursor-pointer font-bold text-amber-900 hover:underline select-none">
+                                Change or resend payment options
+                            </summary>
+                            <div class="mt-3 space-y-3">
+                                @include('admin.partials.send-payment-methods', ['req' => $req, 'paymentOptions' => $paymentOptions, 'alreadySentIds' => $alreadySentIds, 'typeBadgeMap' => $typeBadgeMap])
+                            </div>
+                        </details>
+
+                        <div class="flex justify-end pt-1">
+                            <form action="{{ route('admin.requests.reject', $req) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" onclick="return confirm('Reject this request?')"
+                                        class="px-3.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">
+                                    Reject Request
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                {{-- ================= STATUS: REJECTED ================= --}}
+                @elseif($req->status === 'rejected')
+                    <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 space-y-2 text-xs">
+                        <p class="text-sm font-extrabold text-rose-900">✗ Request Rejected</p>
+                        @if($req->admin_note)
+                            <p class="text-rose-800"><strong>Note:</strong> {{ $req->admin_note }}</p>
+                        @endif
+                        <details>
+                            <summary class="cursor-pointer font-bold text-slate-700 hover:underline select-none">Re-open by sending payment options</summary>
+                            <div class="mt-3">
+                                @include('admin.partials.send-payment-methods', ['req' => $req, 'paymentOptions' => $paymentOptions, 'alreadySentIds' => $alreadySentIds, 'typeBadgeMap' => $typeBadgeMap])
+                            </div>
+                        </details>
+                    </div>
+
+                {{-- ================= STATUS: PENDING / CONTACTED (NEXT: SEND PAYMENT OPTIONS) ================= --}}
+                @else
+                    <div class="rounded-2xl bg-amber-50/80 border-2 border-amber-200 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-xs font-extrabold text-amber-950 uppercase">Next Action: Choose Payment Method(s) to Send</p>
+                            <a href="{{ route('admin.payment-options.index') }}" class="text-[11px] font-bold text-indigo-700 hover:underline">
+                                + Manage Saved Options
+                            </a>
+                        </div>
+
+                        @include('admin.partials.send-payment-methods', ['req' => $req, 'paymentOptions' => $paymentOptions, 'alreadySentIds' => $alreadySentIds, 'typeBadgeMap' => $typeBadgeMap])
+
+                        <div class="flex justify-end pt-1">
+                            <form action="{{ route('admin.requests.reject', $req) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" onclick="return confirm('Reject this request?')"
+                                        class="px-3.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">
+                                    Reject Request
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 @endif
-
-                <!-- Step 3: Admin Confirm Payment Received & Issue Formal Receipt -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <form action="{{ route('admin.requests.approve', $req) }}" method="POST" enctype="multipart/form-data"
-                          class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end bg-emerald-50/60 p-4 rounded-xl border border-emerald-200">
-                        @csrf
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Optional Signed Receipt File (Image/PDF)</label>
-                            <input name="payment_receipt" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                   class="w-full text-xs text-slate-600">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Verification / Receipt Note</label>
-                            <input name="admin_note" type="text" value="{{ $req->admin_note }}" placeholder="Payment received & verified"
-                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
-                        </div>
-                        <button type="submit" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
-                            ✓ Confirm Payment &amp; Issue Formal Receipt
-                        </button>
-                    </form>
-
-                    <form action="{{ route('admin.requests.reject', $req) }}" method="POST" class="lg:col-span-3 flex items-end">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" onclick="return confirm('Reject this request?')"
-                                class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">
-                            Reject Request
-                        </button>
-                    </form>
-                </div>
             </div>
         </div>
     @empty
