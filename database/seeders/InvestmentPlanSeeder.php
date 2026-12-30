@@ -71,10 +71,20 @@ class InvestmentPlanSeeder extends Seeder
             ['key' => 'adibarta_base_url', 'value' => 'https://voice.adibarta.com/api/v1', 'group' => 'sms', 'label' => 'Adi Barta SMS API Base URL', 'type' => 'text'],
             ['key' => 'adibarta_api_key', 'value' => 'adb_4573bbf3171f0a329548b8c9be5d6413352540a6a1478790', 'group' => 'sms', 'label' => 'Adi Barta SMS API Key', 'type' => 'text'],
             ['key' => 'adibarta_gateway_id', 'value' => '22', 'group' => 'sms', 'label' => 'Adi Barta Gateway ID (Sender: 8809643214620)', 'type' => 'text'],
+            ['key' => 'admin_notification_phone', 'value' => null, 'group' => 'sms', 'label' => 'Notification SMS Number (Admin phone for new package request alerts)', 'type' => 'text'],
         ];
 
         foreach ($settings as $setting) {
-            SiteSetting::updateOrCreate(['key' => $setting['key']], $setting);
+            $existing = SiteSetting::where('key', $setting['key'])->first();
+            if ($existing) {
+                $existing->update([
+                    'group' => $setting['group'],
+                    'label' => $setting['label'],
+                    'type' => $setting['type'],
+                ]);
+            } else {
+                SiteSetting::create($setting);
+            }
         }
         SiteSetting::clearCache();
 

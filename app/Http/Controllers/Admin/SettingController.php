@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Services\AdibartaSmsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -29,6 +30,10 @@ class SettingController extends Controller
         foreach ($data as $key => $value) {
             if ($key === 'whatsapp_number' && $value !== null) {
                 $value = preg_replace('/\D+/', '', (string) $value);
+            }
+            if ($key === 'admin_notification_phone' && $value !== null && trim((string) $value) !== '') {
+                $normalized = AdibartaSmsService::normalizeBangladeshiPhone((string) $value);
+                $value = $normalized ?: preg_replace('/\D+/', '', (string) $value);
             }
 
             SiteSetting::where('key', $key)->update([

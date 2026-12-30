@@ -619,4 +619,53 @@ class InvestmentPlanTest extends TestCase
             ->assertSee('BV-ADMIN01')
             ->assertSee($memberA->referral_code);
     }
+
+    public function test_admin_notification_sms_is_sent_on_new_member_package_request(): void
+    {
+        Http::fake([
+            'https://voice.adibarta.com/api/v1/sms/send' => Http::response([
+                'status' => 'success',
+                'request_id' => 777,
+            ], 200),
+        ]);
+
+        $admin = User::where('email', 'admin@brandvalue.com')->first();
+
+        // Save admin notification SMS number dynamically in Settings
+        $this->actingAs($admin)->get('/admin/settings')
+            ->assertStatus(200)
+            ->assertSee('Notification SMS Number');
+
+        $this->actingAs($admin)->post('/admin/settings', [
+            'settings' => [
+                'admin_notification_phone' => '01799887766',
+            ],
+        ])->assertRedirect();
+
+        $this->assertEquals('8801799887766', SiteSetting::getValue('admin_notification_phone'));
+
+        $member = User::create([
+            'name' => 'Kamal Hossain',
+            'phone' => '8801711002233',
+            'referred_by_id' => $admin->id,
+            'password' => bcrypt('secret123'),
+            'phone_verified_at' => now(),
+            'is_admin' => false,
+            'is_active' => true,
+        ]);
+
+        $pkg = InvestmentPackage::orderBy('sort_order')->first();
+        $this->actingAs($member)->post('/investor/request-package', [
+            'investment_package_id' => $pkg->id,
+            'amount' => 25000,
+            'member_note' => 'Call morning',
+        ])->assertRedirect();
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), '/sms/send')
+                && ($request['number'] ?? '') === '8801799887766'
+                && str_contains((string) ($request['message'] ?? ''), 'Kamal Hossain')
+                && str_contains((string) ($request['message'] ?? ''), '25,000');
+        });
+    }
 }

@@ -8,6 +8,7 @@ use App\Models\PackageRequest;
 use App\Models\PaymentOption;
 use App\Models\ReferralCommission;
 use App\Models\SiteSetting;
+use App\Services\AdibartaSmsService;
 use App\Services\DailyProfitService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -158,7 +159,7 @@ class InvestorPortalController extends Controller
         ));
     }
 
-    public function requestPackage(Request $request): RedirectResponse
+    public function requestPackage(Request $request, AdibartaSmsService $sms): RedirectResponse
     {
         $validated = $request->validate([
             'investment_package_id' => ['required', 'exists:investment_packages,id'],
@@ -166,13 +167,30 @@ class InvestorPortalController extends Controller
             'member_note' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        PackageRequest::create([
+        $packageRequest = PackageRequest::create([
             'user_id' => Auth::id(),
             'investment_package_id' => $validated['investment_package_id'],
             'amount' => $validated['amount'],
             'member_note' => $validated['member_note'] ?? null,
             'status' => 'pending',
         ]);
+
+        // Notify Admin phone via SMS when configured in Site Settings
+        $adminPhoneRaw = (string) SiteSetting::getValue('admin_notification_phone', '');
+        $adminPhone = AdibartaSmsService::normalizeBangladeshiPhone($adminPhoneRaw);
+        if ($adminPhone) {
+            $packageRequest->loadMissing(['user', 'package']);
+            $brand = SiteSetting::getValue('brand_name', 'Brand Value');
+            $memberName = $packageRequest->user->name ?? 'Member';
+            $memberPhone = $packageRequest->user->phone ?? '';
+            $pkgName = $packageRequest->package->name ?? 'Package';
+            $amountFmt = number_format((float) $packageRequest->amount);
+            $note = trim((string) ($packageRequest->member_note ?? ''));
+            $notePart = $note !== '' ? " নোট: {$note}।" : '';
+
+            $alertMsg = "নতুন প্যাকেজ রিকোয়েস্ট! মেম্বার: {$memberName} ({$memberPhone}), প্যাকেজ: {$pkgName}, পরিমাণ: ৳{$amountFmt}।{$notePart} দেখুন: " . route('admin.requests.index') . " - {$brand}";
+            $sms->send($adminPhone, $alertMsg, "{$brand} New Request");
+        }
 
         return back()->with('success', 'আপনার প্যাকেজ রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন আপনার সাথে যোগাযোগ করে ব্যাংক/মোবাইল ব্যাংকিং তথ্য দেবেন।');
     }
