@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Marketing Payouts')
-@section('heading', 'Manage Marketing Payouts (Team & Referral)')
+@section('title', 'Referral Commission Tiers')
+@section('heading', 'Manage Referral Commission Tiers (One-Time & Monthly on Profit)')
 
 @section('content')
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-8">
@@ -11,8 +11,8 @@
         <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Type *</label>
             <select name="type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                <option value="team">Team Commission</option>
-                <option value="referral">Referral Commission</option>
+                <option value="team">One-Time Referral (on Investment)</option>
+                <option value="referral">Monthly Referral (on Investment Profit)</option>
             </select>
         </div>
         <div class="lg:col-span-2">
@@ -35,7 +35,7 @@
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    @foreach(['Team Commission' => $teamPayouts, 'Referral Commission' => $referralPayouts] as $groupTitle => $items)
+    @foreach(['One-Time Referral (on Investment)' => $teamPayouts, 'Monthly Referral (on Investment Profit)' => $referralPayouts] as $groupTitle => $items)
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
             <h2 class="text-lg font-bold text-slate-900">{{ $groupTitle }}</h2>
             @foreach($items as $item)

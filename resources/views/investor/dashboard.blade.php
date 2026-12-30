@@ -739,7 +739,7 @@
                     </div>
                     <h3 class="text-xl sm:text-2xl font-extrabold">আপনার রেফারেল কোড শেয়ার করে কমিশন আয় করুন</h3>
                     <p class="text-xs sm:text-sm text-slate-300">
-                        নতুন ইনভেস্টর আপনার রেফারেল কোড ছাড়া রেজিস্ট্রেশন করতে পারবেন না। তাদের প্রতিটি অনুমোদিত বিনিয়োগে আপনি স্বয়ংক্রিয়ভাবে রেফারেল ও টিম কমিশন পাবেন।
+                        নতুন ইনভেস্টর আপনার রেফারেল কোড ছাড়া রেজিস্ট্রেশন করতে পারবেন না। অনুমোদিত বিনিয়োগে মূল টাকার উপর <strong>এককালীন</strong> এবং তাদের বিনিয়োগ লাভের উপর <strong>মাসিক</strong> রেফারেল কমিশন পাবেন।
                     </p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -773,12 +773,12 @@
                             <p class="text-xl font-extrabold text-white mt-0.5">{{ $stats['direct_referrals_count'] ?? 0 }}</p>
                         </div>
                         <div class="bg-white/10 rounded-2xl p-3 border border-white/15">
-                            <p class="text-[10px] text-emerald-200 font-bold">রেফার কমিশন</p>
-                            <p class="text-sm sm:text-base font-extrabold text-emerald-300 mt-1">{{ $currency }}{{ number_format($stats['referral_comm_total'] ?? 0, 2) }}</p>
+                            <p class="text-[10px] text-amber-200 font-bold">এককালীন (বিনিয়োগ)</p>
+                            <p class="text-sm sm:text-base font-extrabold text-amber-300 mt-1">{{ $currency }}{{ number_format($stats['team_comm_total'] ?? 0, 2) }}</p>
                         </div>
                         <div class="bg-white/10 rounded-2xl p-3 border border-white/15">
-                            <p class="text-[10px] text-amber-200 font-bold">টিম কমিশন</p>
-                            <p class="text-sm sm:text-base font-extrabold text-amber-300 mt-1">{{ $currency }}{{ number_format($stats['team_comm_total'] ?? 0, 2) }}</p>
+                            <p class="text-[10px] text-emerald-200 font-bold">মাসিক (লাভের উপর)</p>
+                            <p class="text-sm sm:text-base font-extrabold text-emerald-300 mt-1">{{ $currency }}{{ number_format($stats['referral_comm_total'] ?? 0, 2) }}</p>
                         </div>
                     </div>
                     <a href="https://wa.me/?text={{ $refWaShare }}" target="_blank" rel="noopener"
@@ -846,7 +846,7 @@
                                 <tr class="hover:bg-amber-50/40">
                                     <td class="py-2.5 px-4">
                                         <span class="px-2 py-0.5 rounded font-bold text-[10px] {{ $comm->payout_type === 'referral' ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800' }}">
-                                            {{ $comm->payout_type === 'referral' ? 'Referral' : 'Team' }} L{{ $comm->level }} ({{ number_format($comm->percentage, 2) }}%)
+                                            {{ $comm->payout_type === 'referral' ? 'মাসিক লাভ' : 'এককালীন' }} L{{ $comm->level }} ({{ number_format($comm->percentage, 2) }}%)
                                         </span>
                                     </td>
                                     <td class="py-2.5 px-4">

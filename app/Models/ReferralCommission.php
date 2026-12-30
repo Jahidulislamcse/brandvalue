@@ -11,8 +11,10 @@ class ReferralCommission extends Model
         'beneficiary_id',
         'source_user_id',
         'package_request_id',
+        'daily_profit_id',
         'payout_type',
         'level',
+        'period_key',
         'percentage',
         'base_amount',
         'amount',
@@ -41,5 +43,10 @@ class ReferralCommission extends Model
     public function packageRequest(): BelongsTo
     {
         return $this->belongsTo(PackageRequest::class);
+    }
+
+    public function dailyProfit(): BelongsTo
+    {
+        return $this->belongsTo(DailyProfit::class);
     }
 }

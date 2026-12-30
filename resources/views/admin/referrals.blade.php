@@ -52,14 +52,14 @@
             <p class="text-[11px] text-slate-400 mt-0.5">{{ $stats['total_entries'] }} ledger entries</p>
         </div>
         <div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm">
-            <p class="text-xs font-semibold text-emerald-700">Referral Commissions</p>
+            <p class="text-xs font-semibold text-emerald-700">Monthly (On Profit)</p>
             <p class="text-2xl font-extrabold text-emerald-700 mt-1">{{ $currency }}{{ number_format($stats['total_referral_comm'], 2) }}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Direct &amp; generation payouts</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Ongoing commission from investment profit</p>
         </div>
         <div class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm">
-            <p class="text-xs font-semibold text-indigo-700">Team Commissions</p>
+            <p class="text-xs font-semibold text-indigo-700">One-Time (On Investment)</p>
             <p class="text-2xl font-extrabold text-indigo-700 mt-1">{{ $currency }}{{ number_format($stats['total_team_comm'], 2) }}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Layer-based team payouts</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Paid once upon package approval</p>
         </div>
         <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm">
             <p class="text-xs font-semibold text-amber-800">Referred Members</p>
@@ -143,7 +143,7 @@
                             </td>
                             <td class="py-3 px-5">
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ $comm->payout_type === 'referral' ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800' }}">
-                                    {{ $comm->payout_type === 'referral' ? 'Referral' : 'Team' }} L{{ $comm->level }}
+                                    {{ $comm->payout_type === 'referral' ? 'Monthly Profit' : 'One-Time' }} L{{ $comm->level }}
                                 </span>
                             </td>
                             <td class="py-3 px-5 text-right font-semibold text-slate-700">{{ $currency }}{{ number_format($comm->base_amount, 2) }}</td>

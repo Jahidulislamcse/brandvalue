@@ -56,7 +56,7 @@ class InvestmentPlanSeeder extends Seeder
             ['key' => 'hero_description', 'value' => 'Join our transparent entrepreneur investment ecosystem featuring monthly ROI packages, 5-layer team & referral payouts, leadership rank rewards, and live portfolio company shares.', 'group' => 'hero', 'label' => 'Hero Description', 'type' => 'textarea'],
 
             ['key' => 'packages_section_title', 'value' => '১. ইনভেস্টমেন্ট প্যাকেজ এবং মাসিক আর.ও.আই (Monthly ROI)', 'group' => 'sections', 'label' => 'Packages Section Title', 'type' => 'text'],
-            ['key' => 'payouts_section_title', 'value' => '২. মার্কেটিং পে-আউট (Marketing Payout)', 'group' => 'sections', 'label' => 'Payouts Section Title', 'type' => 'text'],
+            ['key' => 'payouts_section_title', 'value' => '২. রেফার কমিশন (Referral Commission)', 'group' => 'sections', 'label' => 'Payouts Section Title', 'type' => 'text'],
             ['key' => 'ranks_section_title', 'value' => '৩. নেতৃত্ব পদমর্যাদা, বোনাস এবং ইনসেন্টিভ (Leadership Ranks)', 'group' => 'sections', 'label' => 'Ranks Section Title', 'type' => 'text'],
             ['key' => 'companies_section_title', 'value' => 'পোর্টফোলিও কোম্পানি ও শেয়ার পারফরম্যান্স (Companies & Share Growth)', 'group' => 'sections', 'label' => 'Companies Section Title', 'type' => 'text'],
 

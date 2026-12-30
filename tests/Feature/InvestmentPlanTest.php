@@ -567,12 +567,13 @@ class InvestmentPlanTest extends TestCase
             'is_active' => true,
         ]);
 
-        // 4. Approve Member B's 100,000 Tk request -> distributes Referral + Team commissions up chain
+        // 4. Approve Member B's 100,000 Tk request -> distributes ONE-TIME Referral (left card / 'team') on investment
         $pkg = InvestmentPackage::orderBy('sort_order')->first();
         $req = PackageRequest::create([
             'user_id' => $memberB->id,
             'investment_package_id' => $pkg->id,
             'amount' => 100000,
+            'duration_months' => 6,
             'status' => 'payment_submitted',
         ]);
 
@@ -580,56 +581,73 @@ class InvestmentPlanTest extends TestCase
             'admin_note' => 'Verified',
         ])->assertRedirect();
 
-        // Seeded rates on 100,000:
-        // Level 1 (Member A): Referral 5% (5,000) + Team 5% (5,000) = 10,000
-        // Level 2 (Admin):    Referral 2% (2,000) + Team 8% (8,000) = 10,000
-        $this->assertDatabaseHas('referral_commissions', [
-            'beneficiary_id' => $memberA->id,
-            'source_user_id' => $memberB->id,
-            'payout_type' => 'referral',
-            'level' => 1,
-            'amount' => 5000.00,
-        ]);
+        // One-time on 100,000 investment:
+        // Level 1 (Member A): 5% = 5,000.00
+        // Level 2 (Admin):    8% = 8,000.00
         $this->assertDatabaseHas('referral_commissions', [
             'beneficiary_id' => $memberA->id,
             'source_user_id' => $memberB->id,
             'payout_type' => 'team',
+            'period_key' => 'onetime',
             'level' => 1,
             'amount' => 5000.00,
         ]);
         $this->assertDatabaseHas('referral_commissions', [
             'beneficiary_id' => $admin->id,
             'source_user_id' => $memberB->id,
-            'payout_type' => 'referral',
-            'level' => 2,
-            'amount' => 2000.00,
-        ]);
-        $this->assertDatabaseHas('referral_commissions', [
-            'beneficiary_id' => $admin->id,
-            'source_user_id' => $memberB->id,
             'payout_type' => 'team',
+            'period_key' => 'onetime',
             'level' => 2,
             'amount' => 8000.00,
         ]);
+        $this->assertEquals(0, \App\Models\ReferralCommission::where('payout_type', 'referral')->count());
 
-        // Idempotency check: re-running distribution creates 0 duplicate entries
+        // 5. Credit daily profit for Member B (Package 1 avg 4%/30 = 133.33)
+        // -> distributes MONTHLY-ON-PROFIT Referral (right card / 'referral') pro-rata daily
+        $this->artisan('profits:credit')->assertExitCode(0);
+        $expectedDailyProfit = round((100000 * (((float) $pkg->min_roi + (float) $pkg->max_roi) / 2)) / 100 / 30, 2);
+        $expectedL1ProfitComm = round($expectedDailyProfit * 0.05, 2);
+        $expectedL2ProfitComm = round($expectedDailyProfit * 0.02, 2);
+
+        $this->assertDatabaseHas('referral_commissions', [
+            'beneficiary_id' => $memberA->id,
+            'source_user_id' => $memberB->id,
+            'payout_type' => 'referral',
+            'level' => 1,
+            'amount' => $expectedL1ProfitComm,
+        ]);
+        $this->assertDatabaseHas('referral_commissions', [
+            'beneficiary_id' => $admin->id,
+            'source_user_id' => $memberB->id,
+            'payout_type' => 'referral',
+            'level' => 2,
+            'amount' => $expectedL2ProfitComm,
+        ]);
+
+        // Idempotency check: re-running both creates 0 duplicate entries
         $rerun = app(\App\Services\ReferralCommissionService::class)->distributeForApprovedRequest($req->fresh());
         $this->assertEquals(0, $rerun['entries_created']);
+        $this->artisan('profits:credit')->assertExitCode(0);
         $this->assertEquals(4, \App\Models\ReferralCommission::count());
 
-        // 5. Verify Member A dashboard and Admin Referrals / Members views display everything
+        // 6. Verify Welcome, Member A dashboard, and Admin Referrals / Members views display everything
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('এককালীন রেফার কমিশন')
+            ->assertSee('মাসিক রেফার কমিশন');
+
         $this->actingAs($memberA)->get('/investor/dashboard')
             ->assertStatus(200)
             ->assertSee($memberA->referral_code)
             ->assertSee('Investor B')
-            ->assertSee('10,000.00');
+            ->assertSee(number_format(5000 + $expectedL1ProfitComm, 2));
 
         $this->actingAs($admin)->get('/admin/referrals')
             ->assertStatus(200)
             ->assertSee('BV-ADMIN01')
             ->assertSee('Sponsor A')
             ->assertSee('Investor B')
-            ->assertSee('10,000.00');
+            ->assertSee(number_format(8000 + $expectedL2ProfitComm, 2));
 
         $this->actingAs($admin)->get('/admin/members')
             ->assertStatus(200)

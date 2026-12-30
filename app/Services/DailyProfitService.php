@@ -50,13 +50,16 @@ class DailyProfitService
                 continue;
             }
 
-            DailyProfit::create([
+            $dailyProfit = DailyProfit::create([
                 'user_id' => $req->user_id,
                 'package_request_id' => $req->id,
                 'profit_date' => $targetDate,
                 'daily_rate' => $dailyRate,
                 'amount' => $dailyAmount,
             ]);
+
+            // Distribute monthly-on-profit referral commissions (pro-rata daily share) up the referral chain
+            app(ReferralCommissionService::class)->distributeForDailyProfit($dailyProfit);
 
             $creditedCount++;
             $totalAmount += $dailyAmount;

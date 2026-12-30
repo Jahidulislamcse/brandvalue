@@ -495,23 +495,30 @@
     </div>
 </section>
 
-<!-- Section 2: Clean Marketing Payouts with Live Simulator -->
+<!-- Section 2: Unified Referral Commission (One-Time on Investment & Monthly on Investment Profit) -->
 <section id="payouts" class="max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-16">
+    @php
+        $initSales = 100000;
+        $initPkg = $packages->first(fn ($p) => $initSales >= (float) $p->min_amount && ($p->max_amount === null || $initSales <= (float) $p->max_amount))
+            ?? $packages->last();
+        $initAvgRoi = $initPkg ? (((float) $initPkg->min_roi + (float) ($initPkg->max_roi ?: $initPkg->min_roi)) / 2) : 6;
+        $initMonthlyProfit = round(($initSales * $initAvgRoi) / 100);
+    @endphp
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-4 sm:mb-8">
         <div>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">
-                {{ $settings['payouts_section_title'] ?? '২. মার্কেটিং পে-আউট (Marketing Payout)' }}
+                {{ $settings['payouts_section_title'] ?? '২. রেফার কমিশন (Referral Commission)' }}
             </h2>
-            <p class="text-sm sm:text-base text-slate-600 mt-1">টিম ও রেফারেল থেকে ৫ লেয়ার পর্যন্ত কমিশন আয় করুন।</p>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">বাম পাশে বিনিয়োগের উপর <strong>এককালীন</strong> রেফার কমিশন এবং ডান পাশে বিনিয়োগ লাভের উপর <strong>মাসিক</strong> রেফার কমিশন।</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <button type="button" data-voice-btn="payout-all" onclick="playPayoutVoice('all')"
                     class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-2 shrink-0">
                 <span>🔊</span>
-                <span class="voice-label">কমিশন ভয়েসে শুনুন</span>
+                <span class="voice-label">রেফার কমিশন ভয়েসে শুনুন</span>
             </button>
             <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-sm">
-                <label for="comm-amount" class="text-xs sm:text-sm font-bold text-slate-700">উদাহরণ সেলস ({{ $currency }}):</label>
+                <label for="comm-amount" class="text-xs sm:text-sm font-bold text-slate-700">উদাহরণ বিনিয়োগ ({{ $currency }}):</label>
                 <input id="comm-amount" type="number" min="1000" step="5000" value="100000"
                        class="w-28 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-sm font-extrabold text-navy-900 outline-none focus:border-navy-900">
             </div>
@@ -522,7 +529,7 @@
         <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] font-extrabold shadow-sm">
             <span class="swipe-arrow-l">&larr;</span>
             <span class="swipe-hand">👆</span>
-            <span>টিম ও রেফার কমিশন কার্ড সোয়াইপ করুন</span>
+            <span>এককালীন ও মাসিক রেফার কমিশন সোয়াইপ করুন</span>
             <span class="swipe-arrow-r">&rarr;</span>
         </span>
     </div>
@@ -531,24 +538,27 @@
             <div class="card-3d-glare"></div>
             <div class="bg-gradient-to-r from-navy-900 to-indigo-800 text-white px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-2">
                 <div>
-                    <span class="text-[10px] text-amber-300 font-extrabold uppercase tracking-wider">কমিশন কার্ড ১ / ২</span>
-                    <h3 class="font-bold text-sm sm:text-lg">টিম কমিশন (Team Commission)</h3>
+                    <span class="text-[10px] text-amber-300 font-extrabold uppercase tracking-wider">রেফার কমিশন ১ / ২ &bull; এককালীন</span>
+                    <h3 class="font-bold text-sm sm:text-lg">এককালীন রেফার কমিশন (On Investment)</h3>
                 </div>
                 <span class="text-[11px] sm:text-xs bg-amber-400 text-navy-950 font-extrabold px-2.5 py-0.5 sm:py-1 rounded-full shrink-0">মোট {{ $teamPayouts->sum('percentage') }}%</span>
+            </div>
+            <div class="px-4 py-2 sm:px-6 bg-indigo-50 border-b border-indigo-100 text-[11px] sm:text-xs font-bold text-indigo-900">
+                💰 বিনিয়োগ অনুমোদনের সময় মূল টাকার উপর <strong>একবার</strong> পাবেন:
             </div>
             <div class="p-3.5 sm:p-6 divide-y divide-slate-100 card-3d-depth">
                 @forelse($teamPayouts as $payout)
                     <div class="py-2 sm:py-3 flex items-center justify-between text-xs sm:text-base">
                         <span class="font-semibold text-slate-800">{{ $payout->level_label }}</span>
                         <div class="flex items-center gap-2 sm:gap-3">
-                            <span class="comm-preview text-[11px] sm:text-xs font-bold text-indigo-700 bg-indigo-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg" data-pct="{{ (float) $payout->percentage }}">
-                                {{ $currency }}{{ number_format(100000 * (float) $payout->percentage / 100) }}
+                            <span class="comm-preview text-[11px] sm:text-xs font-bold text-indigo-700 bg-indigo-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg" data-comm-kind="onetime" data-pct="{{ (float) $payout->percentage }}">
+                                {{ $currency }}{{ number_format($initSales * (float) $payout->percentage / 100) }}
                             </span>
                             <span class="font-extrabold text-navy-900 w-12 sm:w-14 text-right">{{ $payout->percentage_label }}</span>
                         </div>
                     </div>
                 @empty
-                    <p class="text-center text-slate-500 py-4">No team commission tiers configured.</p>
+                    <p class="text-center text-slate-500 py-4">No one-time referral commission tiers configured.</p>
                 @endforelse
                 <div class="pt-3 sm:pt-4 mt-1 sm:mt-2 border-t-0">
                     <button type="button"
@@ -556,7 +566,7 @@
                             onclick="playPayoutVoice('team')"
                             class="w-full py-2 sm:py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
                         <span>🔊</span>
-                        <span class="voice-label">টিম কমিশন ভয়েসে শুনুন</span>
+                        <span class="voice-label">এককালীন রেফার কমিশন শুনুন</span>
                     </button>
                 </div>
             </div>
@@ -566,24 +576,27 @@
             <div class="card-3d-glare"></div>
             <div class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-2">
                 <div>
-                    <span class="text-[10px] text-emerald-200 font-extrabold uppercase tracking-wider">কমিশন কার্ড ২ / ২</span>
-                    <h3 class="font-bold text-sm sm:text-lg">রেফার কমিশন (Referral Commission)</h3>
+                    <span class="text-[10px] text-emerald-200 font-extrabold uppercase tracking-wider">রেফার কমিশন ২ / ২ &bull; মাসিক লাভের উপর</span>
+                    <h3 class="font-bold text-sm sm:text-lg">মাসিক রেফার কমিশন (On Investment Profit)</h3>
                 </div>
                 <span class="text-[11px] sm:text-xs bg-white text-emerald-900 font-extrabold px-2.5 py-0.5 sm:py-1 rounded-full shrink-0">মোট {{ $referralPayouts->sum('percentage') }}%</span>
+            </div>
+            <div class="px-4 py-2 sm:px-6 bg-emerald-50 border-b border-emerald-100 text-[11px] sm:text-xs font-bold text-emerald-900">
+                📈 মাসিক লাভ (<span id="comm-profit-base">{{ $currency }}{{ number_format($initMonthlyProfit) }}</span>, গড় <span id="comm-roi-avg">{{ $initAvgRoi }}%</span> ROI) এর উপর <strong>প্রতি মাসে</strong> পাবেন:
             </div>
             <div class="p-3.5 sm:p-6 divide-y divide-slate-100 card-3d-depth">
                 @forelse($referralPayouts as $payout)
                     <div class="py-2 sm:py-3 flex items-center justify-between text-xs sm:text-base">
                         <span class="font-semibold text-slate-800">{{ $payout->level_label }}</span>
                         <div class="flex items-center gap-2 sm:gap-3">
-                            <span class="comm-preview text-[11px] sm:text-xs font-bold text-emerald-700 bg-emerald-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg" data-pct="{{ (float) $payout->percentage }}">
-                                {{ $currency }}{{ number_format(100000 * (float) $payout->percentage / 100) }}
+                            <span class="comm-preview text-[11px] sm:text-xs font-bold text-emerald-700 bg-emerald-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg" data-comm-kind="profit" data-pct="{{ (float) $payout->percentage }}">
+                                {{ $currency }}{{ number_format($initMonthlyProfit * (float) $payout->percentage / 100) }}/মাস
                             </span>
                             <span class="font-extrabold text-navy-900 w-12 sm:w-14 text-right">{{ $payout->percentage_label }}</span>
                         </div>
                     </div>
                 @empty
-                    <p class="text-center text-slate-500 py-4">No referral commission tiers configured.</p>
+                    <p class="text-center text-slate-500 py-4">No monthly profit referral commission tiers configured.</p>
                 @endforelse
                 <div class="pt-3 sm:pt-4 mt-1 sm:mt-2 border-t-0">
                     <button type="button"
@@ -591,7 +604,7 @@
                             onclick="playPayoutVoice('referral')"
                             class="w-full py-2 sm:py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
                         <span>🔊</span>
-                        <span class="voice-label">রেফার কমিশন ভয়েসে শুনুন</span>
+                        <span class="voice-label">মাসিক রেফার কমিশন শুনুন</span>
                     </button>
                 </div>
             </div>
@@ -995,11 +1008,31 @@
         calculateRoi();
     });
 
+    function getAvgProfitForAmount(baseAmount) {
+        let matched = packagesData.find(p => {
+            const min = parseFloat(p.min_amount || 0);
+            const max = p.max_amount !== null ? parseFloat(p.max_amount) : Infinity;
+            return baseAmount >= min && baseAmount <= max;
+        }) || packagesData[packagesData.length - 1];
+        const minRoi = parseFloat(matched?.min_roi || 5);
+        const maxRoi = parseFloat(matched?.max_roi || minRoi);
+        const avgRoi = maxRoi > 0 ? (minRoi + maxRoi) / 2 : minRoi;
+        return { avgRoi, monthlyProfit: (baseAmount * avgRoi) / 100 };
+    }
+
     document.getElementById('comm-amount')?.addEventListener('input', function (e) {
         const base = parseFloat(e.target.value || 0);
+        const { avgRoi, monthlyProfit } = getAvgProfitForAmount(base);
+        const profitBaseEl = document.getElementById('comm-profit-base');
+        const roiAvgEl = document.getElementById('comm-roi-avg');
+        if (profitBaseEl) profitBaseEl.textContent = `${currencySymbol}${formatBD(monthlyProfit)}`;
+        if (roiAvgEl) roiAvgEl.textContent = `${avgRoi}%`;
+
         document.querySelectorAll('.comm-preview').forEach(el => {
             const pct = parseFloat(el.dataset.pct || 0);
-            el.textContent = `${currencySymbol}${formatBD((base * pct) / 100)}`;
+            const isProfit = el.dataset.commKind === 'profit';
+            const val = isProfit ? (monthlyProfit * pct) / 100 : (base * pct) / 100;
+            el.textContent = `${currencySymbol}${formatBD(val)}${isProfit ? '/মাস' : ''}`;
         });
     });
 
@@ -1114,9 +1147,9 @@
             const key = btn.dataset.voiceBtn;
             if (key === 'overview') label.textContent = 'পুরো প্ল্যান ভয়েসে শুনুন (Listen Overview)';
             else if (key === 'calculator') label.textContent = 'এই লাভের হিসাব ভয়েসে শুনুন';
-            else if (key === 'payout-all') label.textContent = 'কমিশন ভয়েসে শুনুন';
-            else if (key === 'payout-team') label.textContent = 'টিম কমিশন ভয়েসে শুনুন';
-            else if (key === 'payout-referral') label.textContent = 'রেফার কমিশন ভয়েসে শুনুন';
+            else if (key === 'payout-all') label.textContent = 'রেফার কমিশন ভয়েসে শুনুন';
+            else if (key === 'payout-team') label.textContent = 'এককালীন রেফার কমিশন শুনুন';
+            else if (key === 'payout-referral') label.textContent = 'মাসিক রেফার কমিশন শুনুন';
             else if (key === 'rank-modal') label.textContent = 'এই র‍্যাংক সম্পর্কে ভয়েসে শুনুন';
             else if (key.startsWith('rank-')) label.textContent = 'ভয়েস শুনুন (Play Voice)';
             else label.textContent = 'ভয়েস শুনুন (Play Voice Guide)';
@@ -1401,36 +1434,37 @@
         const rawBase = parseFloat(document.getElementById('comm-amount')?.value || 100000);
         const baseAmount = rawBase > 0 ? rawBase : 100000;
         const spokenBase = formatSpokenBanglaAmount(baseAmount);
+        const { avgRoi, monthlyProfit } = getAvgProfitForAmount(baseAmount);
+        const spokenProfit = formatSpokenBanglaAmount(monthlyProfit);
 
-        const teamInfo = buildPayoutSpokenList(teamPayoutsData, 'team', baseAmount);
-        const refInfo = buildPayoutSpokenList(referralPayoutsData, 'referral', baseAmount);
+        const oneTimeInfo = buildPayoutSpokenList(teamPayoutsData, 'team', baseAmount);
+        const profitInfo = buildPayoutSpokenList(referralPayoutsData, 'referral', monthlyProfit);
 
         if (type === 'team') {
             if (!teamPayoutsData.length) return;
-            const bn = `স্যার, আপনি শুনছেন টিম কমিশনের বিস্তারিত বিবরণ। আমাদের টিম কমিশন মোট ${teamPayoutsData.length}টি লেয়ারে মোট ${formatSpokenBanglaPercent(teamInfo.totalPct)}। ধরুন আপনার টিমে ${spokenBase} সেলস হলো। তাহলে আপনি পাবেন: ${teamInfo.bnList}। অর্থাৎ মোট টিম কমিশন দাঁড়াবে ${formatSpokenBanglaAmount(teamInfo.totalAmt)}। তাই আজই আপনার টিম গড়ে তুলুন এবং বাড়তি আয় শুরু করুন স্যার।`;
-            const en = `Sir, here is the Team Commission breakdown across ${teamPayoutsData.length} layers totaling ${teamInfo.totalPct} percent. On ${formatBD(baseAmount)} Taka team sales, you earn: ${teamInfo.enList}. That is a total team commission of ${formatBD(teamInfo.totalAmt)} Taka!`;
-            speakScript('payout-team', 'টিম কমিশন (Team Commission)', bn, en);
+            const bn = `স্যার, আপনি শুনছেন এককালীন রেফার কমিশনের বিস্তারিত বিবরণ। এটি বিনিয়োগ অনুমোদনের সময় মূল টাকার উপর একবার প্রদান করা হয়। মোট ${teamPayoutsData.length}টি লেয়ারে মোট ${formatSpokenBanglaPercent(oneTimeInfo.totalPct)}। ধরুন আপনার রেফারেল কোডে ${spokenBase} বিনিয়োগ হলো। তাহলে একবারে আপনি পাবেন: ${oneTimeInfo.bnList}। অর্থাৎ মোট এককালীন রেফার কমিশন দাঁড়াবে ${formatSpokenBanglaAmount(oneTimeInfo.totalAmt)}।`;
+            const en = `Sir, here is the One-Time Referral Commission paid once when an investment is approved across ${teamPayoutsData.length} layers totaling ${oneTimeInfo.totalPct} percent. On a ${formatBD(baseAmount)} Taka investment, you earn: ${oneTimeInfo.enList}, totaling ${formatBD(oneTimeInfo.totalAmt)} Taka one-time!`;
+            speakScript('payout-team', 'এককালীন রেফার কমিশন (On Investment)', bn, en);
             return;
         }
 
         if (type === 'referral') {
             if (!referralPayoutsData.length) return;
-            const bn = `স্যার, আপনি শুনছেন রেফার কমিশনের বিস্তারিত বিবরণ। আমাদের রেফারেল কমিশন মোট ${referralPayoutsData.length}টি জেনারেশনে মোট ${formatSpokenBanglaPercent(refInfo.totalPct)}। ধরুন ${spokenBase} সেলস হলো। তাহলে আপনি পাবেন: ${refInfo.bnList}। অর্থাৎ মোট রেফারেল কমিশন দাঁড়াবে ${formatSpokenBanglaAmount(refInfo.totalAmt)}। যত বেশি মানুষ রেফার করবেন, আপনার আয় তত বেশি বৃদ্ধি পাবে স্যার।`;
-            const en = `Sir, here is the Referral Commission breakdown across ${referralPayoutsData.length} generations totaling ${refInfo.totalPct} percent. On ${formatBD(baseAmount)} Taka sales, you earn: ${refInfo.enList}. That is a total referral commission of ${formatBD(refInfo.totalAmt)} Taka!`;
-            speakScript('payout-referral', 'রেফার কমিশন (Referral Commission)', bn, en);
+            const bn = `স্যার, আপনি শুনছেন মাসিক রেফার কমিশনের বিস্তারিত বিবরণ। এটি আপনার রেফারেল টিমের মাসিক বিনিয়োগ লাভের উপর প্রতি মাসে প্রদান করা হয়। মোট ${referralPayoutsData.length}টি জেনারেশনে মোট ${formatSpokenBanglaPercent(profitInfo.totalPct)}। ধরুন ${spokenBase} বিনিয়োগে গড় ${avgRoi} শতাংশ হারে মাসিক লাভ হলো ${spokenProfit}। তাহলে প্রতি মাসে আপনি পাবেন: ${profitInfo.bnList}। অর্থাৎ প্রতি মাসে মোট কমিশন দাঁড়াবে ${formatSpokenBanglaAmount(profitInfo.totalAmt)}।`;
+            const en = `Sir, here is the Monthly Referral Commission based on investment profit across ${referralPayoutsData.length} generations totaling ${profitInfo.totalPct} percent. On ${formatBD(baseAmount)} Taka earning ${formatBD(monthlyProfit)} Taka monthly profit (${avgRoi} percent avg ROI), you earn monthly: ${profitInfo.enList}, totaling ${formatBD(profitInfo.totalAmt)} Taka per month!`;
+            speakScript('payout-referral', 'মাসিক রেফার কমিশন (On Profit)', bn, en);
             return;
         }
 
-        const combinedPct = teamInfo.totalPct + refInfo.totalPct;
-        const combinedAmt = teamInfo.totalAmt + refInfo.totalAmt;
-        const bn = `স্যার, এখন আপনি শুনছেন মার্কেটিং পে-আউট অর্থাৎ টিম ও রেফার কমিশনের সম্পূর্ণ হিসাব। ধরুন আপনার নেটওয়ার্কে ${spokenBase} সেলস হলো। প্রথমে টিম কমিশনে মোট ${formatSpokenBanglaPercent(teamInfo.totalPct)} হিসেবে পাবেন: ${teamInfo.bnList}; মোট ${formatSpokenBanglaAmount(teamInfo.totalAmt)}। আর রেফার কমিশনে মোট ${formatSpokenBanglaPercent(refInfo.totalPct)} হিসেবে পাবেন: ${refInfo.bnList}; মোট ${formatSpokenBanglaAmount(refInfo.totalAmt)}। অর্থাৎ টিম ও রেফার মিলিয়ে মোট ${formatSpokenBanglaPercent(combinedPct)} হারে ${formatSpokenBanglaAmount(combinedAmt)} পর্যন্ত কমিশন আয়ের সুযোগ রয়েছে। বিস্তারিত জানতে নিচের হোয়াটসঅ্যাপ বাটনে যোগাযোগ করুন স্যার।`;
-        const en = `Sir, here is the complete Marketing Payout overview on ${formatBD(baseAmount)} Taka sales. Team Commission totals ${teamInfo.totalPct} percent (${formatBD(teamInfo.totalAmt)} Taka): ${teamInfo.enList}. Referral Commission totals ${refInfo.totalPct} percent (${formatBD(refInfo.totalAmt)} Taka): ${refInfo.enList}. Combined payout potential is ${combinedPct} percent, or ${formatBD(combinedAmt)} Taka!`;
-        speakScript('payout-all', 'মার্কেটিং পে-আউট (Team & Referral)', bn, en);
+        const bn = `স্যার, এখন আপনি শুনছেন রেফার কমিশনের সম্পূর্ণ হিসাব। আমাদের রেফার কমিশন দুই ধরনের। প্রথমত, এককালীন রেফার কমিশন: ধরুন ${spokenBase} বিনিয়োগ অনুমোদিত হলো, তাহলে মূল টাকার উপর একবার মোট ${formatSpokenBanglaPercent(oneTimeInfo.totalPct)} হিসেবে পাবেন: ${oneTimeInfo.bnList}; মোট ${formatSpokenBanglaAmount(oneTimeInfo.totalAmt)}। দ্বিতীয়ত, মাসিক রেফার কমিশন: ওই বিনিয়োগের মাসিক লাভ ${spokenProfit} ধরে প্রতি মাসে মোট ${formatSpokenBanglaPercent(profitInfo.totalPct)} হিসেবে পাবেন: ${profitInfo.bnList}; প্রতি মাসে মোট ${formatSpokenBanglaAmount(profitInfo.totalAmt)}। বিস্তারিত জানতে হোয়াটসঅ্যাপে যোগাযোগ করুন স্যার।`;
+        const en = `Sir, here is the complete Referral Commission structure. One-time commission on a ${formatBD(baseAmount)} Taka investment totals ${oneTimeInfo.totalPct} percent (${formatBD(oneTimeInfo.totalAmt)} Taka): ${oneTimeInfo.enList}. Monthly commission on the ${formatBD(monthlyProfit)} Taka monthly investment profit totals ${profitInfo.totalPct} percent (${formatBD(profitInfo.totalAmt)} Taka per month): ${profitInfo.enList}.`;
+        speakScript('payout-all', 'রেফার কমিশন (One-Time & Monthly)', bn, en);
     }
 
     function playOverviewVoice() {
-        const overviewTeam = buildPayoutSpokenList(teamPayoutsData, 'team', 100000);
-        const overviewRef = buildPayoutSpokenList(referralPayoutsData, 'referral', 100000);
+        const overviewOneTime = buildPayoutSpokenList(teamPayoutsData, 'team', 100000);
+        const { monthlyProfit: overviewProfit } = getAvgProfitForAmount(100000);
+        const overviewMonthly = buildPayoutSpokenList(referralPayoutsData, 'referral', overviewProfit);
 
         const steps = [
             {
@@ -1463,16 +1497,16 @@
             {
                 target: '#payouts',
                 slide: { sliderId: 'slider-payouts', index: 0 },
-                title: '২. টিম কমিশন (Team Commission)',
-                bn: `এবার আসি টিম কমিশনের উদাহরণে। ধরুন আপনার টিমে ১ লক্ষ টাকার সেলস হলো। তাহলে টিম কমিশন হিসেবে মোট ${formatSpokenBanglaPercent(overviewTeam.totalPct)} হারে পাবেন: ${overviewTeam.bnList}।`,
-                en: `Second, Team Commission example on 100,000 Taka team sales: ${overviewTeam.enList}, totaling ${overviewTeam.totalPct} percent.`,
+                title: '২. এককালীন রেফার কমিশন',
+                bn: `এবার আসি রেফার কমিশনের উদাহরণে। ধরুন আপনার রেফারেল কোডে ১ লক্ষ টাকার বিনিয়োগ হলো। তাহলে মূল টাকার উপর একবার এককালীন রেফার কমিশন হিসেবে মোট ${formatSpokenBanglaPercent(overviewOneTime.totalPct)} হারে পাবেন: ${overviewOneTime.bnList}।`,
+                en: `Second, One-Time Referral Commission on a 100,000 Taka investment: ${overviewOneTime.enList}, totaling ${overviewOneTime.totalPct} percent.`,
             },
             {
                 target: '#payouts',
                 slide: { sliderId: 'slider-payouts', index: 1 },
-                title: '২. রেফার কমিশন (Referral Commission)',
-                bn: `একইভাবে রেফার কমিশনে মোট ${formatSpokenBanglaPercent(overviewRef.totalPct)} হারে পাবেন: ${overviewRef.bnList}।`,
-                en: `And Referral Commission pays ${overviewRef.enList}, totaling ${overviewRef.totalPct} percent.`,
+                title: '২. মাসিক রেফার কমিশন (লাভের উপর)',
+                bn: `আর মাসিক রেফার কমিশনে ওই বিনিয়োগের মাসিক লাভ ${formatSpokenBanglaAmount(overviewProfit)} ধরে প্রতি মাসে মোট ${formatSpokenBanglaPercent(overviewMonthly.totalPct)} হারে পাবেন: ${overviewMonthly.bnList}।`,
+                en: `And Monthly Referral Commission based on the ${formatBD(overviewProfit)} Taka monthly investment profit pays: ${overviewMonthly.enList}, totaling ${overviewMonthly.totalPct} percent per month.`,
             },
             {
                 target: '#ranks',

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DailyProfit;
 use App\Models\MarketingPayout;
 use App\Models\PackageRequest;
 use App\Models\ReferralCommission;
@@ -9,9 +10,8 @@ use App\Models\ReferralCommission;
 class ReferralCommissionService
 {
     /**
-     * Distribute multi-level Referral & Team commissions up the referral chain
-     * when a package request is approved. Strictly idempotent per
-     * (package_request_id, beneficiary_id, payout_type, level).
+     * Left card (type = 'team'): ONE-TIME Referral Commission on Investment Amount.
+     * Credited once up the active referral chain when a package request is approved.
      *
      * @return array{entries_created: int, beneficiaries_count: int, total_amount: float}
      */
@@ -25,26 +25,85 @@ class ReferralCommissionService
             return ['entries_created' => 0, 'beneficiaries_count' => 0, 'total_amount' => 0.0];
         }
 
-        // Load active dynamic payout tiers ordered by sort_order/id
-        $referralTiers = MarketingPayout::where('type', 'referral')
+        $tiers = MarketingPayout::where('type', 'team')
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
             ->values();
 
-        $teamTiers = MarketingPayout::where('type', 'team')
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->values();
-
-        $maxLevels = max($referralTiers->count(), $teamTiers->count());
-        if ($maxLevels === 0) {
+        if ($tiers->isEmpty()) {
             return ['entries_created' => 0, 'beneficiaries_count' => 0, 'total_amount' => 0.0];
         }
 
+        return $this->distributeUpChain(
+            $sourceUser,
+            $packageRequest->id,
+            null,
+            'team',
+            'onetime',
+            $baseAmount,
+            $tiers
+        );
+    }
+
+    /**
+     * Right card (type = 'referral'): MONTHLY Referral Commission on Investment Profit.
+     * Distributed pro-rata whenever a downline member's daily profit is credited
+     * (30 days equals the exact monthly percentage of the member's monthly profit).
+     *
+     * @return array{entries_created: int, beneficiaries_count: int, total_amount: float}
+     */
+    public function distributeForDailyProfit(DailyProfit $dailyProfit): array
+    {
+        $dailyProfit->loadMissing(['user', 'packageRequest']);
+        $sourceUser = $dailyProfit->user;
+        $baseAmount = (float) $dailyProfit->amount;
+
+        if (!$sourceUser || $baseAmount <= 0 || !$dailyProfit->package_request_id) {
+            return ['entries_created' => 0, 'beneficiaries_count' => 0, 'total_amount' => 0.0];
+        }
+
+        $tiers = MarketingPayout::where('type', 'referral')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->values();
+
+        if ($tiers->isEmpty()) {
+            return ['entries_created' => 0, 'beneficiaries_count' => 0, 'total_amount' => 0.0];
+        }
+
+        $periodKey = $dailyProfit->profit_date
+            ? $dailyProfit->profit_date->toDateString()
+            : now()->toDateString();
+
+        return $this->distributeUpChain(
+            $sourceUser,
+            $dailyProfit->package_request_id,
+            $dailyProfit->id,
+            'referral',
+            $periodKey,
+            $baseAmount,
+            $tiers
+        );
+    }
+
+    /**
+     * Walk up the active referral chain safely (cycle-protected & strictly idempotent).
+     *
+     * @return array{entries_created: int, beneficiaries_count: int, total_amount: float}
+     */
+    private function distributeUpChain(
+        $sourceUser,
+        int $packageRequestId,
+        ?int $dailyProfitId,
+        string $payoutType,
+        string $periodKey,
+        float $baseAmount,
+        $tiers
+    ): array {
         $entriesCreated = 0;
         $beneficiaries = [];
         $totalAmount = 0.0;
@@ -52,51 +111,43 @@ class ReferralCommissionService
 
         $current = $sourceUser->referrer;
         $level = 1;
+        $maxLevels = $tiers->count();
 
         while ($current && $level <= $maxLevels) {
-            // Prevent any circular referral chain infinite loop
             if (isset($visitedIds[$current->id])) {
                 break;
             }
             $visitedIds[$current->id] = true;
 
             if ($current->is_active) {
-                $tierIndex = $level - 1;
-
-                foreach ([
-                    'referral' => $referralTiers->get($tierIndex),
-                    'team' => $teamTiers->get($tierIndex),
-                ] as $payoutType => $tier) {
-                    if (!$tier) {
-                        continue;
-                    }
-
+                $tier = $tiers->get($level - 1);
+                if ($tier) {
                     $pct = (float) $tier->percentage;
                     $commission = round(($baseAmount * $pct) / 100, 2);
 
-                    if ($commission <= 0) {
-                        continue;
-                    }
+                    if ($commission > 0) {
+                        $record = ReferralCommission::firstOrCreate(
+                            [
+                                'package_request_id' => $packageRequestId,
+                                'beneficiary_id' => $current->id,
+                                'payout_type' => $payoutType,
+                                'level' => $level,
+                                'period_key' => $periodKey,
+                            ],
+                            [
+                                'source_user_id' => $sourceUser->id,
+                                'daily_profit_id' => $dailyProfitId,
+                                'percentage' => $pct,
+                                'base_amount' => $baseAmount,
+                                'amount' => $commission,
+                            ]
+                        );
 
-                    $record = ReferralCommission::firstOrCreate(
-                        [
-                            'package_request_id' => $packageRequest->id,
-                            'beneficiary_id' => $current->id,
-                            'payout_type' => $payoutType,
-                            'level' => $level,
-                        ],
-                        [
-                            'source_user_id' => $sourceUser->id,
-                            'percentage' => $pct,
-                            'base_amount' => $baseAmount,
-                            'amount' => $commission,
-                        ]
-                    );
-
-                    if ($record->wasRecentlyCreated) {
-                        $entriesCreated++;
-                        $beneficiaries[$current->id] = true;
-                        $totalAmount += $commission;
+                        if ($record->wasRecentlyCreated) {
+                            $entriesCreated++;
+                            $beneficiaries[$current->id] = true;
+                            $totalAmount += $commission;
+                        }
                     }
                 }
             }
