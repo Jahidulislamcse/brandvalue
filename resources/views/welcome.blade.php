@@ -109,31 +109,31 @@
 <!-- 3-Step Simple Guide ("Easy to Get" — Sibling Slide Cards on Mobile) -->
 <section class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
     <div id="slider-steps" class="mobile-slider grid grid-cols-1 md:grid-cols-3 gap-4 card-3d-scene" data-dots="dots-steps">
-        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-sky-50 to-white rounded-2xl border-2 border-sky-200 shadow-lg p-5 flex items-start gap-4">
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-sky-50 to-white rounded-2xl border-2 border-sky-200 shadow-lg p-3.5 sm:p-5 flex items-start gap-3 sm:gap-4">
             <div class="card-3d-glare"></div>
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-md card-3d-depth">১</div>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0 shadow-md card-3d-depth">১</div>
             <div class="card-3d-depth">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">ধাপ ১ / ৩ &bull; শুরু করুন</span>
-                <h2 class="font-extrabold text-navy-900 text-base">প্যাকেজ বাছাই করুন</h2>
-                <p class="text-sm text-slate-600 mt-0.5">আপনার বাজেট অনুযায়ী ১,০০০ টাকা থেকে শুরু করে যেকোনো প্যাকেজ বেছে নিন।</p>
+                <h2 class="font-extrabold text-navy-900 text-sm sm:text-base">প্যাকেজ বাছাই করুন</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-snug">আপনার বাজেট অনুযায়ী ১,০০০ টাকা থেকে শুরু করে যেকোনো প্যাকেজ বেছে নিন।</p>
             </div>
         </div>
-        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-emerald-50 to-white rounded-2xl border-2 border-emerald-200 shadow-lg p-5 flex items-start gap-4" style="animation-delay: 80ms">
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-emerald-50 to-white rounded-2xl border-2 border-emerald-200 shadow-lg p-3.5 sm:p-5 flex items-start gap-3 sm:gap-4" style="animation-delay: 80ms">
             <div class="card-3d-glare"></div>
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-md card-3d-depth">২</div>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0 shadow-md card-3d-depth">২</div>
             <div class="card-3d-depth">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">ধাপ ২ / ৩ &bull; নিয়মিত আয়</span>
-                <h2 class="font-extrabold text-navy-900 text-base">মাসিক লাভ ও কমিশন</h2>
-                <p class="text-sm text-slate-600 mt-0.5">প্রতি মাসে ৩% থেকে ১০% পর্যন্ত লাভ এবং টিম ও রেফার বোনাস পান।</p>
+                <h2 class="font-extrabold text-navy-900 text-sm sm:text-base">মাসিক লাভ ও কমিশন</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-snug">প্রতি মাসে ৩% থেকে ১০% পর্যন্ত লাভ এবং টিম ও রেফার বোনাস পান।</p>
             </div>
         </div>
-        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-amber-50 to-white rounded-2xl border-2 border-amber-300 shadow-lg p-5 flex items-start gap-4" style="animation-delay: 160ms">
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-amber-50 to-white rounded-2xl border-2 border-amber-300 shadow-lg p-3.5 sm:p-5 flex items-start gap-3 sm:gap-4" style="animation-delay: 160ms">
             <div class="card-3d-glare"></div>
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-navy-950 font-extrabold flex items-center justify-center shrink-0 shadow-md card-3d-depth">৩</div>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-navy-950 font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0 shadow-md card-3d-depth">৩</div>
             <div class="card-3d-depth">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">ধাপ ৩ / ৩ &bull; বড় অর্জন</span>
-                <h2 class="font-extrabold text-navy-900 text-base">র‍্যাংক বোনাস ও পুরস্কার</h2>
-                <p class="text-sm text-slate-600 mt-0.5">লক্ষ্য পূরণ করে মাসিক ফিক্সড বোনাস ও গাড়ি-বাড়ি ফান্ড জিতুন।</p>
+                <h2 class="font-extrabold text-navy-900 text-sm sm:text-base">র‍্যাংক বোনাস ও পুরস্কার</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-snug">লক্ষ্য পূরণ করে মাসিক ফিক্সড বোনাস ও গাড়ি-বাড়ি ফান্ড জিতুন।</p>
             </div>
         </div>
     </div>
@@ -141,8 +141,8 @@
 </section>
 
 <!-- Section 1: Clean, Color-Accented Investment Packages -->
-<section id="packages" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
-    <div class="text-center max-w-2xl mx-auto mb-10">
+<section id="packages" class="max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-16">
+    <div class="text-center max-w-2xl mx-auto mb-5 sm:mb-10">
         <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">
             {{ $settings['packages_section_title'] ?? '১. ইনভেস্টমেন্ট প্যাকেজ এবং মাসিক আর.ও.আই (Monthly ROI)' }}
         </h2>
@@ -198,72 +198,76 @@
                 <div data-package-card="{{ $pkg->id }}"
                      style="animation-delay: {{ $idx * 90 }}ms"
                      onclick="selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
-                     class="slide-card reveal-3d package-card card-3d {{ $pkg->is_featured ? 'card-shimmer' : '' }} relative rounded-3xl overflow-hidden border-2 transition-all duration-300 hover:shadow-2xl cursor-pointer flex flex-col justify-between {{ $pt['card'] }}">
+                     class="slide-card reveal-3d package-card card-3d {{ $pkg->is_featured ? 'card-shimmer' : '' }} relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 transition-all duration-300 hover:shadow-2xl cursor-pointer flex flex-col justify-between {{ $pt['card'] }}">
                     <div class="card-3d-glare"></div>
-                    <div class="h-2.5 w-full bg-gradient-to-r {{ $pt['top'] }}"></div>
+                    <div class="h-2 sm:h-2.5 w-full bg-gradient-to-r {{ $pt['top'] }}"></div>
 
-                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                    <div class="p-4 sm:p-7 flex-1 flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between gap-2 mb-2 card-3d-depth">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold {{ $pt['tag'] }}">
+                            <div class="flex items-center justify-between gap-2 mb-1.5 sm:mb-2 card-3d-depth">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $pt['tag'] }}">
                                     প্যাকেজ {{ $idx + 1 }} / {{ $packages->count() }}
                                 </span>
                                 @if($pkg->is_featured)
-                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-navy-950 text-[10px] font-extrabold shadow-sm">
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-400 text-navy-950 text-[10px] font-extrabold shadow-sm">
                                         ★ সবচেয়ে জনপ্রিয়
                                     </span>
                                 @endif
                             </div>
 
-                            <h3 class="text-xl font-extrabold text-navy-900 card-3d-depth">{{ $pkg->name }}</h3>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-navy-900 card-3d-depth leading-tight">{{ $pkg->name }}</h3>
                             <p class="text-[11px] font-bold text-slate-500 mt-0.5">💡 {{ $pt['why'] }}</p>
 
-                            <div class="mt-4 p-4 rounded-2xl bg-gradient-to-br {{ $pt['roi'] }} text-white shadow-lg card-3d-depth">
+                            <div class="mt-2.5 sm:mt-4 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br {{ $pt['roi'] }} text-white shadow-lg card-3d-depth flex sm:block items-center justify-between gap-2">
                                 <p class="text-[11px] font-semibold text-white/85">মাসিক লাভ (Monthly ROI)</p>
-                                <p class="text-3xl font-extrabold mt-0.5">{{ $pkg->roi_label }}</p>
+                                <p class="text-2xl sm:text-3xl font-extrabold sm:mt-0.5">{{ $pkg->roi_label }}</p>
                             </div>
 
-                            <div class="mt-4 space-y-3 text-sm sm:text-base">
-                                <div class="flex justify-between items-center py-2 border-b border-slate-200/70">
-                                    <span class="text-slate-600 text-sm">বিনিয়োগ সীমা:</span>
-                                    <span class="font-extrabold text-navy-900 text-sm">{{ $pkg->range_label }}</span>
+                            <div class="mt-2.5 sm:mt-4 space-y-2 sm:space-y-3 text-xs sm:text-base">
+                                <div class="flex justify-between items-center py-1.5 sm:py-2 border-b border-slate-200/70">
+                                    <span class="text-slate-600 text-xs sm:text-sm">বিনিয়োগ সীমা:</span>
+                                    <span class="font-extrabold text-navy-900 text-xs sm:text-sm">{{ $pkg->range_label }}</span>
                                 </div>
-                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                                    <p class="text-[11px] text-emerald-800 font-bold">সহজ উদাহরণ (Significance):</p>
-                                    <p class="text-sm font-extrabold text-emerald-950 mt-0.5">
+                                <div class="p-2.5 sm:p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                    <p class="text-[10px] sm:text-[11px] text-emerald-800 font-bold">সহজ উদাহরণ (Significance):</p>
+                                    <p class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5">
                                         {{ $currency }}{{ number_format($sampleAmount) }} দিলে মাসে {{ $currency }}{{ number_format($sampleMinProfit) }} – {{ $currency }}{{ number_format($sampleMaxProfit) }}
                                     </p>
                                 </div>
                                 @if($pkg->description)
-                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ $pkg->description }}</p>
+                                    <p class="text-[11px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">{{ $pkg->description }}</p>
                                 @endif
                             </div>
                         </div>
 
-                        <div class="mt-6 space-y-2.5 card-3d-depth">
+                        <div class="mt-3 sm:mt-6 space-y-1.5 sm:space-y-2.5 card-3d-depth">
                             <button type="button"
                                     data-voice-btn="pkg-{{ $pkg->id }}"
                                     onclick="event.stopPropagation(); playPackageVoice({{ $pkg->id }})"
-                                    class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                                    class="w-full py-2 sm:py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2">
                                 <span>🔊</span>
                                 <span class="voice-label">ভয়েস শুনুন (Play Voice Guide)</span>
                             </button>
                             <a href="{{ auth()->check() && !auth()->user()->is_admin ? route('investor.dashboard', ['package' => $pkg->id]) : route('investor.register') }}"
                                onclick="event.stopPropagation()"
-                               class="block w-full text-center py-3 rounded-xl font-extrabold text-sm transition-colors bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                               class="block w-full text-center py-2.5 sm:py-3 rounded-xl font-extrabold text-xs sm:text-sm transition-colors bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
                                 প্যাকেজ রিকোয়েস্ট করুন (Apply Now)
                             </a>
-                            <a href="#calculator"
-                               onclick="event.stopPropagation(); selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
-                               class="block w-full text-center py-2.5 rounded-xl font-bold text-xs transition-colors bg-navy-900 hover:bg-navy-800 text-white">
-                                এই প্যাকেজের লাভ হিসাব করুন
-                            </a>
-                            @if($waNumber)
-                                <a href="{{ $pkgWaUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()"
-                                   class="block w-full text-center py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition-colors">
-                                    WhatsApp এ বিস্তারিত জানুন
+                            <div class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 sm:gap-2.5">
+                                <a href="#calculator"
+                                   onclick="event.stopPropagation(); selectPackage({{ $pkg->id }}, {{ (float) $pkg->min_amount }})"
+                                   class="block w-full text-center py-2 sm:py-2.5 px-2 rounded-xl font-bold text-[11px] sm:text-xs transition-colors bg-navy-900 hover:bg-navy-800 text-white">
+                                    <span class="sm:hidden">লাভ হিসাব করুন</span>
+                                    <span class="hidden sm:inline">এই প্যাকেজের লাভ হিসাব করুন</span>
                                 </a>
-                            @endif
+                                @if($waNumber)
+                                    <a href="{{ $pkgWaUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()"
+                                       class="block w-full text-center py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-[11px] sm:text-xs transition-colors border border-emerald-200/70 sm:border-0">
+                                        <span class="sm:hidden">WhatsApp</span>
+                                        <span class="hidden sm:inline">WhatsApp এ বিস্তারিত জানুন</span>
+                                    </a>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -274,43 +278,43 @@
 </section>
 
 <!-- Clean, Easy-to-Use Profit Calculator -->
-<section id="calculator" class="max-w-6xl mx-auto px-4 sm:px-6 pt-14">
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-6 space-y-6">
+<section id="calculator" class="max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-14">
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-lg p-4 sm:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-center">
+            <div class="lg:col-span-6 space-y-3.5 sm:space-y-6">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">সহজ লাভ ক্যালকুলেটর</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">কত টাকায় কত লাভ পাবেন?</h2>
-                    <p class="text-sm text-slate-600 mt-1">নিচের বাটন বা স্লাইডার ব্যবহার করে সাথে সাথে হিসাব দেখুন।</p>
+                    <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600">সহজ লাভ ক্যালকুলেটর</span>
+                    <h2 class="text-xl sm:text-3xl font-extrabold text-navy-900 mt-0.5 sm:mt-1 leading-tight">কত টাকায় কত লাভ পাবেন?</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5 sm:mt-1">নিচের বাটন বা স্লাইডার ব্যবহার করে সাথে সাথে হিসাব দেখুন।</p>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">১. অ্যামাউন্ট বাছাই করুন:</label>
-                    <div class="flex flex-wrap gap-2 mb-3">
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5 sm:mb-2">১. অ্যামাউন্ট বাছাই করুন:</label>
+                    <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5 sm:gap-2 mb-2 sm:mb-3">
                         @foreach([10000 => '৳১০,০০০', 25000 => '৳২৫,০০০', 50000 => '৳৫০,০০০', 100000 => '৳১ লক্ষ', 200000 => '৳২ লক্ষ', 500000 => '৳৫ লক্ষ'] as $presetVal => $presetLabel)
                             <button type="button" onclick="setCalculatorAmount({{ $presetVal }})"
-                                    class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-navy-900 hover:text-white text-slate-800 text-xs sm:text-sm font-bold transition-colors">
+                                    class="px-2 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-navy-900 hover:text-white text-slate-800 text-[11px] sm:text-sm font-bold transition-colors text-center">
                                 {{ $presetLabel }}
                             </button>
                         @endforeach
                     </div>
 
                     <input id="calc-slider" type="range" min="1000" max="500000" step="1000" value="50000"
-                           class="w-full accent-navy-900 cursor-pointer mb-2">
+                           class="w-full accent-navy-900 cursor-pointer mb-1.5 sm:mb-2">
 
                     <div class="relative">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 font-extrabold text-slate-500">{{ $currency }}</span>
+                        <span class="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 font-extrabold text-slate-500 text-sm sm:text-base">{{ $currency }}</span>
                         <input id="calc-amount" type="number" min="1000" step="500" value="50000"
-                               class="w-full pl-9 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-navy-900 font-extrabold text-lg focus:outline-none focus:border-navy-900">
+                               class="w-full pl-8 sm:pl-9 pr-3 sm:pr-4 py-2 sm:py-3 rounded-xl bg-slate-50 border border-slate-300 text-navy-900 font-extrabold text-base sm:text-lg focus:outline-none focus:border-navy-900">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">২. সময়কাল (কত মাস):</label>
-                    <div class="grid grid-cols-4 gap-2">
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5 sm:mb-2">২. সময়কাল (কত মাস):</label>
+                    <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
                         @foreach([1 => '১ মাস', 3 => '৩ মাস', 6 => '৬ মাস', 12 => '১২ মাস'] as $mVal => $mLabel)
                             <button type="button" data-months="{{ $mVal }}" onclick="setCalculatorMonths({{ $mVal }})"
-                                    class="month-pill py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all {{ $mVal === 6 ? 'bg-navy-900 text-white border-navy-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100' }}">
+                                    class="month-pill py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold border transition-all {{ $mVal === 6 ? 'bg-navy-900 text-white border-navy-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100' }}">
                                 {{ $mLabel }}
                             </button>
                         @endforeach
@@ -318,39 +322,39 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-6 bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-200 space-y-5">
-                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                    <span class="text-sm font-semibold text-slate-600">আপনার প্যাকেজ:</span>
-                    <span id="calc-pkg-name" class="px-3.5 py-1 rounded-full bg-amber-400 text-navy-950 text-xs font-extrabold">—</span>
+            <div class="lg:col-span-6 bg-slate-50 rounded-2xl sm:rounded-3xl p-3.5 sm:p-8 border border-slate-200 space-y-2.5 sm:space-y-5">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2 sm:pb-3">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-600 shrink-0">আপনার প্যাকেজ:</span>
+                    <span id="calc-pkg-name" class="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-amber-400 text-navy-950 text-[10px] sm:text-xs font-extrabold text-right leading-tight">—</span>
                 </div>
 
-                <div class="space-y-4">
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200">
-                        <p class="text-xs font-semibold text-slate-500">প্রতি মাসে লাভ পাবেন</p>
-                        <p id="calc-monthly-roi" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">—</p>
+                <div class="space-y-2 sm:space-y-4">
+                    <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-slate-200 flex sm:block items-center justify-between gap-2">
+                        <p class="text-[11px] sm:text-xs font-semibold text-slate-500">প্রতি মাসে লাভ পাবেন</p>
+                        <p id="calc-monthly-roi" class="text-base sm:text-3xl font-extrabold text-emerald-600 sm:mt-1">—</p>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="bg-white rounded-2xl p-4 border border-slate-200">
-                            <p class="text-xs font-semibold text-slate-500"><span id="calc-months-label">৬</span> মাসে মোট লাভ</p>
-                            <p id="calc-total-roi" class="text-lg sm:text-xl font-extrabold text-navy-900 mt-1">—</p>
+                    <div class="grid grid-cols-2 gap-2 sm:gap-4">
+                        <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-slate-200">
+                            <p class="text-[10px] sm:text-xs font-semibold text-slate-500"><span id="calc-months-label">৬</span> মাসে মোট লাভ</p>
+                            <p id="calc-total-roi" class="text-xs sm:text-xl font-extrabold text-navy-900 mt-0.5 sm:mt-1 leading-tight">—</p>
                         </div>
-                        <div class="bg-emerald-600 text-white rounded-2xl p-4">
-                            <p class="text-xs text-emerald-100 font-semibold">মোট ফেরত (মূলধন + লাভ)</p>
-                            <p id="calc-grand-total" class="text-lg sm:text-xl font-extrabold mt-1">—</p>
+                        <div class="bg-emerald-600 text-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4">
+                            <p class="text-[10px] sm:text-xs text-emerald-100 font-semibold">মোট ফেরত (মূলধন+লাভ)</p>
+                            <p id="calc-grand-total" class="text-xs sm:text-xl font-extrabold mt-0.5 sm:mt-1 leading-tight">—</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="space-y-2.5">
+                <div class="grid grid-cols-1 gap-1.5 sm:gap-2.5">
                     <button type="button" data-voice-btn="calculator" onclick="playCalculatorVoice()"
-                            class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                            class="w-full py-2 sm:py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2">
                         <span>🔊</span>
                         <span class="voice-label">এই লাভের হিসাব ভয়েসে শুনুন</span>
                     </button>
                     @if($waNumber)
                         <a href="{{ $waUrl }}" target="_blank" rel="noopener"
-                           class="block w-full text-center py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow transition-colors">
+                           class="block w-full text-center py-2.5 sm:py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow transition-colors">
                             WhatsApp এ এই প্ল্যান নিয়ে কথা বলুন
                         </a>
                     @endif
@@ -361,25 +365,25 @@
 </section>
 
 <!-- Highlighted Portfolio Companies & Share Growth -->
-<section id="companies" class="max-w-6xl mx-auto px-3 sm:px-6 pt-16">
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-indigo-950 px-4 py-6 sm:p-10 shadow-2xl border border-gold-400/25">
+<section id="companies" class="max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-16">
+    <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-indigo-950 px-3 py-4 sm:p-10 shadow-2xl border border-gold-400/25">
         <div class="absolute -top-24 -right-24 w-72 h-72 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div class="relative flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-8">
             <div>
-                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-400 text-xs font-extrabold uppercase tracking-wider">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-400 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
+                    <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     হাইলাইটেড শেয়ার পোর্টফোলিও
                 </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">
+                <h2 class="text-lg sm:text-3xl font-extrabold text-white mt-1.5 sm:mt-2 leading-snug">
                     {{ $settings['companies_section_title'] ?? 'পোর্টফোলিও কোম্পানি ও শেয়ার পারফরম্যান্স' }}
                 </h2>
-                <p class="text-sm sm:text-base text-slate-300 mt-1">আমাদের সক্রিয় কোম্পানিগুলোর বর্তমান শেয়ার মূল্য, বিক্রি এবং গ্রোথ:</p>
+                <p class="text-xs sm:text-base text-slate-300 mt-0.5 sm:mt-1">আমাদের সক্রিয় কোম্পানিগুলোর বর্তমান শেয়ার মূল্য, বিক্রি এবং গ্রোথ:</p>
             </div>
-            <div class="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 text-white shrink-0">
-                <span class="text-xs text-slate-300 block">মোট বিক্রিত শেয়ার</span>
-                <span class="text-lg font-extrabold text-gold-400">{{ number_format($companies->sum('shares_sold')) }} টি</span>
+            <div class="bg-white/10 border border-white/15 rounded-xl sm:rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2.5 text-white shrink-0 flex sm:block items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs text-slate-300 sm:block">মোট বিক্রিত শেয়ার</span>
+                <span class="text-sm sm:text-lg font-extrabold text-gold-400">{{ number_format($companies->sum('shares_sold')) }} টি</span>
             </div>
         </div>
 
@@ -411,47 +415,47 @@
                         $compWaUrl = $waNumber ? "https://wa.me/{$waNumber}?text={$compWaText}" : route('contact.index');
                     @endphp
                     <div style="animation-delay: {{ $cIdx * 90 }}ms"
-                         class="slide-card reveal-3d card-3d card-shimmer bg-white rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between border border-white/20">
+                         class="slide-card reveal-3d card-3d card-shimmer bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between border border-white/20">
                         <div class="card-3d-glare"></div>
-                        <div class="h-2.5 w-full bg-gradient-to-r {{ $accent }}"></div>
-                        <div class="p-4 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
+                        <div class="h-2 sm:h-2.5 w-full bg-gradient-to-r {{ $accent }}"></div>
+                        <div class="p-3.5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
                             <div>
-                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center justify-between gap-2 mb-1 sm:mb-1.5">
                                     <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">কোম্পানি {{ $cIdx + 1 }} / {{ $companies->count() }}</span>
-                                    <span class="shrink-0 px-2.5 py-0.5 rounded-xl text-[11px] font-extrabold {{ $company->growth_percent >= 0 ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300' : 'bg-rose-100 text-rose-700 ring-1 ring-rose-300' }}">
+                                    <span class="shrink-0 px-2 py-0.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold {{ $company->growth_percent >= 0 ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300' : 'bg-rose-100 text-rose-700 ring-1 ring-rose-300' }}">
                                         {{ $company->growth_percent >= 0 ? '▲ +' : '▼ ' }}{{ number_format($company->growth_percent, 2) }}% গ্রোথ
                                     </span>
                                 </div>
                                 <div class="card-3d-depth">
                                     @if($company->sector)
-                                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-navy-900/5 text-amber-700 text-[11px] font-extrabold uppercase tracking-wide">{{ $company->sector }}</span>
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-navy-900/5 text-amber-700 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide">{{ $company->sector }}</span>
                                     @endif
-                                    <h3 class="text-xl font-extrabold text-navy-900 mt-1.5">{{ $company->name }}</h3>
+                                    <h3 class="text-base sm:text-xl font-extrabold text-navy-900 mt-1 sm:mt-1.5 leading-snug">{{ $company->name }}</h3>
                                 </div>
                                 @if($company->description)
-                                    <p class="text-sm text-slate-600 mt-3 leading-relaxed">{{ $company->description }}</p>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 sm:mt-3 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">{{ $company->description }}</p>
                                 @endif
                             </div>
 
-                            <div class="mt-5 pt-4 border-t border-slate-100 space-y-3.5 card-3d-depth">
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70">
-                                        <span class="text-[11px] text-slate-500 block font-semibold">শেয়ার মূল্য</span>
-                                        <span class="text-base sm:text-lg font-extrabold text-navy-900">{{ $currency }}{{ number_format($company->share_value, 2) }}</span>
+                            <div class="mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t border-slate-100 space-y-2 sm:space-y-3.5 card-3d-depth">
+                                <div class="grid grid-cols-2 gap-2 sm:gap-3">
+                                    <div class="bg-slate-50 rounded-xl sm:rounded-2xl p-2 sm:p-3 border border-slate-200/70">
+                                        <span class="text-[10px] sm:text-[11px] text-slate-500 block font-semibold">শেয়ার মূল্য</span>
+                                        <span class="text-sm sm:text-lg font-extrabold text-navy-900">{{ $currency }}{{ number_format($company->share_value, 2) }}</span>
                                     </div>
-                                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70">
-                                        <span class="text-[11px] text-slate-500 block font-semibold">বিক্রিত শেয়ার</span>
-                                        <span class="text-base sm:text-lg font-extrabold text-navy-900">{{ number_format($company->shares_sold) }} টি</span>
+                                    <div class="bg-slate-50 rounded-xl sm:rounded-2xl p-2 sm:p-3 border border-slate-200/70">
+                                        <span class="text-[10px] sm:text-[11px] text-slate-500 block font-semibold">বিক্রিত শেয়ার</span>
+                                        <span class="text-sm sm:text-lg font-extrabold text-navy-900">{{ number_format($company->shares_sold) }} টি</span>
                                     </div>
                                 </div>
 
                                 @if($company->total_shares > 0)
                                     <div>
-                                        <div class="flex justify-between text-xs text-slate-600 mb-1.5">
+                                        <div class="flex justify-between text-[11px] sm:text-xs text-slate-600 mb-1 sm:mb-1.5">
                                             <span class="font-semibold">বিক্রি সম্পন্ন</span>
                                             <span class="font-extrabold text-navy-900">{{ $company->sold_percent }}%</span>
                                         </div>
-                                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="w-full h-2 sm:h-2.5 bg-slate-100 rounded-full overflow-hidden">
                                             <div class="h-full bg-gradient-to-r {{ $accent }} rounded-full" style="width: {{ $company->sold_percent }}%"></div>
                                         </div>
                                     </div>
@@ -459,7 +463,7 @@
 
                                 @if($waNumber)
                                     <a href="{{ $compWaUrl }}" target="_blank" rel="noopener"
-                                       class="block w-full text-center py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs transition-colors">
+                                       class="block w-full text-center py-2 sm:py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs transition-colors">
                                         শেয়ার সম্পর্কে জানুন (WhatsApp)
                                     </a>
                                 @endif
@@ -474,8 +478,8 @@
 </section>
 
 <!-- Section 2: Clean Marketing Payouts with Live Simulator -->
-<section id="payouts" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+<section id="payouts" class="max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-16">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-4 sm:mb-8">
         <div>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">
                 {{ $settings['payouts_section_title'] ?? '২. মার্কেটিং পে-আউট (Marketing Payout)' }}
@@ -505,34 +509,34 @@
         </span>
     </div>
     <div id="slider-payouts" class="mobile-slider grid grid-cols-1 md:grid-cols-2 gap-6 card-3d-scene" data-dots="dots-payouts">
-        <div class="slide-card reveal-3d card-3d bg-white rounded-3xl border-2 border-indigo-200 shadow-lg overflow-hidden">
+        <div class="slide-card reveal-3d card-3d bg-white rounded-2xl sm:rounded-3xl border-2 border-indigo-200 shadow-lg overflow-hidden">
             <div class="card-3d-glare"></div>
-            <div class="bg-gradient-to-r from-navy-900 to-indigo-800 text-white px-6 py-4 flex items-center justify-between">
+            <div class="bg-gradient-to-r from-navy-900 to-indigo-800 text-white px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-2">
                 <div>
                     <span class="text-[10px] text-amber-300 font-extrabold uppercase tracking-wider">কমিশন কার্ড ১ / ২</span>
-                    <h3 class="font-bold text-base sm:text-lg">টিম কমিশন (Team Commission)</h3>
+                    <h3 class="font-bold text-sm sm:text-lg">টিম কমিশন (Team Commission)</h3>
                 </div>
-                <span class="text-xs bg-amber-400 text-navy-950 font-extrabold px-2.5 py-1 rounded-full">মোট {{ $teamPayouts->sum('percentage') }}%</span>
+                <span class="text-[11px] sm:text-xs bg-amber-400 text-navy-950 font-extrabold px-2.5 py-0.5 sm:py-1 rounded-full shrink-0">মোট {{ $teamPayouts->sum('percentage') }}%</span>
             </div>
-            <div class="p-6 divide-y divide-slate-100 card-3d-depth">
+            <div class="p-3.5 sm:p-6 divide-y divide-slate-100 card-3d-depth">
                 @forelse($teamPayouts as $payout)
-                    <div class="py-3 flex items-center justify-between text-sm sm:text-base">
+                    <div class="py-2 sm:py-3 flex items-center justify-between text-xs sm:text-base">
                         <span class="font-semibold text-slate-800">{{ $payout->level_label }}</span>
-                        <div class="flex items-center gap-3">
-                            <span class="comm-preview text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg" data-pct="{{ (float) $payout->percentage }}">
+                        <div class="flex items-center gap-2 sm:gap-3">
+                            <span class="comm-preview text-[11px] sm:text-xs font-bold text-indigo-700 bg-indigo-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg" data-pct="{{ (float) $payout->percentage }}">
                                 {{ $currency }}{{ number_format(100000 * (float) $payout->percentage / 100) }}
                             </span>
-                            <span class="font-extrabold text-navy-900 w-14 text-right">{{ $payout->percentage_label }}</span>
+                            <span class="font-extrabold text-navy-900 w-12 sm:w-14 text-right">{{ $payout->percentage_label }}</span>
                         </div>
                     </div>
                 @empty
                     <p class="text-center text-slate-500 py-4">No team commission tiers configured.</p>
                 @endforelse
-                <div class="pt-4 mt-2 border-t-0">
+                <div class="pt-3 sm:pt-4 mt-1 sm:mt-2 border-t-0">
                     <button type="button"
                             data-voice-btn="payout-team"
                             onclick="playPayoutVoice('team')"
-                            class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                            class="w-full py-2 sm:py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
                         <span>🔊</span>
                         <span class="voice-label">টিম কমিশন ভয়েসে শুনুন</span>
                     </button>
@@ -540,34 +544,34 @@
             </div>
         </div>
 
-        <div class="slide-card reveal-3d card-3d bg-white rounded-3xl border-2 border-emerald-200 shadow-lg overflow-hidden" style="animation-delay: 100ms">
+        <div class="slide-card reveal-3d card-3d bg-white rounded-2xl sm:rounded-3xl border-2 border-emerald-200 shadow-lg overflow-hidden" style="animation-delay: 100ms">
             <div class="card-3d-glare"></div>
-            <div class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white px-6 py-4 flex items-center justify-between">
+            <div class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-2">
                 <div>
                     <span class="text-[10px] text-emerald-200 font-extrabold uppercase tracking-wider">কমিশন কার্ড ২ / ২</span>
-                    <h3 class="font-bold text-base sm:text-lg">রেফার কমিশন (Referral Commission)</h3>
+                    <h3 class="font-bold text-sm sm:text-lg">রেফার কমিশন (Referral Commission)</h3>
                 </div>
-                <span class="text-xs bg-white text-emerald-900 font-extrabold px-2.5 py-1 rounded-full">মোট {{ $referralPayouts->sum('percentage') }}%</span>
+                <span class="text-[11px] sm:text-xs bg-white text-emerald-900 font-extrabold px-2.5 py-0.5 sm:py-1 rounded-full shrink-0">মোট {{ $referralPayouts->sum('percentage') }}%</span>
             </div>
-            <div class="p-6 divide-y divide-slate-100 card-3d-depth">
+            <div class="p-3.5 sm:p-6 divide-y divide-slate-100 card-3d-depth">
                 @forelse($referralPayouts as $payout)
-                    <div class="py-3 flex items-center justify-between text-sm sm:text-base">
+                    <div class="py-2 sm:py-3 flex items-center justify-between text-xs sm:text-base">
                         <span class="font-semibold text-slate-800">{{ $payout->level_label }}</span>
-                        <div class="flex items-center gap-3">
-                            <span class="comm-preview text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg" data-pct="{{ (float) $payout->percentage }}">
+                        <div class="flex items-center gap-2 sm:gap-3">
+                            <span class="comm-preview text-[11px] sm:text-xs font-bold text-emerald-700 bg-emerald-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg" data-pct="{{ (float) $payout->percentage }}">
                                 {{ $currency }}{{ number_format(100000 * (float) $payout->percentage / 100) }}
                             </span>
-                            <span class="font-extrabold text-navy-900 w-14 text-right">{{ $payout->percentage_label }}</span>
+                            <span class="font-extrabold text-navy-900 w-12 sm:w-14 text-right">{{ $payout->percentage_label }}</span>
                         </div>
                     </div>
                 @empty
                     <p class="text-center text-slate-500 py-4">No referral commission tiers configured.</p>
                 @endforelse
-                <div class="pt-4 mt-2 border-t-0">
+                <div class="pt-3 sm:pt-4 mt-1 sm:mt-2 border-t-0">
                     <button type="button"
                             data-voice-btn="payout-referral"
                             onclick="playPayoutVoice('referral')"
-                            class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                            class="w-full py-2 sm:py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
                         <span>🔊</span>
                         <span class="voice-label">রেফার কমিশন ভয়েসে শুনুন</span>
                     </button>
@@ -579,28 +583,28 @@
 </section>
 
 <!-- Section 3: Bangla-Explained, Color-Coded Leadership Ranks with Detail Modal -->
-<section id="ranks" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
-    <div class="text-center max-w-3xl mx-auto mb-8">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">
+<section id="ranks" class="max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-16">
+    <div class="text-center max-w-3xl mx-auto mb-4 sm:mb-8">
+        <h2 class="text-xl sm:text-3xl font-extrabold text-navy-900">
             {{ $settings['ranks_section_title'] ?? '৩. নেতৃত্ব পদমর্যাদা, বোনাস এবং ইনসেন্টিভ (Leadership Ranks)' }}
         </h2>
-        <p class="text-sm sm:text-base text-slate-600 mt-2">সহজ কথায়: আপনার ২টি টিমের (Leg A + Leg B) মোট সেলস লক্ষ্য পূরণ হলেই আপনি প্রতি মাসে ফিক্সড বেতন/বোনাস ও বিশেষ পুরস্কার পাবেন।</p>
+        <p class="text-xs sm:text-base text-slate-600 mt-1 sm:mt-2">সহজ কথায়: আপনার ২টি টিমের (Leg A + Leg B) মোট সেলস লক্ষ্য পূরণ হলেই আপনি প্রতি মাসে ফিক্সড বেতন/বোনাস ও বিশেষ পুরস্কার পাবেন।</p>
     </div>
 
     <!-- Plain Bangla Guide Box -->
-    <div class="bg-gradient-to-r from-navy-900 to-indigo-900 text-white rounded-2xl p-5 sm:p-6 mb-8 shadow-md">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <div class="bg-white/10 rounded-xl p-4">
+    <div class="bg-gradient-to-r from-navy-900 to-indigo-900 text-white rounded-2xl p-3.5 sm:p-6 mb-4 sm:mb-8 shadow-md">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4 text-xs sm:text-sm">
+            <div class="bg-white/10 rounded-xl p-2.5 sm:p-4">
                 <p class="font-bold text-gold-400">১. ২টি টিম (২.৫L + ২.৫L মানে কী?)</p>
-                <p class="text-slate-200 mt-1">আপনার ২টি টিম (A ও B) থাকবে। যেমন ৫ লক্ষ লক্ষ্যে প্রতিটি টিম থেকে ২.৫ লক্ষ টাকা সেলস হতে হবে।</p>
+                <p class="text-slate-200 mt-0.5 sm:mt-1 leading-snug">আপনার ২টি টিম (A ও B) থাকবে। যেমন ৫ লক্ষ লক্ষ্যে প্রতিটি টিম থেকে ২.৫ লক্ষ টাকা সেলস হতে হবে।</p>
             </div>
-            <div class="bg-white/10 rounded-xl p-4">
+            <div class="bg-white/10 rounded-xl p-2.5 sm:p-4">
                 <p class="font-bold text-emerald-300">২. মাসিক ফিক্সড বোনাস (Key Profit)</p>
-                <p class="text-slate-200 mt-1">একবার র‍্যাংক অর্জন করলে প্রতি মাসে ১,৫০০ টাকা থেকে ১,০০,০০০ টাকা পর্যন্ত ফিক্সড আয় পাবেন।</p>
+                <p class="text-slate-200 mt-0.5 sm:mt-1 leading-snug">একবার র‍্যাংক অর্জন করলে প্রতি মাসে ১,৫০০ টাকা থেকে ১,০০,০০০ টাকা পর্যন্ত ফিক্সড আয় পাবেন।</p>
             </div>
-            <div class="bg-white/10 rounded-xl p-4">
+            <div class="bg-white/10 rounded-xl p-2.5 sm:p-4">
                 <p class="font-bold text-sky-300">৩. এককালীন পুরস্কার ও ফান্ড</p>
-                <p class="text-slate-200 mt-1">প্রতিটি ধাপে পাবেন স্মার্টফোন, কক্সবাজার ট্যুর, গাড়ি-বাড়ি ফান্ড এবং কোম্পানির প্রফিট শেয়ার।</p>
+                <p class="text-slate-200 mt-0.5 sm:mt-1 leading-snug">প্রতিটি ধাপে পাবেন স্মার্টফোন, কক্সবাজার ট্যুর, গাড়ি-বাড়ি ফান্ড এবং কোম্পানির প্রফিট শেয়ার।</p>
             </div>
         </div>
     </div>
@@ -626,49 +630,52 @@
                 @endphp
                 <div onclick="openRankModal({{ $idx }})"
                      style="animation-delay: {{ min(350, $idx * 60) }}ms"
-                     class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br {{ $theme['card'] }} rounded-3xl border-2 shadow-md hover:shadow-2xl transition-all duration-300 p-6 flex flex-col justify-between cursor-pointer">
+                     class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br {{ $theme['card'] }} rounded-2xl sm:rounded-3xl border-2 shadow-md hover:shadow-2xl transition-all duration-300 p-4 sm:p-6 flex flex-col justify-between cursor-pointer">
                     <div class="card-3d-glare"></div>
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center justify-between gap-2 mb-1.5 sm:mb-2">
                             <span class="text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">র‍্যাংক ধাপ {{ $idx + 1 }} / {{ $ranks->count() }}</span>
-                            <span class="px-2.5 py-0.5 rounded-xl text-[11px] font-extrabold {{ $theme['bonus'] }}">
+                            <span class="px-2 py-0.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold {{ $theme['bonus'] }}">
                                 মাসে {{ $rank->bonus_label }}
                             </span>
                         </div>
-                        <div class="flex items-center gap-2 mb-3 card-3d-depth">
-                            <span class="px-3 py-1 rounded-xl text-xs font-extrabold {{ $theme['badge'] }}">
+                        <div class="flex items-center gap-2 mb-2 sm:mb-3 card-3d-depth">
+                            <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-xl text-[11px] sm:text-xs font-extrabold shrink-0 {{ $theme['badge'] }}">
                                 {{ $rank->rank_code }}
                             </span>
-                            <h3 class="text-lg font-extrabold text-navy-900">{{ $rank->rank_name }}</h3>
+                            <h3 class="text-base sm:text-lg font-extrabold text-navy-900 leading-tight">{{ $rank->rank_name }}</h3>
                         </div>
 
                         <!-- Key Profit Highlight -->
-                        <div class="mt-3 p-3 rounded-xl bg-white/95 border border-slate-200/80 shadow-sm card-3d-depth">
-                            <p class="text-[11px] font-semibold text-slate-500">মূল লাভ — বাৎসরিক ফিক্সড আয় (Key Profit):</p>
-                            <p class="text-base font-extrabold text-emerald-700 mt-0.5">
+                        <div class="mt-2 sm:mt-3 p-2.5 sm:p-3 rounded-xl bg-white/95 border border-slate-200/80 shadow-sm card-3d-depth">
+                            <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500">মূল লাভ — বাৎসরিক ফিক্সড আয় (Key Profit):</p>
+                            <p class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5">
                                 বছরে {{ $currency }}{{ number_format($yearlyBonus) }} (মাসে {{ $rank->bonus_label }})
                             </p>
                         </div>
 
-                        <div class="mt-3 text-sm text-slate-700">
+                        <div class="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-700">
                             <p class="font-bold text-navy-900">কীভাবে পাবেন (লক্ষ্য):</p>
-                            <p class="mt-0.5">{{ $rank->target_label }}</p>
+                            <p class="mt-0.5 leading-snug">{{ $rank->target_label }}</p>
                         </div>
                     </div>
 
-                    <div class="mt-5 space-y-2.5 card-3d-depth">
-                        <div class="p-3 rounded-xl border text-sm font-bold {{ $theme['reward'] }}">
+                    <div class="mt-3 sm:mt-5 space-y-1.5 sm:space-y-2.5 card-3d-depth">
+                        <div class="p-2 sm:p-3 rounded-xl border text-xs sm:text-sm font-bold {{ $theme['reward'] }}">
                             🎁 পুরস্কার: {{ $rank->incentive }}
                         </div>
-                        <button type="button" data-voice-btn="rank-{{ $idx }}" onclick="event.stopPropagation(); playRankVoice({{ $idx }})"
-                                class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs transition-all flex items-center justify-center gap-1.5">
-                            <span>🔊</span>
-                            <span class="voice-label">ভয়েস শুনুন (Play Voice)</span>
-                        </button>
-                        <button type="button" onclick="event.stopPropagation(); openRankModal({{ $idx }})"
-                                class="w-full py-2.5 rounded-xl text-xs font-bold transition-all {{ $theme['btn'] }}">
-                            বিস্তারিত ব্যাখ্যা দেখুন (View Details) &rarr;
-                        </button>
+                        <div class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 sm:gap-2.5">
+                            <button type="button" data-voice-btn="rank-{{ $idx }}" onclick="event.stopPropagation(); playRankVoice({{ $idx }})"
+                                    class="w-full py-2 sm:py-2.5 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-[11px] sm:text-xs transition-all flex items-center justify-center gap-1">
+                                <span>🔊</span>
+                                <span class="voice-label">ভয়েস শুনুন</span>
+                            </button>
+                            <button type="button" onclick="event.stopPropagation(); openRankModal({{ $idx }})"
+                                    class="w-full py-2 sm:py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all {{ $theme['btn'] }}">
+                                <span class="sm:hidden">বিস্তারিত দেখুন &rarr;</span>
+                                <span class="hidden sm:inline">বিস্তারিত ব্যাখ্যা দেখুন (View Details) &rarr;</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -678,17 +685,17 @@
 </section>
 
 <!-- Complete Investment Journey: Register → Request → Authority Process → Daily Profit -->
-<section id="process" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
-    <div class="text-center max-w-3xl mx-auto mb-8">
-        <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider">সম্পূর্ণ প্রক্রিয়া গাইড</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">
+<section id="process" class="max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-16">
+    <div class="text-center max-w-3xl mx-auto mb-4 sm:mb-8">
+        <span class="inline-block px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-indigo-100 text-indigo-800 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">সম্পূর্ণ প্রক্রিয়া গাইড</span>
+        <h2 class="text-xl sm:text-3xl font-extrabold text-navy-900 mt-1.5 sm:mt-2 leading-tight">
             কীভাবে রেজিস্ট্রেশন, বিনিয়োগ ও প্রতিদিন লাভ পাবেন?
         </h2>
-        <p class="text-sm sm:text-base text-slate-600 mt-1">স্বচ্ছ ৪টি ধাপে আপনার বিনিয়োগ অনুমোদন থেকে শুরু করে প্রতিদিন ব্যালেন্সে লাভ যুক্ত হওয়ার সম্পূর্ণ প্রক্রিয়া:</p>
+        <p class="text-xs sm:text-base text-slate-600 mt-1">স্বচ্ছ ৪টি ধাপে আপনার বিনিয়োগ অনুমোদন থেকে শুরু করে প্রতিদিন ব্যালেন্সে লাভ যুক্ত হওয়ার সম্পূর্ণ প্রক্রিয়া:</p>
     </div>
 
-    <div class="md:hidden flex justify-center mb-3">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 text-[11px] font-extrabold shadow-sm">
+    <div class="md:hidden flex justify-center mb-2">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-900 text-[11px] font-extrabold shadow-sm">
             <span class="swipe-arrow-l">&larr;</span>
             <span class="swipe-hand">👆</span>
             <span>৪টি ধাপ দেখতে সোয়াইপ করুন</span>
@@ -696,32 +703,32 @@
         </span>
     </div>
     <div id="slider-process" class="mobile-slider grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 card-3d-scene" data-dots="dots-process">
-        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-sky-50 to-white rounded-3xl border-2 border-sky-200 shadow-md p-6 space-y-3">
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-sky-50 to-white rounded-2xl sm:rounded-3xl border-2 border-sky-200 shadow-md p-4 sm:p-6 space-y-2 sm:space-y-3">
             <div class="card-3d-glare"></div>
-            <span class="inline-flex px-3 py-1 rounded-xl bg-sky-600 text-white text-xs font-extrabold card-3d-depth">ধাপ ১ / ৪</span>
-            <h3 class="text-lg font-extrabold text-navy-900 card-3d-depth">OTP ও NID দিয়ে রেজিস্ট্রেশন</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">সঠিক মোবাইল নম্বরে SMS OTP ভেরিফিকেশন ও জাতীয় পরিচয়পত্রের ছবি দিয়ে নিরাপদ মেম্বার অ্যাকাউন্ট তৈরি করুন।</p>
+            <span class="inline-flex px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-xl bg-sky-600 text-white text-[10px] sm:text-xs font-extrabold card-3d-depth">ধাপ ১ / ৪</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-navy-900 card-3d-depth">OTP ও NID দিয়ে রেজিস্ট্রেশন</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">সঠিক মোবাইল নম্বরে SMS OTP ভেরিফিকেশন ও জাতীয় পরিচয়পত্রের ছবি দিয়ে নিরাপদ মেম্বার অ্যাকাউন্ট তৈরি করুন।</p>
         </div>
 
-        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-indigo-50 to-white rounded-3xl border-2 border-indigo-200 shadow-md p-6 space-y-3" style="animation-delay: 80ms">
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-indigo-50 to-white rounded-2xl sm:rounded-3xl border-2 border-indigo-200 shadow-md p-4 sm:p-6 space-y-2 sm:space-y-3" style="animation-delay: 80ms">
             <div class="card-3d-glare"></div>
-            <span class="inline-flex px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-extrabold card-3d-depth">ধাপ ২ / ৪</span>
-            <h3 class="text-lg font-extrabold text-navy-900 card-3d-depth">রিকোয়েস্ট ও কর্তৃপক্ষের রেসপন্স</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান। কর্তৃপক্ষ ফোন/হোয়াটসঅ্যাপে যোগাযোগ করে পোর্টালে ব্যাংক বা মোবাইল ব্যাংকিং কার্ড পাঠাবে ও বাংলা SMS দেবে।</p>
+            <span class="inline-flex px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-xl bg-indigo-600 text-white text-[10px] sm:text-xs font-extrabold card-3d-depth">ধাপ ২ / ৪</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-navy-900 card-3d-depth">রিকোয়েস্ট ও কর্তৃপক্ষের রেসপন্স</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান। কর্তৃপক্ষ ফোন/হোয়াটসঅ্যাপে যোগাযোগ করে পোর্টালে ব্যাংক বা মোবাইল ব্যাংকিং কার্ড পাঠাবে ও বাংলা SMS দেবে।</p>
         </div>
 
-        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-amber-50 to-white rounded-3xl border-2 border-amber-300 shadow-md p-6 space-y-3" style="animation-delay: 160ms">
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-amber-50 to-white rounded-2xl sm:rounded-3xl border-2 border-amber-300 shadow-md p-4 sm:p-6 space-y-2 sm:space-y-3" style="animation-delay: 160ms">
             <div class="card-3d-glare"></div>
-            <span class="inline-flex px-3 py-1 rounded-xl bg-amber-500 text-navy-950 text-xs font-extrabold card-3d-depth">ধাপ ৩ / ৪</span>
-            <h3 class="text-lg font-extrabold text-navy-900 card-3d-depth">রসিদ আপলোড ও অফিসিয়াল রসিদ</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">নির্ধারিত মাধ্যমে পেমেন্ট করে শুধু রসিদ/স্ক্রিনশট আপলোড করুন। যাচাই শেষে কর্তৃপক্ষ আপনাকে প্রিন্টযোগ্য অফিসিয়াল ব্যাংক ও থার্মাল রসিদ দেবে।</p>
+            <span class="inline-flex px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-xl bg-amber-500 text-navy-950 text-[10px] sm:text-xs font-extrabold card-3d-depth">ধাপ ৩ / ৪</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-navy-900 card-3d-depth">রসিদ আপলোড ও অফিসিয়াল রসিদ</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">নির্ধারিত মাধ্যমে পেমেন্ট করে শুধু রসিদ/স্ক্রিনশট আপলোড করুন। যাচাই শেষে কর্তৃপক্ষ আপনাকে প্রিন্টযোগ্য অফিসিয়াল ব্যাংক ও থার্মাল রসিদ দেবে।</p>
         </div>
 
-        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-emerald-50 to-white rounded-3xl border-2 border-emerald-300 shadow-md p-6 space-y-3" style="animation-delay: 240ms">
+        <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-emerald-50 to-white rounded-2xl sm:rounded-3xl border-2 border-emerald-300 shadow-md p-4 sm:p-6 space-y-2 sm:space-y-3" style="animation-delay: 240ms">
             <div class="card-3d-glare"></div>
-            <span class="inline-flex px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-extrabold card-3d-depth">ধাপ ৪ / ৪</span>
-            <h3 class="text-lg font-extrabold text-navy-900 card-3d-depth">প্রতিদিন ব্যালেন্সে লাভ যোগ</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">অনুমোদনের পর থেকে প্রতিদিন প্যাকেজের গড় মাসিক লাভ ÷ ৩০ হারে স্বয়ংক্রিয়ভাবে ব্যালেন্সে লাভ যোগ হয় — যা লাইভ গ্রাফ ও আলাদা প্যাকেজ কার্ডে দেখা যাবে।</p>
+            <span class="inline-flex px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-xl bg-emerald-600 text-white text-[10px] sm:text-xs font-extrabold card-3d-depth">ধাপ ৪ / ৪</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-navy-900 card-3d-depth">প্রতিদিন ব্যালেন্সে লাভ যোগ</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">অনুমোদনের পর থেকে প্রতিদিন প্যাকেজের গড় মাসিক লাভ ÷ ৩০ হারে স্বয়ংক্রিয়ভাবে ব্যালেন্সে লাভ যোগ হয় — যা লাইভ গ্রাফ ও আলাদা প্যাকেজ কার্ডে দেখা যাবে।</p>
         </div>
     </div>
     <div id="dots-process" class="md:hidden flex items-center justify-center gap-1.5 mt-2"></div>

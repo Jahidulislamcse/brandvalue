@@ -122,15 +122,15 @@
                 gap: 0.75rem;
                 width: 100%;
                 box-sizing: border-box;
-                padding: 0 0 0.75rem 0;
+                padding: 2px 3px 0.5rem 3px;
                 scrollbar-width: none;
             }
             .mobile-slider::-webkit-scrollbar { display: none; }
             .mobile-slider > .slide-card {
-                flex: 0 0 100%;
-                width: 100%;
-                min-width: 100%;
-                max-width: 100%;
+                flex: 0 0 calc(100% - 6px);
+                width: calc(100% - 6px);
+                min-width: calc(100% - 6px);
+                max-width: calc(100% - 6px);
                 box-sizing: border-box;
                 scroll-snap-align: center;
                 scroll-snap-stop: always;
@@ -151,8 +151,8 @@
         .mini-preview-strip::-webkit-scrollbar { display: none; }
         .mini-preview-card {
             flex: 0 0 auto;
-            min-width: 82px;
-            max-width: 120px;
+            min-width: 76px;
+            max-width: 112px;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
         }
         .mini-preview-card.is-active {
