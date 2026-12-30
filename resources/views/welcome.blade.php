@@ -482,10 +482,17 @@
             </h2>
             <p class="text-sm sm:text-base text-slate-600 mt-1">টিম ও রেফারেল থেকে ৫ লেয়ার পর্যন্ত কমিশন আয় করুন।</p>
         </div>
-        <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-sm">
-            <label for="comm-amount" class="text-xs sm:text-sm font-bold text-slate-700">উদাহরণ সেলস ({{ $currency }}):</label>
-            <input id="comm-amount" type="number" min="1000" step="5000" value="100000"
-                   class="w-28 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-sm font-extrabold text-navy-900 outline-none focus:border-navy-900">
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="button" data-voice-btn="payout-all" onclick="playPayoutVoice('all')"
+                    class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-2 shrink-0">
+                <span>🔊</span>
+                <span class="voice-label">কমিশন ভয়েসে শুনুন</span>
+            </button>
+            <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-sm">
+                <label for="comm-amount" class="text-xs sm:text-sm font-bold text-slate-700">উদাহরণ সেলস ({{ $currency }}):</label>
+                <input id="comm-amount" type="number" min="1000" step="5000" value="100000"
+                       class="w-28 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-sm font-extrabold text-navy-900 outline-none focus:border-navy-900">
+            </div>
         </div>
     </div>
 
@@ -521,6 +528,15 @@
                 @empty
                     <p class="text-center text-slate-500 py-4">No team commission tiers configured.</p>
                 @endforelse
+                <div class="pt-4 mt-2 border-t-0">
+                    <button type="button"
+                            data-voice-btn="payout-team"
+                            onclick="playPayoutVoice('team')"
+                            class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                        <span>🔊</span>
+                        <span class="voice-label">টিম কমিশন ভয়েসে শুনুন</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -547,6 +563,15 @@
                 @empty
                     <p class="text-center text-slate-500 py-4">No referral commission tiers configured.</p>
                 @endforelse
+                <div class="pt-4 mt-2 border-t-0">
+                    <button type="button"
+                            data-voice-btn="payout-referral"
+                            onclick="playPayoutVoice('referral')"
+                            class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                        <span>🔊</span>
+                        <span class="voice-label">রেফার কমিশন ভয়েসে শুনুন</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -776,6 +801,8 @@
 <script>
     const packagesData = @json($packages->values());
     const ranksData = @json($ranks->values());
+    const teamPayoutsData = @json($teamPayouts->values());
+    const referralPayoutsData = @json($referralPayouts->values());
     const currencySymbol = @json($currency);
     const waNumberBase = @json($waNumber);
     let selectedMonths = 6;
@@ -1029,6 +1056,9 @@
             const key = btn.dataset.voiceBtn;
             if (key === 'overview') label.textContent = 'পুরো প্ল্যান ভয়েসে শুনুন (Listen Overview)';
             else if (key === 'calculator') label.textContent = 'এই লাভের হিসাব ভয়েসে শুনুন';
+            else if (key === 'payout-all') label.textContent = 'কমিশন ভয়েসে শুনুন';
+            else if (key === 'payout-team') label.textContent = 'টিম কমিশন ভয়েসে শুনুন';
+            else if (key === 'payout-referral') label.textContent = 'রেফার কমিশন ভয়েসে শুনুন';
             else if (key === 'rank-modal') label.textContent = 'এই র‍্যাংক সম্পর্কে ভয়েসে শুনুন';
             else if (key.startsWith('rank-')) label.textContent = 'ভয়েস শুনুন (Play Voice)';
             else label.textContent = 'ভয়েস শুনুন (Play Voice Guide)';
@@ -1185,7 +1215,73 @@
         return `${minText} থেকে ${formatSpokenBanglaAmount(maxAmt)}`;
     }
 
+    function formatSpokenBanglaPercent(pct) {
+        const val = parseFloat(pct || 0);
+        if (Math.abs(val - 0.5) < 0.001) return 'শূন্য দশমিক পাঁচ শতাংশ';
+        if (Number.isInteger(val)) return `${val} শতাংশ`;
+        const [whole, frac] = val.toFixed(2).replace(/0+$/, '').split('.');
+        return frac ? `${whole} দশমিক ${frac} শতাংশ` : `${whole} শতাংশ`;
+    }
+
+    function buildPayoutSpokenList(items, kind, baseAmount) {
+        const bnParts = [];
+        const enParts = [];
+        const totalPct = items.reduce((sum, it) => sum + parseFloat(it.percentage || 0), 0);
+        const totalAmt = (baseAmount * totalPct) / 100;
+
+        items.forEach((item, idx) => {
+            const pct = parseFloat(item.percentage || 0);
+            const amt = (baseAmount * pct) / 100;
+            const spokenLabel = kind === 'team'
+                ? `${idx + 1} নম্বর লেয়ারে`
+                : `জেনারেশন ${idx + 1} এ`;
+            const enLabel = kind === 'team' ? `Layer ${idx + 1}` : `Generation ${idx + 1}`;
+            bnParts.push(`${spokenLabel} ${formatSpokenBanglaPercent(pct)}, অর্থাৎ ${formatSpokenBanglaAmount(amt)}`);
+            enParts.push(`${pct} percent (${formatBD(amt)} Taka) at ${enLabel}`);
+        });
+
+        return {
+            bnList: bnParts.join(', '),
+            enList: enParts.join(', '),
+            totalPct,
+            totalAmt,
+        };
+    }
+
+    function playPayoutVoice(type = 'all') {
+        const rawBase = parseFloat(document.getElementById('comm-amount')?.value || 100000);
+        const baseAmount = rawBase > 0 ? rawBase : 100000;
+        const spokenBase = formatSpokenBanglaAmount(baseAmount);
+
+        const teamInfo = buildPayoutSpokenList(teamPayoutsData, 'team', baseAmount);
+        const refInfo = buildPayoutSpokenList(referralPayoutsData, 'referral', baseAmount);
+
+        if (type === 'team') {
+            if (!teamPayoutsData.length) return;
+            const bn = `স্যার, আপনি শুনছেন টিম কমিশনের বিস্তারিত বিবরণ। আমাদের টিম কমিশন মোট ${teamPayoutsData.length}টি লেয়ারে মোট ${formatSpokenBanglaPercent(teamInfo.totalPct)}। ধরুন আপনার টিমে ${spokenBase} সেলস হলো। তাহলে আপনি পাবেন: ${teamInfo.bnList}। অর্থাৎ মোট টিম কমিশন দাঁড়াবে ${formatSpokenBanglaAmount(teamInfo.totalAmt)}। তাই আজই আপনার টিম গড়ে তুলুন এবং বাড়তি আয় শুরু করুন স্যার।`;
+            const en = `Sir, here is the Team Commission breakdown across ${teamPayoutsData.length} layers totaling ${teamInfo.totalPct} percent. On ${formatBD(baseAmount)} Taka team sales, you earn: ${teamInfo.enList}. That is a total team commission of ${formatBD(teamInfo.totalAmt)} Taka!`;
+            speakScript('payout-team', 'টিম কমিশন (Team Commission)', bn, en);
+            return;
+        }
+
+        if (type === 'referral') {
+            if (!referralPayoutsData.length) return;
+            const bn = `স্যার, আপনি শুনছেন রেফার কমিশনের বিস্তারিত বিবরণ। আমাদের রেফারেল কমিশন মোট ${referralPayoutsData.length}টি জেনারেশনে মোট ${formatSpokenBanglaPercent(refInfo.totalPct)}। ধরুন ${spokenBase} সেলস হলো। তাহলে আপনি পাবেন: ${refInfo.bnList}। অর্থাৎ মোট রেফারেল কমিশন দাঁড়াবে ${formatSpokenBanglaAmount(refInfo.totalAmt)}। যত বেশি মানুষ রেফার করবেন, আপনার আয় তত বেশি বৃদ্ধি পাবে স্যার।`;
+            const en = `Sir, here is the Referral Commission breakdown across ${referralPayoutsData.length} generations totaling ${refInfo.totalPct} percent. On ${formatBD(baseAmount)} Taka sales, you earn: ${refInfo.enList}. That is a total referral commission of ${formatBD(refInfo.totalAmt)} Taka!`;
+            speakScript('payout-referral', 'রেফার কমিশন (Referral Commission)', bn, en);
+            return;
+        }
+
+        const combinedPct = teamInfo.totalPct + refInfo.totalPct;
+        const combinedAmt = teamInfo.totalAmt + refInfo.totalAmt;
+        const bn = `স্যার, এখন আপনি শুনছেন মার্কেটিং পে-আউট অর্থাৎ টিম ও রেফার কমিশনের সম্পূর্ণ হিসাব। ধরুন আপনার নেটওয়ার্কে ${spokenBase} সেলস হলো। প্রথমে টিম কমিশনে মোট ${formatSpokenBanglaPercent(teamInfo.totalPct)} হিসেবে পাবেন: ${teamInfo.bnList}; মোট ${formatSpokenBanglaAmount(teamInfo.totalAmt)}। আর রেফার কমিশনে মোট ${formatSpokenBanglaPercent(refInfo.totalPct)} হিসেবে পাবেন: ${refInfo.bnList}; মোট ${formatSpokenBanglaAmount(refInfo.totalAmt)}। অর্থাৎ টিম ও রেফার মিলিয়ে মোট ${formatSpokenBanglaPercent(combinedPct)} হারে ${formatSpokenBanglaAmount(combinedAmt)} পর্যন্ত কমিশন আয়ের সুযোগ রয়েছে। বিস্তারিত জানতে নিচের হোয়াটসঅ্যাপ বাটনে যোগাযোগ করুন স্যার।`;
+        const en = `Sir, here is the complete Marketing Payout overview on ${formatBD(baseAmount)} Taka sales. Team Commission totals ${teamInfo.totalPct} percent (${formatBD(teamInfo.totalAmt)} Taka): ${teamInfo.enList}. Referral Commission totals ${refInfo.totalPct} percent (${formatBD(refInfo.totalAmt)} Taka): ${refInfo.enList}. Combined payout potential is ${combinedPct} percent, or ${formatBD(combinedAmt)} Taka!`;
+        speakScript('payout-all', 'মার্কেটিং পে-আউট (Team & Referral)', bn, en);
+    }
+
     function playOverviewVoice() {
+        const overviewTeam = buildPayoutSpokenList(teamPayoutsData, 'team', 100000);
+        const overviewRef = buildPayoutSpokenList(referralPayoutsData, 'referral', 100000);
         const bn = `স্যার, ${brandTitle} এর পি এস পি এবং পি এস এইচ এন্ট্রাপ্রেনার প্রজেক্টে আপনাকে আন্তরিক স্বাগতম। এখন আমি আপনাকে পুরো বিনিয়োগ প্ল্যান, উদাহরণ, দৈনিক লাভ যোগ হওয়ার নিয়ম এবং রেজিস্ট্রেশন প্রক্রিয়াটি সহজভাবে বুঝিয়ে বলছি।
 
 প্রথমে আসি ইনভেস্টমেন্ট প্যাকেজ ও লাভের উদাহরণে। আমাদের রয়েছে ৩টি প্যাকেজ।
@@ -1193,7 +1289,7 @@
 প্যাকেজ ২: বিনিয়োগ সীমা ৫০ হাজার টাকা থেকে ১ লক্ষ ৫০ হাজার টাকা, মাসিক লাভ ৫ শতাংশ থেকে ৭ শতাংশ। উদাহরণস্বরূপ, আপনি ৫০ হাজার টাকা বিনিয়োগ করলে প্রতি মাসে ২ হাজার ৫০০ টাকা থেকে ৩ হাজার ৫০০ টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ১০০ টাকা করে লাভ পাবেন।
 প্যাকেজ ৩: বিনিয়োগ সীমা ১ লক্ষ ৫০ হাজার টাকা বা তার বেশি, মাসিক লাভ ৭ শতাংশ থেকে ১০ শতাংশ। উদাহরণস্বরূপ, আপনি ২ লক্ষ টাকা বিনিয়োগ করলে প্রতি মাসে ১৪ হাজার টাকা থেকে ২০ হাজার টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ৫৬৭ টাকা করে লাভ পাবেন।
 
-এবার আসি টিম ও রেফারেল কমিশনের উদাহরণে। ধরুন আপনার টিমে ১ লক্ষ টাকার সেলস হলো। তাহলে টিম কমিশন হিসেবে ১ম লেয়ারে ৫ হাজার টাকা, ২য় লেয়ারে ৮ হাজার টাকা, ৩য় লেয়ারে ৩ হাজার টাকা, ৪র্থ লেয়ারে ২ হাজার টাকা এবং ৫ম লেয়ারে ১ হাজার টাকা পাবেন। একইভাবে রেফার কমিশনে ১ম জেনারেশনে ৫ হাজার টাকা, ২য় জেনারেশনে ২ হাজার টাকা, ৩য় জেনারেশনে ১ হাজার টাকা, ৪র্থ জেনারেশনে ৫০০ টাকা এবং ৫ম জেনারেশনে ৫০০ টাকা আয় করবেন।
+এবার আসি টিম ও রেফারেল কমিশনের উদাহরণে। ধরুন আপনার টিমে ১ লক্ষ টাকার সেলস হলো। তাহলে টিম কমিশন হিসেবে মোট ${formatSpokenBanglaPercent(overviewTeam.totalPct)} হারে পাবেন: ${overviewTeam.bnList}। একইভাবে রেফার কমিশনে মোট ${formatSpokenBanglaPercent(overviewRef.totalPct)} হারে পাবেন: ${overviewRef.bnList}।
 
 পাশাপাশি ৭টি লিডারশিপ র‍্যাংকে লক্ষ্য পূরণ করলে প্রতি মাসে ১ হাজার ৫০০ টাকা থেকে ১ লক্ষ টাকা পর্যন্ত ফিক্সড মাসিক বোনাস, এবং স্মার্ট ফোন, কক্সবাজার ট্যুর, গাড়ি ফান্ড, বাড়ি ফান্ড ও কোম্পানির প্রফিট শেয়ারের মতো বড় পুরস্কার জিততে পারবেন।
 
@@ -1212,8 +1308,8 @@ Package 1 (1,000 to 50,000 Taka) earns 3 to 5 percent monthly. Investing 10,000 
 Package 2 (50,000 to 150,000 Taka) earns 5 to 7 percent monthly. Investing 50,000 Taka gives 2,500 to 3,500 Taka monthly, about 100 Taka per day.
 Package 3 (150,000 Taka and above) earns 7 to 10 percent monthly. Investing 200,000 Taka gives 14,000 to 20,000 Taka monthly, about 567 Taka per day.
 Second, Team and Referral Commission example on 100,000 Taka team sales:
-Team Commission pays 5,000 Taka at layer 1, 8,000 Taka at layer 2, 3,000 Taka at layer 3, 2,000 Taka at layer 4, and 1,000 Taka at layer 5.
-Referral Commission pays 5,000 Taka at generation 1, 2,000 Taka at generation 2, 1,000 Taka at generation 3, and 500 Taka each at generations 4 and 5.
+Team Commission pays ${overviewTeam.enList} (total ${overviewTeam.totalPct} percent).
+Referral Commission pays ${overviewRef.enList} (total ${overviewRef.totalPct} percent).
 Third, Daily Profit Balance: Once approved, every day your package's average monthly profit divided by 30 is automatically added to your Member Portal balance with live per-package cards and growth charts.
 Finally, how to register and invest:
 Step 1: Register with your valid Bangladeshi phone number via OTP verification and upload your NID photo.
