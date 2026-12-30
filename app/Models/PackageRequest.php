@@ -12,6 +12,7 @@ class PackageRequest extends Model
         'user_id',
         'investment_package_id',
         'amount',
+        'duration_months',
         'member_note',
         'status',
         'admin_note',
@@ -33,6 +34,7 @@ class PackageRequest extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'duration_months' => 'integer',
             'sent_payment_option_ids' => 'array',
             'contacted_at' => 'datetime',
             'payment_submitted_at' => 'datetime',

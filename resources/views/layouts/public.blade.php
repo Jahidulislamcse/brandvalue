@@ -315,6 +315,9 @@
                     <h3 class="text-lg font-bold text-white">{{ $brandName }}</h3>
                     <p class="text-sm text-gold-400 mt-1">{{ $projectTitle }}</p>
                     <p class="text-xs text-slate-400 mt-2">{{ $settings['project_subtitle'] ?? '' }}</p>
+                    <p class="inline-block mt-3 px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">
+                        ন্যূনতম বিনিয়োগ মেয়াদ: ৬ মাস (Minimum 6 Months)
+                    </p>
                 </div>
                 <div class="text-sm space-y-1.5">
                     <h4 class="font-semibold text-white mb-2">Contact Information</h4>

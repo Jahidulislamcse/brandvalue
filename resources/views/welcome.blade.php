@@ -115,7 +115,7 @@
             <div class="card-3d-depth">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">ধাপ ১ / ৩ &bull; শুরু করুন</span>
                 <h2 class="font-extrabold text-navy-900 text-sm sm:text-base">প্যাকেজ বাছাই করুন</h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-snug">আপনার বাজেট অনুযায়ী ১,০০০ টাকা থেকে শুরু করে যেকোনো প্যাকেজ বেছে নিন।</p>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-snug">আপনার বাজেট অনুযায়ী ১,০০০ টাকা থেকে শুরু করে যেকোনো প্যাকেজ বেছে নিন (সর্বনিম্ন মেয়াদ ৬ মাস)।</p>
             </div>
         </div>
         <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-emerald-50 to-white rounded-2xl border-2 border-emerald-200 shadow-lg p-3.5 sm:p-5 flex items-start gap-3 sm:gap-4" style="animation-delay: 80ms">
@@ -228,6 +228,10 @@
                                     <span class="text-slate-600 text-xs sm:text-sm">বিনিয়োগ সীমা:</span>
                                     <span class="font-extrabold text-navy-900 text-xs sm:text-sm">{{ $pkg->range_label }}</span>
                                 </div>
+                                <div class="flex justify-between items-center py-1 sm:py-1.5 border-b border-slate-200/70">
+                                    <span class="text-slate-600 text-xs sm:text-sm">ন্যূনতম মেয়াদ:</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-[11px] sm:text-xs">সর্বনিম্ন ৬ মাস</span>
+                                </div>
                                 <div class="p-2.5 sm:p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
                                     <p class="text-[10px] sm:text-[11px] text-emerald-800 font-bold">সহজ উদাহরণ (Significance):</p>
                                     <p class="text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5">
@@ -317,9 +321,12 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs sm:text-sm font-extrabold text-navy-900 mb-1.5 sm:mb-2">২. সময়কাল (কত মাস):</label>
+                    <div class="flex items-center justify-between gap-2 mb-1.5 sm:mb-2">
+                        <label class="block text-xs sm:text-sm font-extrabold text-navy-900">২. সময়কাল (কত মাস):</label>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] sm:text-[11px] font-extrabold">সর্বনিম্ন ৬ মাস</span>
+                    </div>
                     <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
-                        @foreach([1 => '১ মাস', 3 => '৩ মাস', 6 => '৬ মাস', 12 => '১২ মাস'] as $mVal => $mLabel)
+                        @foreach([6 => '৬ মাস', 12 => '১২ মাস', 18 => '১৮ মাস', 24 => '২৪ মাস'] as $mVal => $mLabel)
                             <button type="button" data-months="{{ $mVal }}" onclick="setCalculatorMonths({{ $mVal }})"
                                     class="month-pill py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-extrabold border-2 shadow-[0_3px_0_rgba(15,39,71,0.12)] active:translate-y-0.5 active:shadow-none transition-all {{ $mVal === 6 ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50' }}">
                                 {{ $mLabel }}
@@ -725,7 +732,7 @@
             <div class="card-3d-glare"></div>
             <span class="inline-flex px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-xl bg-indigo-600 text-white text-[10px] sm:text-xs font-extrabold card-3d-depth">ধাপ ২ / ৪</span>
             <h3 class="text-base sm:text-lg font-extrabold text-navy-900 card-3d-depth">রিকোয়েস্ট ও কর্তৃপক্ষের রেসপন্স</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান। কর্তৃপক্ষ ফোন/হোয়াটসঅ্যাপে যোগাযোগ করে পোর্টালে ব্যাংক বা মোবাইল ব্যাংকিং কার্ড পাঠাবে ও বাংলা SMS দেবে।</p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-snug sm:leading-relaxed">পছন্দের প্যাকেজ, অ্যামাউন্ট ও সর্বনিম্ন ৬ মাসের মেয়াদ দিয়ে রিকোয়েস্ট পাঠান। কর্তৃপক্ষ ফোন/হোয়াটসঅ্যাপে যোগাযোগ করে পোর্টালে ব্যাংক বা মোবাইল ব্যাংকিং কার্ড পাঠাবে ও বাংলা SMS দেবে।</p>
         </div>
 
         <div class="slide-card reveal-3d card-3d overflow-hidden bg-gradient-to-br from-amber-50 to-white rounded-2xl sm:rounded-3xl border-2 border-amber-300 shadow-md p-4 sm:p-6 space-y-2 sm:space-y-3" style="animation-delay: 160ms">
@@ -1429,8 +1436,8 @@
             {
                 target: '#packages',
                 title: 'স্বাগতম — পুরো প্ল্যান গাইড',
-                bn: `স্যার, ${brandTitle} এর পি এস পি এবং পি এস এইচ এন্ট্রাপ্রেনার প্রজেক্টে আপনাকে আন্তরিক স্বাগতম। এখন আমি আপনাকে পুরো বিনিয়োগ প্ল্যান, উদাহরণ, দৈনিক লাভ যোগ হওয়ার নিয়ম এবং রেজিস্ট্রেশন প্রক্রিয়াটি ধাপে ধাপে স্ক্রিনে দেখিয়ে সহজভাবে বুঝিয়ে বলছি।`,
-                en: `Hello Sir! Welcome to ${brandTitle}, PSP and PSH Entrepreneur Project. Let me guide you through every section of the plan right on screen.`,
+                bn: `স্যার, ${brandTitle} এর পি এস পি এবং পি এস এইচ এন্ট্রাপ্রেনার প্রজেক্টে আপনাকে আন্তরিক স্বাগতম। উল্লেখ্য, আমাদের প্রতিটি বিনিয়োগ সর্বনিম্ন ৬ মাস মেয়াদের জন্য হতে হবে। এখন আমি আপনাকে পুরো বিনিয়োগ প্ল্যান, উদাহরণ, দৈনিক লাভ যোগ হওয়ার নিয়ম এবং রেজিস্ট্রেশন প্রক্রিয়াটি ধাপে ধাপে স্ক্রিনে দেখিয়ে সহজভাবে বুঝিয়ে বলছি।`,
+                en: `Hello Sir! Welcome to ${brandTitle}, PSP and PSH Entrepreneur Project. Please note that every investment requires a minimum term of 6 months. Let me guide you through every section of the plan right on screen.`,
             },
             {
                 target: '#packages',
@@ -1511,8 +1518,8 @@
         const spokenYearlyMin = formatSpokenBanglaAmount(yearlyMin);
         const spokenYearlyMax = formatSpokenBanglaAmount(yearlyMax);
 
-        const bn = `স্যার, আপনি এখন শুনছেন ${pkg.name} এর বিস্তারিত বিবরণ। যারা নিয়মিত ও নিরাপদ মাসিক আয় গড়ে তুলতে চান, তাদের জন্য ${pkg.name} একটি অত্যন্ত চমৎকার প্যাকেজ। এই প্যাকেজে আপনি ${spokenRange} পর্যন্ত বিনিয়োগ করতে পারবেন। এতে আপনার মাসিক লাভের হার থাকবে ${spokenRoi}। একটি সহজ উদাহরণ দিচ্ছি স্যার: আপনি যদি এই প্যাকেজে ${spokenSample} বিনিয়োগ করেন, তবে প্রতি মাসে আপনার সম্ভাব্য লাভ হবে ${spokenMinProfit} থেকে ${spokenMaxProfit} পর্যন্ত। অর্থাৎ, এক বছরে বা ১২ মাসে আপনার মোট সম্ভাব্য মুনাফা দাঁড়াবে ${spokenYearlyMin} থেকে ${spokenYearlyMax} পর্যন্ত, এবং মেয়াদ শেষে আপনার মূল টাকা সম্পূর্ণ সুরক্ষিত থাকবে। এর সাথে আপনি যদি টিম তৈরি করেন, তবে ৫টি লেয়ার থেকে বাড়তি টিম কমিশন ও রেফারেল বোনাসও পাবেন। তাই দেরি না করে আজই আপনার আর্থিক উন্নতির যাত্রা শুরু করুন স্যার, অথবা নিচের হোয়াটসঅ্যাপ বাটনে ক্লিক করে আমাদের প্রতিনিধির সাথে কথা বলুন।`;
-        const en = `Introducing ${pkg.name}! With an investment range of ${pkg.range_label}, you earn a monthly ROI of ${pkg.min_roi} percent to ${pkg.max_roi} percent. For example, investing ${formatBD(sampleAmount)} Taka can generate ${formatBD(minProfit)} to ${formatBD(maxProfit)} Taka every month. Start growing your wealth with ${pkg.name} today!`;
+        const bn = `স্যার, আপনি এখন শুনছেন ${pkg.name} এর বিস্তারিত বিবরণ। যারা নিয়মিত ও নিরাপদ মাসিক আয় গড়ে তুলতে চান, তাদের জন্য ${pkg.name} একটি অত্যন্ত চমৎকার প্যাকেজ। এই প্যাকেজে আপনি ${spokenRange} পর্যন্ত সর্বনিম্ন ৬ মাসের জন্য বিনিয়োগ করতে পারবেন। এতে আপনার মাসিক লাভের হার থাকবে ${spokenRoi}। একটি সহজ উদাহরণ দিচ্ছি স্যার: আপনি যদি এই প্যাকেজে ${spokenSample} বিনিয়োগ করেন, তবে প্রতি মাসে আপনার সম্ভাব্য লাভ হবে ${spokenMinProfit} থেকে ${spokenMaxProfit} পর্যন্ত। অর্থাৎ, এক বছরে বা ১২ মাসে আপনার মোট সম্ভাব্য মুনাফা দাঁড়াবে ${spokenYearlyMin} থেকে ${spokenYearlyMax} পর্যন্ত, এবং মেয়াদ শেষে আপনার মূল টাকা সম্পূর্ণ সুরক্ষিত থাকবে। এর সাথে আপনি যদি টিম তৈরি করেন, তবে ৫টি লেয়ার থেকে বাড়তি টিম কমিশন ও রেফারেল বোনাসও পাবেন। তাই দেরি না করে আজই আপনার আর্থিক উন্নতির যাত্রা শুরু করুন স্যার, অথবা নিচের হোয়াটসঅ্যাপ বাটনে ক্লিক করে আমাদের প্রতিনিধির সাথে কথা বলুন।`;
+        const en = `Introducing ${pkg.name}! With an investment range of ${pkg.range_label} and a minimum term of 6 months, you earn a monthly ROI of ${pkg.min_roi} percent to ${pkg.max_roi} percent. For example, investing ${formatBD(sampleAmount)} Taka can generate ${formatBD(minProfit)} to ${formatBD(maxProfit)} Taka every month. Start growing your wealth with ${pkg.name} today!`;
 
         speakScript(`pkg-${pkg.id}`, pkg.name, bn, en);
     }

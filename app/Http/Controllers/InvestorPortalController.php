@@ -164,13 +164,19 @@ class InvestorPortalController extends Controller
         $validated = $request->validate([
             'investment_package_id' => ['required', 'exists:investment_packages,id'],
             'amount' => ['required', 'numeric', 'min:1000'],
+            'duration_months' => ['required', 'integer', 'min:6', 'max:120'],
+            'accept_min_term' => ['accepted'],
             'member_note' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'duration_months.min' => 'বিনিয়োগের ন্যূনতম মেয়াদ ৬ মাস হতে হবে (Minimum investment duration is 6 months).',
+            'accept_min_term.accepted' => 'রিকোয়েস্ট পাঠানোর আগে সর্বনিম্ন ৬ মাসের বিনিয়োগ শর্তে সম্মতি দিন।',
         ]);
 
         $packageRequest = PackageRequest::create([
             'user_id' => Auth::id(),
             'investment_package_id' => $validated['investment_package_id'],
             'amount' => $validated['amount'],
+            'duration_months' => (int) $validated['duration_months'],
             'member_note' => $validated['member_note'] ?? null,
             'status' => 'pending',
         ]);
@@ -182,13 +188,14 @@ class InvestorPortalController extends Controller
         $memberPhone = $packageRequest->user->phone ?? '';
         $pkgName = $packageRequest->package->name ?? 'Package';
         $amountFmt = number_format((float) $packageRequest->amount);
+        $durationMonths = (int) $packageRequest->duration_months;
         $note = trim((string) ($packageRequest->member_note ?? ''));
         $notePart = $note !== '' ? " নোট: {$note}।" : '';
 
-        $alertMsg = "নতুন প্যাকেজ রিকোয়েস্ট! মেম্বার: {$memberName} ({$memberPhone}), প্যাকেজ: {$pkgName}, পরিমাণ: ৳{$amountFmt}।{$notePart} দেখুন: " . route('admin.requests.index') . " - {$brand}";
+        $alertMsg = "নতুন প্যাকেজ রিকোয়েস্ট! মেম্বার: {$memberName} ({$memberPhone}), প্যাকেজ: {$pkgName}, পরিমাণ: ৳{$amountFmt}, মেয়াদ: {$durationMonths} মাস।{$notePart} দেখুন: " . route('admin.requests.index') . " - {$brand}";
         $sms->notifyAdmin($alertMsg, "{$brand} New Request");
 
-        return back()->with('success', 'আপনার প্যাকেজ রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন আপনার সাথে যোগাযোগ করে ব্যাংক/মোবাইল ব্যাংকিং তথ্য দেবেন।');
+        return back()->with('success', "আপনার {$durationMonths} মাসের প্যাকেজ রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন আপনার সাথে যোগাযোগ করে ব্যাংক/মোবাইল ব্যাংকিং তথ্য দেবেন।");
     }
 
     public function confirmPayment(Request $request, PackageRequest $packageRequest, AdibartaSmsService $sms): RedirectResponse

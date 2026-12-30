@@ -185,6 +185,7 @@
                     @if(!empty($packageRequest->package->range_label))
                         <div class="text-[11px] text-slate-500 mt-0.5">Range: {{ $packageRequest->package->range_label }}</div>
                     @endif
+                    <div class="text-[11px] font-semibold text-amber-800 mt-0.5">Term: {{ $packageRequest->duration_months ?: 6 }} Months (Minimum 6 Months)</div>
                 </td>
                 <td class="border border-slate-300 py-3 px-3 text-center font-semibold text-slate-800 align-top">
                     {{ $packageRequest->package->roi_label ?? '—' }}
@@ -284,6 +285,7 @@
         <div>
             <p class="font-bold">{{ $packageRequest->package->name ?? 'Package' }}</p>
             <p class="text-[10px]">ROI: {{ $packageRequest->package->roi_label ?? '—' }}</p>
+            <p class="text-[10px]">TERM: {{ $packageRequest->duration_months ?: 6 }} MONTHS (MIN 6)</p>
         </div>
         <span class="font-bold shrink-0">{{ number_format($amountNum, 2) }}</span>
     </div>

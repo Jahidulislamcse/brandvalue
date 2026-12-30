@@ -250,6 +250,9 @@
                                         Active Earning
                                     </span>
                                     <h4 class="text-lg font-extrabold mt-1.5 leading-tight">{{ $pReq->package->name ?? 'Package' }}</h4>
+                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-lg bg-white/20 text-[10px] font-bold">
+                                        মেয়াদ: {{ $pReq->duration_months ?: 6 }} মাস
+                                    </span>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-xl bg-black/25 text-xs font-extrabold shrink-0">
                                     {{ $pReq->package->roi_label ?? '—' }}
@@ -362,7 +365,11 @@
             <h3 class="text-xl font-extrabold text-navy-900 mt-1">প্যাকেজ রিকোয়েস্ট পাঠান</h3>
             <p class="text-xs text-slate-500 mt-1">পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান। অ্যাডমিন আপনাকে ব্যাংক/মোবাইল ব্যাংকিং তথ্য দেবেন।</p>
 
-            <form action="{{ route('investor.request-package') }}" method="POST" class="mt-5 space-y-4">
+            <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-bold">
+                ⚠️ বিনিয়োগের ন্যূনতম মেয়াদ <strong>৬ মাস</strong> (Minimum 6 months lock-in period)।
+            </div>
+
+            <form action="{{ route('investor.request-package') }}" method="POST" class="mt-4 space-y-4">
                 @csrf
                 <div>
                     <label for="investment_package_id" class="block text-sm font-semibold text-slate-700 mb-1.5">প্যাকেজ নির্বাচন করুন *</label>
@@ -394,6 +401,16 @@
                     </div>
                 </div>
 
+                <div>
+                    <label for="duration_months" class="block text-sm font-semibold text-slate-700 mb-1.5">বিনিয়োগের মেয়াদ (সর্বনিম্ন ৬ মাস) *</label>
+                    <select id="duration_months" name="duration_months" required onchange="updatePortalRoiPreview()"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold text-navy-900 focus:border-navy-900 outline-none bg-white">
+                        @foreach([6 => '৬ মাস (সর্বনিম্ন / Minimum)', 9 => '৯ মাস', 12 => '১২ মাস (১ বছর)', 18 => '১৮ মাস', 24 => '২৪ মাস (২ বছর)'] as $dVal => $dLabel)
+                            <option value="{{ $dVal }}" {{ (int) old('duration_months', 6) === $dVal ? 'selected' : '' }}>{{ $dLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <!-- Live ROI Preview -->
                 <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 space-y-1">
                     <p class="text-xs font-bold text-emerald-800">সম্ভাব্য মাসিক লাভ (Estimated Monthly ROI):</p>
@@ -407,6 +424,12 @@
                               class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-navy-900 outline-none"
                               placeholder="যেমন: বিকাল ৫টার পর কল দিলে ভালো হয়...">{{ old('member_note') }}</textarea>
                 </div>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" name="accept_min_term" value="1" required {{ old('accept_min_term') ? 'checked' : '' }}
+                           class="mt-0.5 rounded border-slate-300 text-navy-900 focus:ring-navy-900">
+                    <span>আমি সম্মত যে আমার এই বিনিয়োগ <strong>সর্বনিম্ন ৬ মাসের</strong> জন্য থাকবে (I agree to the minimum 6-month investment term)।</span>
+                </label>
 
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-sm shadow transition-colors">
                     অ্যাডমিনের কাছে রিকোয়েস্ট পাঠান
@@ -509,7 +532,8 @@
                                 @endif
                             </div>
                             <p class="text-[11px] text-slate-500 mt-0.5">
-                                {{ $req->created_at->format('d M Y, h:i A') }}
+                                মেয়াদ: <span class="font-bold text-slate-700">{{ $req->duration_months ?: 6 }} মাস</span>
+                                &bull; {{ $req->created_at->format('d M Y, h:i A') }}
                                 @if($displayMethodCards->isNotEmpty())
                                     &bull; {{ $displayMethodCards->count() }} টি পেমেন্ট মাধ্যম
                                 @endif
@@ -1081,6 +1105,7 @@
     function updatePortalRoiPreview() {
         const select = document.getElementById('investment_package_id');
         const amount = parseFloat(document.getElementById('amount')?.value || 0);
+        const months = Math.max(6, parseInt(document.getElementById('duration_months')?.value || 6, 10));
         const out = document.getElementById('portal-roi-preview');
         const yearlyOut = document.getElementById('portal-yearly-preview');
         if (!select || !out || amount <= 0) return;
@@ -1094,7 +1119,7 @@
 
         out.textContent = `${portalCurrency}${minMonthly.toLocaleString('en-IN')} – ${portalCurrency}${maxMonthly.toLocaleString('en-IN')} / মাস (${minRoi}% - ${maxRoi}%)`;
         if (yearlyOut) {
-            yearlyOut.textContent = `বাৎসরিক সম্ভাব্য লাভ: ${portalCurrency}${(minMonthly * 12).toLocaleString('en-IN')} – ${portalCurrency}${(maxMonthly * 12).toLocaleString('en-IN')}`;
+            yearlyOut.textContent = `${months} মাসে সম্ভাব্য মোট লাভ: ${portalCurrency}${(minMonthly * months).toLocaleString('en-IN')} – ${portalCurrency}${(maxMonthly * months).toLocaleString('en-IN')}`;
         }
     }
 

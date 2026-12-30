@@ -156,6 +156,7 @@
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700">
                         <span><strong>Package:</strong> {{ $req->package->name ?? 'N/A' }}</span>
                         <span><strong>Amount:</strong> ৳{{ number_format($req->amount, 2) }}</span>
+                        <span><strong>Term:</strong> {{ $req->duration_months ?: 6 }} Months (Min. 6)</span>
                         @if($req->member_note)
                             <span><strong>Note:</strong> {{ $req->member_note }}</span>
                         @endif

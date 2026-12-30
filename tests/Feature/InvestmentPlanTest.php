@@ -187,16 +187,33 @@ class InvestmentPlanTest extends TestCase
         $this->assertNotNull($member->nid_image_path);
         Storage::disk('public')->assertExists($member->nid_image_path);
 
-        // 3. Member requests a package
+        // 3. Member cannot request under 6 months or without accepting minimum term
         $pkg = InvestmentPackage::first();
         $this->actingAs($member)->post('/investor/request-package', [
             'investment_package_id' => $pkg->id,
             'amount' => 50000,
+            'duration_months' => 3,
+            'accept_min_term' => '1',
+        ])->assertSessionHasErrors('duration_months');
+
+        $this->actingAs($member)->post('/investor/request-package', [
+            'investment_package_id' => $pkg->id,
+            'amount' => 50000,
+            'duration_months' => 6,
+        ])->assertSessionHasErrors('accept_min_term');
+
+        // Member requests a package with valid minimum 6-month duration
+        $this->actingAs($member)->post('/investor/request-package', [
+            'investment_package_id' => $pkg->id,
+            'amount' => 50000,
+            'duration_months' => 6,
+            'accept_min_term' => '1',
             'member_note' => 'Call me after 5 PM',
         ])->assertRedirect();
 
         $pkgRequest = PackageRequest::where('user_id', $member->id)->first();
         $this->assertNotNull($pkgRequest);
+        $this->assertEquals(6, $pkgRequest->duration_months);
         $this->assertEquals('pending', $pkgRequest->status);
 
         // 4. Admin views members & requests, provides bank/mobile banking info
@@ -658,6 +675,8 @@ class InvestmentPlanTest extends TestCase
         $this->actingAs($member)->post('/investor/request-package', [
             'investment_package_id' => $pkg->id,
             'amount' => 25000,
+            'duration_months' => 12,
+            'accept_min_term' => '1',
             'member_note' => 'Call morning',
         ])->assertRedirect();
 
