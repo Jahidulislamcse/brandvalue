@@ -54,4 +54,9 @@ class PackageRequest extends Model
     {
         return $this->hasMany(DailyProfit::class);
     }
+
+    public function referralCommissions(): HasMany
+    {
+        return $this->hasMany(ReferralCommission::class);
+    }
 }

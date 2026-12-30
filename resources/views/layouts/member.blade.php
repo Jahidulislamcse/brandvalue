@@ -18,6 +18,8 @@
             ->where('status', 'approved')->count();
         $memberTotalReqs = \App\Models\PackageRequest::where('user_id', $authMember->id)->count();
         $memberProfitBal = (float) \App\Models\DailyProfit::where('user_id', $authMember->id)->sum('amount');
+        $memberCommBal = (float) \App\Models\ReferralCommission::where('beneficiary_id', $authMember->id)->sum('amount');
+        $memberTotalEarned = $memberProfitBal + $memberCommBal;
         $memberCurrency = $memberSettings['currency_symbol'] ?? '৳';
         $memberInitials = collect(explode(' ', trim($authMember->name)))
             ->filter()
@@ -170,9 +172,15 @@
                 </div>
             </div>
             <div class="mt-3 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-between text-xs">
-                <span class="text-emerald-200 font-semibold">লাভ ব্যালেন্স:</span>
-                <span class="font-extrabold text-emerald-300">{{ $memberCurrency }}{{ number_format($memberProfitBal, 2) }}</span>
+                <span class="text-emerald-200 font-semibold">মোট আয় (লাভ+কমিশন):</span>
+                <span class="font-extrabold text-emerald-300">{{ $memberCurrency }}{{ number_format($memberTotalEarned, 2) }}</span>
             </div>
+            @if($authMember->referral_code)
+                <div class="mt-2 px-3.5 py-2 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-between text-xs">
+                    <span class="text-amber-200 font-semibold">রেফারেল কোড:</span>
+                    <span class="font-mono font-extrabold text-amber-300">{{ $authMember->referral_code }}</span>
+                </div>
+            @endif
         </div>
 
         <!-- Navigation -->
@@ -189,6 +197,12 @@
                class="member-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition-colors">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                 <span>দৈনিক লাভ ও ব্যালেন্স</span>
+            </a>
+
+            <a href="#referral-section" onclick="navigateMemberSection('referral-section')" data-member-nav="referral-section"
+               class="member-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition-colors">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>আমার রেফারেল ও টিম</span>
             </a>
 
             <a href="#new-request" onclick="navigateMemberSection('new-request')" data-member-nav="new-request"

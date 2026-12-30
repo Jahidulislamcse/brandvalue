@@ -11,12 +11,20 @@ class MemberController extends Controller
 {
     public function index(): View
     {
+        $rootAdmin = User::where('is_admin', true)
+            ->withCount('referrals')
+            ->withSum('referralCommissions as total_commission', 'amount')
+            ->orderBy('id')
+            ->first();
+
         $members = User::where('is_admin', false)
-            ->withCount('packageRequests')
+            ->with('referrer')
+            ->withCount(['packageRequests', 'referrals'])
+            ->withSum('referralCommissions as total_commission', 'amount')
             ->latest()
             ->paginate(20);
 
-        return view('admin.members', compact('members'));
+        return view('admin.members', compact('members', 'rootAdmin'));
     }
 
     public function toggleActive(User $user): RedirectResponse

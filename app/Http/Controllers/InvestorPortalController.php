@@ -6,6 +6,7 @@ use App\Models\DailyProfit;
 use App\Models\InvestmentPackage;
 use App\Models\PackageRequest;
 use App\Models\PaymentOption;
+use App\Models\ReferralCommission;
 use App\Models\SiteSetting;
 use App\Services\DailyProfitService;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,7 @@ class InvestorPortalController extends Controller
     public function dashboard(Request $request, DailyProfitService $profitService): View
     {
         $settings = SiteSetting::allMap();
-        $user = Auth::user();
+        $user = Auth::user()->loadMissing('referrer');
         $packages = InvestmentPackage::where('is_active', true)->orderBy('sort_order')->get();
         $paymentOptionsMap = PaymentOption::query()->get()->keyBy('id');
         $requests = PackageRequest::with(['package', 'dailyProfits'])
@@ -102,15 +103,36 @@ class InvestorPortalController extends Controller
 
         $selectedPackageId = $request->query('package');
 
+        // Referral & Team Commission Metrics
+        $commissionBalance = (float) ReferralCommission::where('beneficiary_id', $user->id)->sum('amount');
+        $referralCommTotal = (float) ReferralCommission::where('beneficiary_id', $user->id)->where('payout_type', 'referral')->sum('amount');
+        $teamCommTotal = (float) ReferralCommission::where('beneficiary_id', $user->id)->where('payout_type', 'team')->sum('amount');
+
+        $directReferrals = $user->referrals()
+            ->withSum(['packageRequests as approved_invested' => fn ($q) => $q->where('status', 'approved')], 'amount')
+            ->latest()
+            ->get();
+
+        $recentCommissions = ReferralCommission::with(['sourceUser', 'packageRequest.package'])
+            ->where('beneficiary_id', $user->id)
+            ->latest()
+            ->take(20)
+            ->get();
+
         $stats = [
             'total_requests' => $requests->count(),
             'approved_count' => $approvedRequests->count(),
             'awaiting_payment' => $requests->where('status', 'awaiting_payment')->count(),
             'approved_amount' => $approvedAmount,
             'profit_balance' => round($profitBalance, 2),
+            'commission_balance' => round($commissionBalance, 2),
+            'referral_comm_total' => round($referralCommTotal, 2),
+            'team_comm_total' => round($teamCommTotal, 2),
+            'total_earned' => round($profitBalance + $commissionBalance, 2),
             'today_profit' => round($todayProfit, 2),
             'est_daily_profit' => $estDailyProfit,
-            'total_balance' => round($approvedAmount + $profitBalance, 2),
+            'total_balance' => round($approvedAmount + $profitBalance + $commissionBalance, 2),
+            'direct_referrals_count' => $directReferrals->count(),
         ];
 
         return view('investor.dashboard', compact(
@@ -130,7 +152,9 @@ class InvestorPortalController extends Controller
             'forecastLabels',
             'forecastValues',
             'forecastProfits',
-            'baseCapital'
+            'baseCapital',
+            'directReferrals',
+            'recentCommissions'
         ));
     }
 

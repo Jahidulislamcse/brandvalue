@@ -132,9 +132,12 @@
                 <p class="text-2xl sm:text-3xl font-extrabold mt-1">
                     {{ $currency }}<span class="count-up" data-target="{{ $stats['profit_balance'] }}" data-decimals="2">{{ number_format($stats['profit_balance'], 2) }}</span>
                 </p>
-                <p class="text-[11px] text-emerald-100 font-bold mt-1">
-                    আজকের লাভ: +{{ $currency }}{{ number_format($stats['today_profit'], 2) }}
-                </p>
+                    <p class="text-[11px] text-emerald-100 font-bold mt-1">
+                        আজকের লাভ: +{{ $currency }}{{ number_format($stats['today_profit'], 2) }}
+                    </p>
+                    <p class="text-[11px] text-amber-200 font-bold">
+                        কমিশন: +{{ $currency }}{{ number_format($stats['commission_balance'] ?? 0, 2) }}
+                    </p>
             </div>
         </a>
 
@@ -690,6 +693,156 @@
         </div>
     </div>
 
+    <!-- Referral Code, Share Link & Commission Center -->
+    @php
+        $myRefUrl = route('investor.register', ['ref' => $user->referral_code]);
+        $refWaShare = urlencode("স্যার, {$settings['brand_name']} এ বিনিয়োগ ও নিয়মিত আয়ের জন্য আমার রেফারেল লিংক দিয়ে রেজিস্ট্রেশন করুন: {$myRefUrl} (কোড: {$user->referral_code})");
+    @endphp
+    <div id="referral-section" class="space-y-4 scroll-mt-24">
+        <div class="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-navy-900 to-purple-950 text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-amber-400/30">
+            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+            <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <div class="lg:col-span-7 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-3 py-0.5 rounded-full bg-amber-400 text-navy-950 text-[11px] font-extrabold">
+                            রেফারেল ও টিম আয় সিস্টেম
+                        </span>
+                        @if($user->referrer)
+                            <span class="px-3 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-bold">
+                                স্পন্সর: {{ $user->referrer->name }} ({{ $user->referrer->referral_code }})
+                            </span>
+                        @endif
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-extrabold">আপনার রেফারেল কোড শেয়ার করে কমিশন আয় করুন</h3>
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        নতুন ইনভেস্টর আপনার রেফারেল কোড ছাড়া রেজিস্ট্রেশন করতে পারবেন না। তাদের প্রতিটি অনুমোদিত বিনিয়োগে আপনি স্বয়ংক্রিয়ভাবে রেফারেল ও টিম কমিশন পাবেন।
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div class="bg-white/10 border border-white/20 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="text-[10px] text-amber-300 font-bold block uppercase">আপনার রেফারেল কোড</span>
+                                <span id="my-ref-code" class="font-mono text-base sm:text-lg font-extrabold tracking-wider text-white">{{ $user->referral_code }}</span>
+                            </div>
+                            <button type="button" onclick="copyTextValue('my-ref-code', this)"
+                                    class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 text-xs font-extrabold shrink-0">
+                                কপি
+                            </button>
+                        </div>
+                        <div class="bg-white/10 border border-white/20 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="text-[10px] text-emerald-300 font-bold block uppercase">ডিরেক্ট রেফারেল লিংক</span>
+                                <span id="my-ref-link" class="text-[11px] font-semibold text-slate-100 block truncate">{{ $myRefUrl }}</span>
+                            </div>
+                            <button type="button" onclick="copyTextValue('my-ref-link', this)"
+                                    class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold shrink-0">
+                                লিংক কপি
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-3">
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="bg-white/10 rounded-2xl p-3 border border-white/15">
+                            <p class="text-[10px] text-slate-300 font-bold">ডিরেক্ট টিম</p>
+                            <p class="text-xl font-extrabold text-white mt-0.5">{{ $stats['direct_referrals_count'] ?? 0 }}</p>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-3 border border-white/15">
+                            <p class="text-[10px] text-emerald-200 font-bold">রেফার কমিশন</p>
+                            <p class="text-sm sm:text-base font-extrabold text-emerald-300 mt-1">{{ $currency }}{{ number_format($stats['referral_comm_total'] ?? 0, 2) }}</p>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-3 border border-white/15">
+                            <p class="text-[10px] text-amber-200 font-bold">টিম কমিশন</p>
+                            <p class="text-sm sm:text-base font-extrabold text-amber-300 mt-1">{{ $currency }}{{ number_format($stats['team_comm_total'] ?? 0, 2) }}</p>
+                        </div>
+                    </div>
+                    <a href="https://wa.me/?text={{ $refWaShare }}" target="_blank" rel="noopener"
+                       class="block w-full text-center py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow transition-colors">
+                        WhatsApp এ রেফারেল লিংক শেয়ার করুন
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Direct Referrals -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                    <h4 class="font-extrabold text-navy-900 text-sm">আমার সরাসরি রেফারেল টিম ({{ $directReferrals->count() }})</h4>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 uppercase">
+                                <th class="py-2.5 px-4 font-bold">মেম্বার</th>
+                                <th class="py-2.5 px-4 font-bold">কোড</th>
+                                <th class="py-2.5 px-4 font-bold text-right">বিনিয়োগ</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($directReferrals as $ref)
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-2.5 px-4">
+                                        <p class="font-bold text-navy-900">{{ $ref->name }}</p>
+                                        <p class="text-[10px] text-slate-400">{{ $ref->created_at->format('d M Y') }}</p>
+                                    </td>
+                                    <td class="py-2.5 px-4 font-mono font-bold text-indigo-700">{{ $ref->referral_code }}</td>
+                                    <td class="py-2.5 px-4 text-right font-extrabold text-emerald-700">{{ $currency }}{{ number_format((float) ($ref->approved_invested ?? 0)) }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="py-6 text-center text-slate-500">এখনো কেউ আপনার রেফারেল কোডে জয়েন করেনি।</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Commission Earnings Ledger -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                    <h4 class="font-extrabold text-navy-900 text-sm">রেফারেল ও টিম কমিশন লগ</h4>
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[11px]">
+                        মোট: {{ $currency }}{{ number_format($stats['commission_balance'] ?? 0, 2) }}
+                    </span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 uppercase">
+                                <th class="py-2.5 px-4 font-bold">ধরন / লেভেল</th>
+                                <th class="py-2.5 px-4 font-bold">সদস্য</th>
+                                <th class="py-2.5 px-4 font-bold text-right">কমিশন</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($recentCommissions as $comm)
+                                <tr class="hover:bg-amber-50/40">
+                                    <td class="py-2.5 px-4">
+                                        <span class="px-2 py-0.5 rounded font-bold text-[10px] {{ $comm->payout_type === 'referral' ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800' }}">
+                                            {{ $comm->payout_type === 'referral' ? 'Referral' : 'Team' }} L{{ $comm->level }} ({{ number_format($comm->percentage, 2) }}%)
+                                        </span>
+                                    </td>
+                                    <td class="py-2.5 px-4">
+                                        <p class="font-bold text-navy-900">{{ $comm->sourceUser->name ?? 'Member' }}</p>
+                                        <p class="text-[10px] text-slate-400">{{ $comm->created_at->format('d M Y') }}</p>
+                                    </td>
+                                    <td class="py-2.5 px-4 text-right font-extrabold text-emerald-700">+{{ $currency }}{{ number_format($comm->amount, 2) }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="py-6 text-center text-slate-500">এখনো কোনো কমিশন অর্জিত হয়নি।</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Daily Profit History Ledger -->
     <div id="profit-history" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden scroll-mt-24">
         <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
@@ -738,6 +891,17 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
     const portalCurrency = @json($currency);
+
+    function copyTextValue(elId, btn) {
+        const text = document.getElementById(elId)?.textContent?.trim() || '';
+        if (!text) return;
+        navigator.clipboard?.writeText(text);
+        if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = '✓ কপি হয়েছে';
+            setTimeout(() => btn.textContent = orig, 1500);
+        }
+    }
     const earnedLabels = @json($profitChartLabels);
     const earnedDaily = @json($profitChartDaily);
     const earnedCum = @json($profitChartCumulative);

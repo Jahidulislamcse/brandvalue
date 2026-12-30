@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PaymentOptionController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\ProfitController;
 use App\Http\Controllers\Admin\RankController;
+use App\Http\Controllers\Admin\ReferralController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
@@ -37,6 +38,7 @@ Route::post('/contact', [ContactController::class, 'store'])->name('contact.stor
 // Investor Registration (NID + OTP), Login & Member Portal
 Route::prefix('investor')->name('investor.')->group(function () {
     Route::get('/register', [InvestorAuthController::class, 'showRegister'])->name('register');
+    Route::get('/check-referral', [InvestorAuthController::class, 'checkReferral'])->name('check-referral');
     Route::post('/send-otp', [InvestorAuthController::class, 'sendOtp'])->name('send-otp');
     Route::post('/register', [InvestorAuthController::class, 'register'])->name('register.submit');
     Route::get('/login', [InvestorAuthController::class, 'showLogin'])->name('login');
@@ -117,6 +119,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Daily Profits & Investor Balance Ledger
         Route::get('/profits', [ProfitController::class, 'index'])->name('profits.index');
         Route::post('/profits/run', [ProfitController::class, 'runDaily'])->name('profits.run');
+
+        // Referral Network & Commission Ledger
+        Route::get('/referrals', [ReferralController::class, 'index'])->name('referrals.index');
 
         // Visitor Contact Messages & Attachments
         Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');

@@ -15,21 +15,64 @@ use Illuminate\View\View;
 
 class InvestorAuthController extends Controller
 {
-    public function showRegister(): View|RedirectResponse
+    public function showRegister(Request $request): View|RedirectResponse
     {
         if (Auth::check() && !Auth::user()->is_admin) {
             return redirect()->route('investor.dashboard');
         }
 
+        $prefillRef = strtoupper(trim((string) $request->query('ref', old('referral_code', ''))));
+        $prefillSponsor = $prefillRef !== ''
+            ? User::where('referral_code', $prefillRef)->where('is_active', true)->first()
+            : null;
+
         $settings = SiteSetting::allMap();
-        return view('investor.register', compact('settings'));
+        return view('investor.register', compact('settings', 'prefillRef', 'prefillSponsor'));
+    }
+
+    public function checkReferral(Request $request): JsonResponse
+    {
+        $code = strtoupper(trim((string) $request->query('code', '')));
+        if ($code === '') {
+            return response()->json([
+                'valid' => false,
+                'message' => 'রেফারেল কোড লিখুন।',
+            ], 422);
+        }
+
+        $sponsor = User::where('referral_code', $code)->where('is_active', true)->first();
+        if (!$sponsor) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'সঠিক ও সক্রিয় রেফারেল কোড পাওয়া যায়নি।',
+            ], 404);
+        }
+
+        return response()->json([
+            'valid' => true,
+            'code' => $sponsor->referral_code,
+            'name' => $sponsor->name,
+            'message' => "বৈধ রেফারেল কোড! স্পন্সর: {$sponsor->name}",
+        ]);
     }
 
     public function sendOtp(Request $request, AdibartaSmsService $sms): JsonResponse
     {
         $request->validate([
             'phone' => ['required', 'string', 'max:25'],
+            'referral_code' => ['required', 'string', 'max:24'],
+        ], [
+            'referral_code.required' => 'OTP পাঠানোর আগে একটি বৈধ রেফারেল কোড দিন।',
         ]);
+
+        $refCode = strtoupper(trim((string) $request->input('referral_code')));
+        $sponsor = User::where('referral_code', $refCode)->where('is_active', true)->first();
+        if (!$sponsor) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Invalid or inactive referral code. Registration requires a valid sponsor referral code.',
+            ], 422);
+        }
 
         $phone = AdibartaSmsService::normalizeBangladeshiPhone((string) $request->input('phone'));
         if (!$phone) {
@@ -93,9 +136,14 @@ class InvestorAuthController extends Controller
             return back()->withErrors(['phone' => 'Please enter a valid Bangladeshi phone number (e.g. 017XXXXXXXX).'])->withInput();
         }
 
-        $request->merge(['normalized_phone' => $normalizedPhone]);
+        $refCode = strtoupper(trim((string) $request->input('referral_code', '')));
+        $request->merge([
+            'normalized_phone' => $normalizedPhone,
+            'referral_code' => $refCode,
+        ]);
 
         $validated = $request->validate([
+            'referral_code' => ['required', 'string', 'max:24'],
             'name' => ['required', 'string', 'max:120'],
             'normalized_phone' => ['required', 'string', 'unique:users,phone'],
             'otp_code' => ['required', 'digits:6'],
@@ -104,10 +152,21 @@ class InvestorAuthController extends Controller
             'email' => ['nullable', 'email', 'max:180', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
+            'referral_code.required' => 'রেজিস্ট্রেশনের জন্য রেফারেল কোড বাধ্যতামূলক (Referral code is required).',
             'normalized_phone.unique' => 'This phone number is already registered.',
             'nid_number.regex' => 'NID number must be 10, 13, or 17 digits.',
             'nid_image.required' => 'Please upload your NID card photo.',
         ]);
+
+        $sponsor = User::where('referral_code', $validated['referral_code'])
+            ->where('is_active', true)
+            ->first();
+
+        if (!$sponsor) {
+            return back()->withErrors([
+                'referral_code' => 'বৈধ ও সক্রিয় রেফারেল কোড ছাড়া রেজিস্ট্রেশন সম্ভব নয় (Invalid or inactive referral code).',
+            ])->withInput();
+        }
 
         $otpRecord = PhoneOtp::where('phone', $normalizedPhone)
             ->whereNull('verified_at')
@@ -135,6 +194,8 @@ class InvestorAuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'] ?? null,
             'phone' => $normalizedPhone,
+            'referral_code' => User::generateUniqueReferralCode('BV-'),
+            'referred_by_id' => $sponsor->id,
             'nid_number' => $validated['nid_number'] ?? null,
             'nid_image_path' => $nidImagePath,
             'phone_verified_at' => now(),
@@ -145,7 +206,7 @@ class InvestorAuthController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('investor.dashboard')->with('success', 'Registration successful! Your phone number is verified.');
+        return redirect()->route('investor.dashboard')->with('success', "রেজিস্ট্রেশন সফল! আপনার নিজস্ব রেফারেল কোড: {$user->referral_code} (স্পন্সর: {$sponsor->name})।");
     }
 
     public function showLogin(): View|RedirectResponse

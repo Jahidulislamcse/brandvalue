@@ -7,6 +7,7 @@ use App\Models\PackageRequest;
 use App\Models\PaymentOption;
 use App\Models\SiteSetting;
 use App\Services\AdibartaSmsService;
+use App\Services\ReferralCommissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -93,7 +94,7 @@ class PackageRequestController extends Controller
         return back()->with('success', 'Selected payment option(s) sent to member portal.' . $smsNote);
     }
 
-    public function approve(Request $request, PackageRequest $packageRequest, AdibartaSmsService $sms): RedirectResponse
+    public function approve(Request $request, PackageRequest $packageRequest, AdibartaSmsService $sms, ReferralCommissionService $commissionService): RedirectResponse
     {
         $validated = $request->validate([
             'payment_receipt' => ['nullable', 'file', 'max:10240', 'extensions:jpg,jpeg,png,webp,pdf'],
@@ -125,6 +126,11 @@ class PackageRequestController extends Controller
             'admin_note' => $validated['admin_note'] ?? $packageRequest->admin_note,
         ]);
 
+        $commResult = $commissionService->distributeForApprovedRequest($packageRequest->fresh());
+        $commNote = $commResult['entries_created'] > 0
+            ? ' Distributed ৳' . number_format($commResult['total_amount'], 2) . " commission to {$commResult['beneficiaries_count']} upline account(s)."
+            : '';
+
         $smsNote = $this->notifyMember(
             $sms,
             $packageRequest,
@@ -132,7 +138,7 @@ class PackageRequestController extends Controller
             $this->buildMemberSms($packageRequest, 'approved')
         );
 
-        return back()->with('success', "Payment confirmed & formal receipt ({$receiptNumber}) issued!" . $smsNote);
+        return back()->with('success', "Payment confirmed & formal receipt ({$receiptNumber}) issued!{$commNote}{$smsNote}");
     }
 
     public function reject(Request $request, PackageRequest $packageRequest, AdibartaSmsService $sms): RedirectResponse

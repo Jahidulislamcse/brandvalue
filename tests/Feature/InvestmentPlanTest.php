@@ -154,17 +154,19 @@ class InvestmentPlanTest extends TestCase
             ], 200),
         ]);
 
-        // 1. Send OTP to valid BD phone
+        // 1. Send OTP to valid BD phone (requires valid referral code)
         $otpRes = $this->postJson('/investor/send-otp', [
             'phone' => '01712345678',
+            'referral_code' => 'BV-ADMIN01',
         ]);
         $otpRes->assertStatus(200);
         $otpRecord = PhoneOtp::where('phone', '8801712345678')->first();
         $this->assertNotNull($otpRecord);
 
-        // 2. Register with required NID photo (NID number & email optional) + OTP
+        // 2. Register with required referral code + NID photo (NID number & email optional) + OTP
         $nidFile = UploadedFile::fake()->image('nid.jpg');
         $regRes = $this->post('/investor/register', [
+            'referral_code' => 'BV-ADMIN01',
             'name' => 'Rahim Uddin',
             'phone' => '01712345678',
             'otp_code' => $otpRecord->otp_code,
@@ -176,6 +178,8 @@ class InvestmentPlanTest extends TestCase
 
         $member = User::where('phone', '8801712345678')->first();
         $this->assertNotNull($member);
+        $this->assertNotNull($member->referral_code);
+        $this->assertEquals(User::where('email', 'admin@brandvalue.com')->first()->id, $member->referred_by_id);
         $this->assertNotNull($member->phone_verified_at);
         $this->assertNotNull($member->nid_image_path);
         Storage::disk('public')->assertExists($member->nid_image_path);
@@ -485,5 +489,131 @@ class InvestmentPlanTest extends TestCase
         $this->actingAs($admin)->post('/admin/profits/run', [
             'profit_date' => now()->toDateString(),
         ])->assertRedirect()->assertSessionHas('success', fn ($m) => str_contains($m, 'skipped 1'));
+    }
+
+    public function test_referral_code_is_required_and_commissions_distribute_up_chain(): void
+    {
+        Storage::fake('public');
+        $admin = User::where('email', 'admin@brandvalue.com')->first();
+        $this->assertEquals('BV-ADMIN01', $admin->referral_code);
+
+        // 1. Check referral endpoint validates valid & invalid codes
+        $this->getJson('/investor/check-referral?code=BV-ADMIN01')
+            ->assertStatus(200)
+            ->assertJson(['valid' => true, 'code' => 'BV-ADMIN01']);
+
+        $this->getJson('/investor/check-referral?code=INVALID999')
+            ->assertStatus(404)
+            ->assertJson(['valid' => false]);
+
+        // 2. Cannot send OTP or register without valid referral code
+        $this->postJson('/investor/send-otp', ['phone' => '01811223344'])
+            ->assertStatus(422);
+
+        $this->postJson('/investor/send-otp', ['phone' => '01811223344', 'referral_code' => 'BADCODE'])
+            ->assertStatus(422);
+
+        $nid = UploadedFile::fake()->image('nid-fail.jpg');
+        $this->post('/investor/register', [
+            'name' => 'No Ref User',
+            'phone' => '01811223344',
+            'otp_code' => '123456',
+            'nid_image' => $nid,
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertSessionHasErrors('referral_code');
+
+        $this->assertNull(User::where('phone', '8801811223344')->first());
+
+        // 3. Build 2-level referral chain: Admin (BV-ADMIN01) -> Member A -> Member B
+        $memberA = User::create([
+            'name' => 'Sponsor A',
+            'phone' => '8801811111111',
+            'referred_by_id' => $admin->id,
+            'password' => bcrypt('secret123'),
+            'phone_verified_at' => now(),
+            'is_admin' => false,
+            'is_active' => true,
+        ]);
+        $this->assertNotEmpty($memberA->referral_code);
+
+        $memberB = User::create([
+            'name' => 'Investor B',
+            'phone' => '8801822222222',
+            'referred_by_id' => $memberA->id,
+            'password' => bcrypt('secret123'),
+            'phone_verified_at' => now(),
+            'is_admin' => false,
+            'is_active' => true,
+        ]);
+
+        // 4. Approve Member B's 100,000 Tk request -> distributes Referral + Team commissions up chain
+        $pkg = InvestmentPackage::orderBy('sort_order')->first();
+        $req = PackageRequest::create([
+            'user_id' => $memberB->id,
+            'investment_package_id' => $pkg->id,
+            'amount' => 100000,
+            'status' => 'payment_submitted',
+        ]);
+
+        $this->actingAs($admin)->post("/admin/requests/{$req->id}/approve", [
+            'admin_note' => 'Verified',
+        ])->assertRedirect();
+
+        // Seeded rates on 100,000:
+        // Level 1 (Member A): Referral 5% (5,000) + Team 5% (5,000) = 10,000
+        // Level 2 (Admin):    Referral 2% (2,000) + Team 8% (8,000) = 10,000
+        $this->assertDatabaseHas('referral_commissions', [
+            'beneficiary_id' => $memberA->id,
+            'source_user_id' => $memberB->id,
+            'payout_type' => 'referral',
+            'level' => 1,
+            'amount' => 5000.00,
+        ]);
+        $this->assertDatabaseHas('referral_commissions', [
+            'beneficiary_id' => $memberA->id,
+            'source_user_id' => $memberB->id,
+            'payout_type' => 'team',
+            'level' => 1,
+            'amount' => 5000.00,
+        ]);
+        $this->assertDatabaseHas('referral_commissions', [
+            'beneficiary_id' => $admin->id,
+            'source_user_id' => $memberB->id,
+            'payout_type' => 'referral',
+            'level' => 2,
+            'amount' => 2000.00,
+        ]);
+        $this->assertDatabaseHas('referral_commissions', [
+            'beneficiary_id' => $admin->id,
+            'source_user_id' => $memberB->id,
+            'payout_type' => 'team',
+            'level' => 2,
+            'amount' => 8000.00,
+        ]);
+
+        // Idempotency check: re-running distribution creates 0 duplicate entries
+        $rerun = app(\App\Services\ReferralCommissionService::class)->distributeForApprovedRequest($req->fresh());
+        $this->assertEquals(0, $rerun['entries_created']);
+        $this->assertEquals(4, \App\Models\ReferralCommission::count());
+
+        // 5. Verify Member A dashboard and Admin Referrals / Members views display everything
+        $this->actingAs($memberA)->get('/investor/dashboard')
+            ->assertStatus(200)
+            ->assertSee($memberA->referral_code)
+            ->assertSee('Investor B')
+            ->assertSee('10,000.00');
+
+        $this->actingAs($admin)->get('/admin/referrals')
+            ->assertStatus(200)
+            ->assertSee('BV-ADMIN01')
+            ->assertSee('Sponsor A')
+            ->assertSee('Investor B')
+            ->assertSee('10,000.00');
+
+        $this->actingAs($admin)->get('/admin/members')
+            ->assertStatus(200)
+            ->assertSee('BV-ADMIN01')
+            ->assertSee($memberA->referral_code);
     }
 }

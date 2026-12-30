@@ -16,15 +16,29 @@ class InvestmentPlanSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Default Admin Account
-        User::updateOrCreate(
-            ['email' => 'admin@brandvalue.com'],
-            [
+        // 1. Default Admin Account (Root Sponsor with Referral Code)
+        $existingAdmin = User::where('email', 'admin@brandvalue.com')->first();
+        if ($existingAdmin) {
+            $existingAdmin->update([
                 'name' => 'Brand Value Admin',
                 'password' => Hash::make('admin1234'),
                 'is_admin' => true,
-            ]
-        );
+                'referral_code' => $existingAdmin->referral_code ?: 'BV-ADMIN01',
+            ]);
+        } else {
+            User::create([
+                'name' => 'Brand Value Admin',
+                'email' => 'admin@brandvalue.com',
+                'password' => Hash::make('admin1234'),
+                'is_admin' => true,
+                'referral_code' => 'BV-ADMIN01',
+            ]);
+        }
+
+        // Backfill referral codes for any existing users without one
+        User::whereNull('referral_code')->orWhere('referral_code', '')->get()->each(function (User $u) {
+            $u->update(['referral_code' => User::generateUniqueReferralCode($u->is_admin ? 'BV-ADMIN' : 'BV-')]);
+        });
 
         // 2. Site Settings (Dynamic — nothing hardcoded)
         $settings = [

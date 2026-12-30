@@ -8,7 +8,11 @@
         <div class="text-center mb-8">
             <span class="inline-block px-3.5 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-bold uppercase tracking-wider">Investor Registration</span>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-3">নতুন মেম্বার / ইনভেস্টর রেজিস্ট্রেশন</h1>
-            <p class="text-sm text-slate-600 mt-1">আপনার সঠিক মোবাইল নম্বর (OTP ভেরিফিকেশন) এবং NID নম্বর দিয়ে অ্যাকাউন্ট তৈরি করুন।</p>
+            <p class="text-sm text-slate-600 mt-1">বৈধ রেফারেল কোড, OTP ভেরিফিকেশন এবং NID ছবি দিয়ে নিরাপদ অ্যাকাউন্ট তৈরি করুন।</p>
+        </div>
+
+        <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm font-semibold">
+            ⚠️ <strong>গুরুত্বপূর্ণ:</strong> রেফারেল কোড ছাড়া রেজিস্ট্রেশন করা যাবে না। আপনার স্পন্সরের কাছ থেকে নেওয়া বৈধ রেফারেল কোড অথবা রেফারেল লিংক ব্যবহার করুন।
         </div>
 
         @if($errors->any())
@@ -24,9 +28,32 @@
         <form action="{{ route('investor.register.submit') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
 
+            <!-- Mandatory Referral Code Verification -->
+            <div class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 space-y-2.5">
+                <label for="referral_code" class="block text-sm font-extrabold text-navy-900">১. রেফারেল কোড (বাধ্যতামূলক / Required) *</label>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input id="referral_code" name="referral_code" type="text" required
+                           value="{{ old('referral_code', $prefillRef ?? '') }}"
+                           oninput="this.value = this.value.toUpperCase().trim()"
+                           class="flex-1 px-4 py-3 rounded-xl border border-indigo-300 bg-white text-sm font-extrabold uppercase tracking-wider text-navy-900 focus:border-indigo-700 outline-none"
+                           placeholder="e.g. BV-ADMIN01">
+                    <button type="button" onclick="verifyReferralCode()"
+                            class="px-5 py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow transition-colors shrink-0">
+                        কোড যাচাই করুন
+                    </button>
+                </div>
+                <p id="ref-feedback" class="text-xs font-bold {{ !empty($prefillSponsor) ? 'text-emerald-700' : (!empty($prefillRef) ? 'text-rose-600' : 'hidden') }}">
+                    @if(!empty($prefillSponsor))
+                        ✓ বৈধ রেফারেল কোড! স্পন্সর: {{ $prefillSponsor->name }} ({{ $prefillSponsor->referral_code }})
+                    @elseif(!empty($prefillRef))
+                        ✗ সঠিক ও সক্রিয় রেফারেল কোড পাওয়া যায়নি।
+                    @endif
+                </p>
+            </div>
+
             <!-- Phone + Send OTP -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                <label for="phone" class="block text-sm font-bold text-navy-900">১. মোবাইল নম্বর (বাংলাদেশি নম্বর) *</label>
+                <label for="phone" class="block text-sm font-bold text-navy-900">২. মোবাইল নম্বর (বাংলাদেশি নম্বর) *</label>
                 <div class="flex flex-col sm:flex-row gap-2.5">
                     <input id="phone" name="phone" type="text" required value="{{ old('phone') }}"
                            class="flex-1 px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:border-navy-900 outline-none"
@@ -108,14 +135,50 @@
 <script>
     let otpCooldown = 0;
 
+    async function verifyReferralCode() {
+        const input = document.getElementById('referral_code');
+        const feedback = document.getElementById('ref-feedback');
+        const code = (input?.value || '').trim().toUpperCase();
+        if (input) input.value = code;
+
+        feedback.classList.remove('hidden', 'text-emerald-700', 'text-rose-600');
+        if (!code) {
+            feedback.textContent = '✗ অনুগ্রহ করে একটি রেফারেল কোড লিখুন।';
+            feedback.classList.add('text-rose-600');
+            return false;
+        }
+
+        try {
+            const url = @json(route('investor.check-referral')) + '?code=' + encodeURIComponent(code);
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const data = await res.json();
+            feedback.textContent = (res.ok && data.valid ? '✓ ' : '✗ ') + (data.message || 'Done');
+            feedback.classList.add(res.ok && data.valid ? 'text-emerald-700' : 'text-rose-600');
+            return res.ok && data.valid;
+        } catch (e) {
+            feedback.textContent = '✗ নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।';
+            feedback.classList.add('text-rose-600');
+            return false;
+        }
+    }
+
     async function sendOtp() {
         if (otpCooldown > 0) return;
 
         const phone = document.getElementById('phone').value.trim();
+        const referralCode = document.getElementById('referral_code').value.trim().toUpperCase();
         const feedback = document.getElementById('otp-feedback');
         const btn = document.getElementById('send-otp-btn');
 
         feedback.classList.remove('hidden', 'text-emerald-700', 'text-rose-600');
+
+        if (!referralCode) {
+            feedback.textContent = 'OTP পাঠানোর আগে একটি বৈধ রেফারেল কোড দিন।';
+            feedback.classList.add('text-rose-600');
+            document.getElementById('referral_code')?.focus();
+            return;
+        }
+
         btn.disabled = true;
         btn.textContent = 'পাঠানো হচ্ছে...';
 
@@ -127,7 +190,7 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                 },
-                body: JSON.stringify({ phone })
+                body: JSON.stringify({ phone, referral_code: referralCode })
             });
 
             const data = await res.json();
