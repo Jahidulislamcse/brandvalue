@@ -176,26 +176,22 @@ class InvestorPortalController extends Controller
         ]);
 
         // Notify Admin phone via SMS when configured in Site Settings
-        $adminPhoneRaw = (string) SiteSetting::getValue('admin_notification_phone', '');
-        $adminPhone = AdibartaSmsService::normalizeBangladeshiPhone($adminPhoneRaw);
-        if ($adminPhone) {
-            $packageRequest->loadMissing(['user', 'package']);
-            $brand = SiteSetting::getValue('brand_name', 'Brand Value');
-            $memberName = $packageRequest->user->name ?? 'Member';
-            $memberPhone = $packageRequest->user->phone ?? '';
-            $pkgName = $packageRequest->package->name ?? 'Package';
-            $amountFmt = number_format((float) $packageRequest->amount);
-            $note = trim((string) ($packageRequest->member_note ?? ''));
-            $notePart = $note !== '' ? " নোট: {$note}।" : '';
+        $packageRequest->loadMissing(['user', 'package']);
+        $brand = SiteSetting::getValue('brand_name', 'Brand Value');
+        $memberName = $packageRequest->user->name ?? 'Member';
+        $memberPhone = $packageRequest->user->phone ?? '';
+        $pkgName = $packageRequest->package->name ?? 'Package';
+        $amountFmt = number_format((float) $packageRequest->amount);
+        $note = trim((string) ($packageRequest->member_note ?? ''));
+        $notePart = $note !== '' ? " নোট: {$note}।" : '';
 
-            $alertMsg = "নতুন প্যাকেজ রিকোয়েস্ট! মেম্বার: {$memberName} ({$memberPhone}), প্যাকেজ: {$pkgName}, পরিমাণ: ৳{$amountFmt}।{$notePart} দেখুন: " . route('admin.requests.index') . " - {$brand}";
-            $sms->send($adminPhone, $alertMsg, "{$brand} New Request");
-        }
+        $alertMsg = "নতুন প্যাকেজ রিকোয়েস্ট! মেম্বার: {$memberName} ({$memberPhone}), প্যাকেজ: {$pkgName}, পরিমাণ: ৳{$amountFmt}।{$notePart} দেখুন: " . route('admin.requests.index') . " - {$brand}";
+        $sms->notifyAdmin($alertMsg, "{$brand} New Request");
 
         return back()->with('success', 'আপনার প্যাকেজ রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন আপনার সাথে যোগাযোগ করে ব্যাংক/মোবাইল ব্যাংকিং তথ্য দেবেন।');
     }
 
-    public function confirmPayment(Request $request, PackageRequest $packageRequest): RedirectResponse
+    public function confirmPayment(Request $request, PackageRequest $packageRequest, AdibartaSmsService $sms): RedirectResponse
     {
         abort_unless($packageRequest->user_id === Auth::id(), 403);
 
@@ -232,6 +228,17 @@ class InvestorPortalController extends Controller
             'status' => 'payment_submitted',
             'payment_submitted_at' => now(),
         ]);
+
+        // Notify Admin phone that member uploaded payment proof / receipt
+        $packageRequest->loadMissing(['user', 'package']);
+        $brand = SiteSetting::getValue('brand_name', 'Brand Value');
+        $memberName = $packageRequest->user->name ?? 'Member';
+        $pkgName = $packageRequest->package->name ?? 'Package';
+        $amountFmt = number_format((float) $packageRequest->amount);
+        $trxPart = !empty($validated['member_transaction_id']) ? " TrxID: {$validated['member_transaction_id']}।" : '';
+
+        $payAlert = "পেমেন্ট প্রমাণ জমা হয়েছে! মেম্বার: {$memberName}, প্যাকেজ: {$pkgName} (৳{$amountFmt}), মাধ্যম: {$validated['payment_method']}।{$trxPart} যাচাই করুন: " . route('admin.requests.index') . " - {$brand}";
+        $sms->notifyAdmin($payAlert, "{$brand} Payment Proof");
 
         return back()->with('success', 'আপনার পেমেন্ট তথ্য জমা দেওয়া হয়েছে! অ্যাডমিন যাচাই করে অফিসিয়াল রসিদ প্রদান করবেন।');
     }

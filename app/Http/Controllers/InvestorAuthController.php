@@ -129,7 +129,7 @@ class InvestorAuthController extends Controller
         ]);
     }
 
-    public function register(Request $request): RedirectResponse
+    public function register(Request $request, AdibartaSmsService $sms): RedirectResponse
     {
         $normalizedPhone = AdibartaSmsService::normalizeBangladeshiPhone((string) $request->input('phone'));
         if (!$normalizedPhone) {
@@ -203,6 +203,11 @@ class InvestorAuthController extends Controller
             'is_admin' => false,
             'is_active' => true,
         ]);
+
+        // Notify Admin phone on new investor registration
+        $brand = SiteSetting::getValue('brand_name', 'Brand Value');
+        $regAlert = "নতুন মেম্বার রেজিস্ট্রেশন! নাম: {$user->name} ({$user->phone}), কোড: {$user->referral_code}, স্পন্সর: {$sponsor->name}। দেখুন: " . route('admin.members.index') . " - {$brand}";
+        $sms->notifyAdmin($regAlert, "{$brand} New Member");
 
         Auth::login($user);
 

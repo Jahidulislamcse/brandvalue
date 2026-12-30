@@ -667,5 +667,33 @@ class InvestmentPlanTest extends TestCase
                 && str_contains((string) ($request['message'] ?? ''), 'Kamal Hossain')
                 && str_contains((string) ($request['message'] ?? ''), '25,000');
         });
+
+        // Also notifies admin on payment proof submission
+        $pkgReq = PackageRequest::where('user_id', $member->id)->first();
+        $this->actingAs($member)->post("/investor/requests/{$pkgReq->id}/confirm-payment", [
+            'payment_method' => 'bKash',
+            'member_transaction_id' => 'TRX556677',
+        ])->assertRedirect();
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), '/sms/send')
+                && ($request['number'] ?? '') === '8801799887766'
+                && str_contains((string) ($request['message'] ?? ''), 'TRX556677');
+        });
+
+        // Also notifies admin on visitor contact message
+        $this->post('/contact', [
+            'name' => 'Sadia Islam',
+            'email' => 'sadia@example.com',
+            'phone' => '01812345678',
+            'subject' => 'Investment Query',
+            'message' => 'Please call me.',
+        ])->assertRedirect();
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), '/sms/send')
+                && ($request['number'] ?? '') === '8801799887766'
+                && str_contains((string) ($request['message'] ?? ''), 'Sadia Islam');
+        });
     }
 }

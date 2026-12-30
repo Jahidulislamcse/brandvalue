@@ -78,4 +78,21 @@ class AdibartaSmsService
             return ['success' => false, 'message' => 'SMS service unreachable.'];
         }
     }
+
+    /**
+     * Send an alert SMS to the configured Admin Notification SMS Number.
+     *
+     * @return array{success: bool, message: string, request_id?: mixed}
+     */
+    public function notifyAdmin(string $message, string $label = 'Admin Alert'): array
+    {
+        $rawPhone = (string) SiteSetting::getValue('admin_notification_phone', '');
+        $adminPhone = self::normalizeBangladeshiPhone($rawPhone);
+
+        if (!$adminPhone) {
+            return ['success' => false, 'message' => 'Admin notification phone is not configured or invalid.'];
+        }
+
+        return $this->send($adminPhone, $message, $label);
+    }
 }
