@@ -10,19 +10,39 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('referral_commissions', function (Blueprint $table) {
-            $table->string('period_key', 20)->default('onetime')->after('level');
-            $table->foreignId('daily_profit_id')->nullable()->after('package_request_id')
-                ->constrained('daily_profits')->nullOnDelete();
-        });
+        if (!Schema::hasColumn('referral_commissions', 'period_key')) {
+            Schema::table('referral_commissions', function (Blueprint $table) {
+                $table->string('period_key', 20)->default('onetime')->after('level');
+            });
+        }
 
-        Schema::table('referral_commissions', function (Blueprint $table) {
-            $table->dropUnique('ref_comm_unique');
-            $table->unique(
-                ['package_request_id', 'beneficiary_id', 'payout_type', 'level', 'period_key'],
-                'ref_comm_period_unique'
-            );
-        });
+        if (!Schema::hasColumn('referral_commissions', 'daily_profit_id')) {
+            Schema::table('referral_commissions', function (Blueprint $table) {
+                $table->foreignId('daily_profit_id')->nullable()->after('package_request_id')
+                    ->constrained('daily_profits')->nullOnDelete();
+            });
+        }
+
+        $indexNames = collect(Schema::getIndexes('referral_commissions'))
+            ->pluck('name')
+            ->all();
+
+        // Add the NEW unique index FIRST so MySQL keeps a supporting index for the package_request_id FK
+        if (!in_array('ref_comm_period_unique', $indexNames, true)) {
+            Schema::table('referral_commissions', function (Blueprint $table) {
+                $table->unique(
+                    ['package_request_id', 'beneficiary_id', 'payout_type', 'level', 'period_key'],
+                    'ref_comm_period_unique'
+                );
+            });
+        }
+
+        // Now safely drop the OLD unique index
+        if (in_array('ref_comm_unique', $indexNames, true)) {
+            Schema::table('referral_commissions', function (Blueprint $table) {
+                $table->dropUnique('ref_comm_unique');
+            });
+        }
 
         // Update section title to reflect unified Referral Commission structure
         DB::table('site_settings')
@@ -37,14 +57,35 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('referral_commissions', function (Blueprint $table) {
-            $table->dropUnique('ref_comm_period_unique');
-            $table->unique(
-                ['package_request_id', 'beneficiary_id', 'payout_type', 'level'],
-                'ref_comm_unique'
-            );
-            $table->dropConstrainedForeignId('daily_profit_id');
-            $table->dropColumn('period_key');
-        });
+        $indexNames = collect(Schema::getIndexes('referral_commissions'))
+            ->pluck('name')
+            ->all();
+
+        if (!in_array('ref_comm_unique', $indexNames, true)) {
+            Schema::table('referral_commissions', function (Blueprint $table) {
+                $table->unique(
+                    ['package_request_id', 'beneficiary_id', 'payout_type', 'level'],
+                    'ref_comm_unique'
+                );
+            });
+        }
+
+        if (in_array('ref_comm_period_unique', $indexNames, true)) {
+            Schema::table('referral_commissions', function (Blueprint $table) {
+                $table->dropUnique('ref_comm_period_unique');
+            });
+        }
+
+        if (Schema::hasColumn('referral_commissions', 'daily_profit_id')) {
+            Schema::table('referral_commissions', function (Blueprint $table) {
+                $table->dropConstrainedForeignId('daily_profit_id');
+            });
+        }
+
+        if (Schema::hasColumn('referral_commissions', 'period_key')) {
+            Schema::table('referral_commissions', function (Blueprint $table) {
+                $table->dropColumn('period_key');
+            });
+        }
     }
 };
