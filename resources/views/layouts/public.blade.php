@@ -190,6 +190,14 @@
         .swipe-arrow-l { display: inline-block; animation: swipeArrowLeft 1.2s ease-in-out infinite; }
         .swipe-arrow-r { display: inline-block; animation: swipeArrowRight 1.2s ease-in-out infinite; }
         .swipe-hand { display: inline-block; animation: swipeHandGlide 1.5s ease-in-out infinite; }
+
+        /* Voice Guided Tour Active Section Highlight */
+        .voice-tour-active {
+            position: relative;
+            border-radius: 1.5rem;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55), 0 0 28px rgba(245, 158, 11, 0.25);
+            transition: box-shadow 0.4s ease;
+        }
     </style>
     @stack('head')
 </head>

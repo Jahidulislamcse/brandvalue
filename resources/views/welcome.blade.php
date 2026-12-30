@@ -1035,7 +1035,40 @@
 
     let currentAudio = null;
     let audioCancelled = false;
+    let voiceRunId = 0;
     const ttsEndpoint = @json(route('tts.speak'));
+    window.__mobileSliders = window.__mobileSliders || {};
+
+    function clearVoiceTourHighlight() {
+        document.querySelectorAll('.voice-tour-active').forEach(el => el.classList.remove('voice-tour-active'));
+    }
+
+    let lastTourTarget = null;
+    function navigateForVoiceTour(step) {
+        if (!step) return;
+        const target = step.target ? document.querySelector(step.target) : null;
+        if (target && target !== lastTourTarget) {
+            clearVoiceTourHighlight();
+            target.classList.add('voice-tour-active');
+            lastTourTarget = target;
+
+            const headerH = document.querySelector('header')?.offsetHeight || 72;
+            const y = target.getBoundingClientRect().top + window.pageYOffset - headerH - 12;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+
+        if (step.slide && window.innerWidth < 768) {
+            const ctrl = window.__mobileSliders[step.slide.sliderId];
+            if (ctrl && typeof ctrl.slideTo === 'function') {
+                ctrl.slideTo(step.slide.index);
+            }
+        }
+
+        const statusText = document.getElementById('voice-status-text');
+        if (statusText && step.title) {
+            statusText.textContent = step.title;
+        }
+    }
 
     function splitIntoSpeechChunks(text, maxLen = 170) {
         const sentences = text.split(/(?<=[।.!?])\s+/).filter(Boolean);
@@ -1083,11 +1116,14 @@
         });
         document.getElementById('voice-status-bar')?.classList.add('hidden');
         document.getElementById('voice-status-bar')?.classList.remove('flex');
+        clearVoiceTourHighlight();
+        lastTourTarget = null;
         activeVoiceBtnKey = null;
     }
 
     function stopVoice() {
         audioCancelled = true;
+        voiceRunId++;
         if (currentAudio) {
             currentAudio.pause();
             currentAudio.src = '';
@@ -1099,9 +1135,12 @@
         resetVoiceButtons();
     }
 
-    function speakWithBrowserFallback(text, useBangla) {
+    function speakWithBrowserFallback(text, useBangla, onDone = null, runId = voiceRunId) {
         if (!('speechSynthesis' in window)) {
-            resetVoiceButtons();
+            if (runId === voiceRunId) {
+                if (onDone) onDone();
+                else resetVoiceButtons();
+            }
             return;
         }
         const utterance = new SpeechSynthesisUtterance(text);
@@ -1112,9 +1151,93 @@
         const chosenVoice = getBestVoice(useBangla);
         if (chosenVoice) utterance.voice = chosenVoice;
 
-        utterance.onend = resetVoiceButtons;
-        utterance.onerror = resetVoiceButtons;
+        const finish = () => {
+            if (runId !== voiceRunId || audioCancelled) return;
+            if (onDone) onDone();
+            else resetVoiceButtons();
+        };
+        utterance.onend = finish;
+        utterance.onerror = finish;
         window.speechSynthesis.speak(utterance);
+    }
+
+    function playTourSteps(btnKey, steps) {
+        if (activeVoiceBtnKey === btnKey) {
+            stopVoice();
+            return;
+        }
+        if (!steps || !steps.length) return;
+
+        stopVoice();
+        audioCancelled = false;
+        const runId = ++voiceRunId;
+        const useBangla = voiceLangMode === 'bn';
+        const langCode = useBangla ? 'bn' : 'en-US';
+
+        activeVoiceBtnKey = btnKey;
+        const btn = document.querySelector(`[data-voice-btn="${btnKey}"]`);
+        const label = btn?.querySelector('.voice-label');
+        if (label) label.textContent = '⏹️ ভয়েস থামান (Stop Voice)';
+
+        const statusBar = document.getElementById('voice-status-bar');
+        statusBar?.classList.remove('hidden');
+        statusBar?.classList.add('flex');
+
+        const nativeVoice = getBestVoice(useBangla);
+        const useNative = Boolean(nativeVoice && (!useBangla || nativeVoice.lang.toLowerCase().startsWith('bn') || nativeVoice.name.toLowerCase().includes('bengali') || nativeVoice.name.toLowerCase().includes('bangla')));
+
+        let stepIdx = 0;
+
+        function playStep() {
+            if (audioCancelled || runId !== voiceRunId) return;
+            if (stepIdx >= steps.length) {
+                resetVoiceButtons();
+                return;
+            }
+            const step = steps[stepIdx++];
+            navigateForVoiceTour(step);
+
+            const raw = useBangla ? step.bn : step.en;
+            const text = useBangla ? cleanBanglaForSpeech(raw) : raw;
+            if (!text) {
+                playStep();
+                return;
+            }
+
+            if (useNative) {
+                speakWithBrowserFallback(text, useBangla, playStep, runId);
+                return;
+            }
+
+            const chunks = splitIntoSpeechChunks(text);
+            let chunkIdx = 0;
+
+            function playNextChunk() {
+                if (audioCancelled || runId !== voiceRunId) return;
+                if (chunkIdx >= chunks.length) {
+                    playStep();
+                    return;
+                }
+                const chunk = chunks[chunkIdx++];
+                const url = `${ttsEndpoint}?tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(chunk)}`;
+                currentAudio = new Audio(url);
+                currentAudio.onended = playNextChunk;
+                currentAudio.onerror = function () {
+                    if (!audioCancelled && runId === voiceRunId) {
+                        speakWithBrowserFallback(chunks.slice(chunkIdx - 1).join(' '), useBangla, playStep, runId);
+                    }
+                };
+                currentAudio.play().catch(() => {
+                    if (!audioCancelled && runId === voiceRunId) {
+                        speakWithBrowserFallback(chunks.slice(chunkIdx - 1).join(' '), useBangla, playStep, runId);
+                    }
+                });
+            }
+
+            playNextChunk();
+        }
+
+        playStep();
     }
 
     function speakScript(btnKey, title, bnScript, enScript) {
@@ -1125,6 +1248,7 @@
 
         stopVoice();
         audioCancelled = false;
+        const runId = ++voiceRunId;
 
         const useBangla = voiceLangMode === 'bn';
         const text = useBangla ? cleanBanglaForSpeech(bnScript) : enScript;
@@ -1144,7 +1268,7 @@
         // Prefer native browser Bangla voice (e.g. Microsoft Nabanita / Google Bangla) when available for smooth, gap-free speech
         const nativeVoice = getBestVoice(useBangla);
         if (nativeVoice && (!useBangla || nativeVoice.lang.toLowerCase().startsWith('bn') || nativeVoice.name.toLowerCase().includes('bengali') || nativeVoice.name.toLowerCase().includes('bangla'))) {
-            speakWithBrowserFallback(text, useBangla);
+            speakWithBrowserFallback(text, useBangla, null, runId);
             return;
         }
 
@@ -1152,8 +1276,8 @@
         let idx = 0;
 
         function playNextChunk() {
-            if (audioCancelled || idx >= chunks.length) {
-                if (!audioCancelled) resetVoiceButtons();
+            if (audioCancelled || runId !== voiceRunId || idx >= chunks.length) {
+                if (!audioCancelled && runId === voiceRunId) resetVoiceButtons();
                 return;
             }
             const chunk = chunks[idx++];
@@ -1161,13 +1285,13 @@
             currentAudio = new Audio(url);
             currentAudio.onended = playNextChunk;
             currentAudio.onerror = function () {
-                if (!audioCancelled) {
-                    speakWithBrowserFallback(chunks.slice(idx - 1).join(' '), useBangla);
+                if (!audioCancelled && runId === voiceRunId) {
+                    speakWithBrowserFallback(chunks.slice(idx - 1).join(' '), useBangla, null, runId);
                 }
             };
             currentAudio.play().catch(() => {
-                if (!audioCancelled) {
-                    speakWithBrowserFallback(chunks.slice(idx - 1).join(' '), useBangla);
+                if (!audioCancelled && runId === voiceRunId) {
+                    speakWithBrowserFallback(chunks.slice(idx - 1).join(' '), useBangla, null, runId);
                 }
             });
         }
@@ -1300,41 +1424,73 @@
     function playOverviewVoice() {
         const overviewTeam = buildPayoutSpokenList(teamPayoutsData, 'team', 100000);
         const overviewRef = buildPayoutSpokenList(referralPayoutsData, 'referral', 100000);
-        const bn = `স্যার, ${brandTitle} এর পি এস পি এবং পি এস এইচ এন্ট্রাপ্রেনার প্রজেক্টে আপনাকে আন্তরিক স্বাগতম। এখন আমি আপনাকে পুরো বিনিয়োগ প্ল্যান, উদাহরণ, দৈনিক লাভ যোগ হওয়ার নিয়ম এবং রেজিস্ট্রেশন প্রক্রিয়াটি সহজভাবে বুঝিয়ে বলছি।
 
-প্রথমে আসি ইনভেস্টমেন্ট প্যাকেজ ও লাভের উদাহরণে। আমাদের রয়েছে ৩টি প্যাকেজ।
-প্যাকেজ ১: বিনিয়োগ সীমা ১ হাজার টাকা থেকে ৫০ হাজার টাকা, মাসিক লাভ ৩ শতাংশ থেকে ৫ শতাংশ। উদাহরণস্বরূপ, আপনি ১০ হাজার টাকা বিনিয়োগ করলে প্রতি মাসে ৩০০ টাকা থেকে ৫০০ টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ১৩ টাকা করে লাভ পাবেন।
-প্যাকেজ ২: বিনিয়োগ সীমা ৫০ হাজার টাকা থেকে ১ লক্ষ ৫০ হাজার টাকা, মাসিক লাভ ৫ শতাংশ থেকে ৭ শতাংশ। উদাহরণস্বরূপ, আপনি ৫০ হাজার টাকা বিনিয়োগ করলে প্রতি মাসে ২ হাজার ৫০০ টাকা থেকে ৩ হাজার ৫০০ টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ১০০ টাকা করে লাভ পাবেন।
-প্যাকেজ ৩: বিনিয়োগ সীমা ১ লক্ষ ৫০ হাজার টাকা বা তার বেশি, মাসিক লাভ ৭ শতাংশ থেকে ১০ শতাংশ। উদাহরণস্বরূপ, আপনি ২ লক্ষ টাকা বিনিয়োগ করলে প্রতি মাসে ১৪ হাজার টাকা থেকে ২০ হাজার টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ৫৬৭ টাকা করে লাভ পাবেন।
+        const steps = [
+            {
+                target: '#packages',
+                title: 'স্বাগতম — পুরো প্ল্যান গাইড',
+                bn: `স্যার, ${brandTitle} এর পি এস পি এবং পি এস এইচ এন্ট্রাপ্রেনার প্রজেক্টে আপনাকে আন্তরিক স্বাগতম। এখন আমি আপনাকে পুরো বিনিয়োগ প্ল্যান, উদাহরণ, দৈনিক লাভ যোগ হওয়ার নিয়ম এবং রেজিস্ট্রেশন প্রক্রিয়াটি ধাপে ধাপে স্ক্রিনে দেখিয়ে সহজভাবে বুঝিয়ে বলছি।`,
+                en: `Hello Sir! Welcome to ${brandTitle}, PSP and PSH Entrepreneur Project. Let me guide you through every section of the plan right on screen.`,
+            },
+            {
+                target: '#packages',
+                slide: { sliderId: 'slider-packages', index: 0 },
+                title: '১. প্যাকেজ ১ (Investment Package 1)',
+                bn: `প্রথমে আসি ইনভেস্টমেন্ট প্যাকেজ ও লাভের উদাহরণে। আমাদের রয়েছে ৩টি প্যাকেজ। প্যাকেজ ১: বিনিয়োগ সীমা ১ হাজার টাকা থেকে ৫০ হাজার টাকা, মাসিক লাভ ৩ শতাংশ থেকে ৫ শতাংশ। উদাহরণস্বরূপ, আপনি ১০ হাজার টাকা বিনিয়োগ করলে প্রতি মাসে ৩০০ টাকা থেকে ৫০০ টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ১৩ টাকা করে লাভ পাবেন।`,
+                en: `First, Investment Packages with examples. Package 1 (1,000 to 50,000 Taka) earns 3 to 5 percent monthly. Investing 10,000 Taka gives 300 to 500 Taka monthly, about 13 Taka per day.`,
+            },
+            {
+                target: '#packages',
+                slide: { sliderId: 'slider-packages', index: 1 },
+                title: '১. প্যাকেজ ২ (Investment Package 2)',
+                bn: `প্যাকেজ ২: বিনিয়োগ সীমা ৫০ হাজার টাকা থেকে ১ লক্ষ ৫০ হাজার টাকা, মাসিক লাভ ৫ শতাংশ থেকে ৭ শতাংশ। উদাহরণস্বরূপ, আপনি ৫০ হাজার টাকা বিনিয়োগ করলে প্রতি মাসে ২ হাজার ৫০০ টাকা থেকে ৩ হাজার ৫০০ টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ১০০ টাকা করে লাভ পাবেন।`,
+                en: `Package 2 (50,000 to 150,000 Taka) earns 5 to 7 percent monthly. Investing 50,000 Taka gives 2,500 to 3,500 Taka monthly, about 100 Taka per day.`,
+            },
+            {
+                target: '#packages',
+                slide: { sliderId: 'slider-packages', index: 2 },
+                title: '১. প্যাকেজ ৩ (Investment Package 3)',
+                bn: `প্যাকেজ ৩: বিনিয়োগ সীমা ১ লক্ষ ৫০ হাজার টাকা বা তার বেশি, মাসিক লাভ ৭ শতাংশ থেকে ১০ শতাংশ। উদাহরণস্বরূপ, আপনি ২ লক্ষ টাকা বিনিয়োগ করলে প্রতি মাসে ১৪ হাজার টাকা থেকে ২০ হাজার টাকা, অর্থাৎ প্রতিদিন গড়ে প্রায় ৫৬৭ টাকা করে লাভ পাবেন।`,
+                en: `Package 3 (150,000 Taka and above) earns 7 to 10 percent monthly. Investing 200,000 Taka gives 14,000 to 20,000 Taka monthly, about 567 Taka per day.`,
+            },
+            {
+                target: '#payouts',
+                slide: { sliderId: 'slider-payouts', index: 0 },
+                title: '২. টিম কমিশন (Team Commission)',
+                bn: `এবার আসি টিম কমিশনের উদাহরণে। ধরুন আপনার টিমে ১ লক্ষ টাকার সেলস হলো। তাহলে টিম কমিশন হিসেবে মোট ${formatSpokenBanglaPercent(overviewTeam.totalPct)} হারে পাবেন: ${overviewTeam.bnList}।`,
+                en: `Second, Team Commission example on 100,000 Taka team sales: ${overviewTeam.enList}, totaling ${overviewTeam.totalPct} percent.`,
+            },
+            {
+                target: '#payouts',
+                slide: { sliderId: 'slider-payouts', index: 1 },
+                title: '২. রেফার কমিশন (Referral Commission)',
+                bn: `একইভাবে রেফার কমিশনে মোট ${formatSpokenBanglaPercent(overviewRef.totalPct)} হারে পাবেন: ${overviewRef.bnList}।`,
+                en: `And Referral Commission pays ${overviewRef.enList}, totaling ${overviewRef.totalPct} percent.`,
+            },
+            {
+                target: '#ranks',
+                slide: { sliderId: 'slider-ranks', index: 0 },
+                title: '৩. লিডারশিপ র‍্যাংক ও পুরস্কার',
+                bn: `পাশাপাশি ৭টি লিডারশিপ র‍্যাংকে লক্ষ্য পূরণ করলে প্রতি মাসে ১ হাজার ৫০০ টাকা থেকে ১ লক্ষ টাকা পর্যন্ত ফিক্সড মাসিক বোনাস, এবং স্মার্ট ফোন, কক্সবাজার ট্যুর, গাড়ি ফান্ড, বাড়ি ফান্ড ও কোম্পানির প্রফিট শেয়ারের মতো বড় পুরস্কার জিততে পারবেন।`,
+                en: `Plus, across 7 leadership ranks, hitting targets unlocks fixed monthly bonuses from 1,500 to 100,000 Taka, along with smartphone, tour, car fund, home fund, and profit share rewards.`,
+            },
+            {
+                target: '#process',
+                slide: { sliderId: 'slider-process', index: 3 },
+                title: 'প্রতিদিন ব্যালেন্সে লাভ যোগ',
+                bn: `এখন বলছি প্রতিদিন লাভ কীভাবে আপনার ব্যালেন্সে যোগ হয়। আপনার বিনিয়োগ অনুমোদিত হওয়ার পর থেকে প্রতি রাতে স্বয়ংক্রিয়ভাবে প্যাকেজের গড় মাসিক লাভকে ৩০ দিয়ে ভাগ করে আপনার মেম্বার পোর্টাল ব্যালেন্সে দৈনিক লাভ যোগ হতে থাকে। আপনি আপনার পোর্টালে মোট ব্যালেন্স, প্রতিদিনের লাভের হিসাব, গ্রাফ এবং প্রতিটি প্যাকেজের আলাদা লাভ লাইভ দেখতে পারবেন।`,
+                en: `Daily Profit Balance: Once approved, every day your package's average monthly profit divided by 30 is automatically added to your Member Portal balance with live per-package cards and growth charts.`,
+            },
+            {
+                target: '#process',
+                slide: { sliderId: 'slider-process', index: 0 },
+                title: 'রেজিস্ট্রেশন ও বিনিয়োগ প্রক্রিয়া',
+                bn: `সবশেষে বলছি কীভাবে রেজিস্ট্রেশন ও বিনিয়োগ করবেন এবং কর্তৃপক্ষ কীভাবে সেটি প্রসেস করে। প্রথম ধাপ: ওয়েবসাইটের রেজিস্ট্রেশন পেজে গিয়ে আপনার সঠিক মোবাইল নম্বর দিয়ে ওটিপি ভেরিফিকেশন করুন এবং জাতীয় পরিচয়পত্রের ছবি আপলোড করে অ্যাকাউন্ট খুলুন। দ্বিতীয় ধাপ: মেম্বার পোর্টালে লগইন করে আপনার পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান। তৃতীয় ধাপ: আমাদের কর্তৃপক্ষ আপনার রিকোয়েস্ট পর্যালোচনা করে ফোনে বা হোয়াটস অ্যাপে আপনার সাথে যোগাযোগ করবে এবং আপনার মেম্বার পোর্টালে ব্যাংক অথবা মোবাইল ব্যাংকিং তথ্য পাঠাবে। প্রতিটি ধাপে আপনার মোবাইলে বাংলা এস এম এস নোটিফিকেশন চলে যাবে। চতুর্থ ধাপ: আপনি সেই তথ্যে পেমেন্ট সম্পন্ন করে শুধু রসিদ বা স্ক্রিনশট আপলোড করলেই কর্তৃপক্ষ পেমেন্ট যাচাই করে আপনাকে প্রিন্টযোগ্য অফিসিয়াল ব্যাংক ও থার্মাল রসিদ প্রদান করবে এবং এস এম এস দিয়ে নিশ্চিত করবে। আজই রেজিস্ট্রেশন করুন অথবা নিচের হোয়াটস অ্যাপ চ্যাট বাটনে ক্লিক করে আমাদের সাথে সরাসরি কথা বলুন। ধন্যবাদ স্যার।`,
+                en: `Finally, how to register and invest: Step 1: Register with your valid Bangladeshi phone number via OTP verification and upload your NID photo. Step 2: Log in to the Member Portal and submit a request for your preferred package and amount. Step 3: Our authority reviews your request, contacts you personally, and sends Bank or Mobile Banking payment cards directly to your portal, notifying you via Bangla SMS at every step. Step 4: Pay using the provided method and upload only your receipt or screenshot. Once verified, the authority confirms payment, issues your printable official bank and thermal receipt, and starts your daily profit balance. Thank you, Sir!`,
+            },
+        ];
 
-এবার আসি টিম ও রেফারেল কমিশনের উদাহরণে। ধরুন আপনার টিমে ১ লক্ষ টাকার সেলস হলো। তাহলে টিম কমিশন হিসেবে মোট ${formatSpokenBanglaPercent(overviewTeam.totalPct)} হারে পাবেন: ${overviewTeam.bnList}। একইভাবে রেফার কমিশনে মোট ${formatSpokenBanglaPercent(overviewRef.totalPct)} হারে পাবেন: ${overviewRef.bnList}।
-
-পাশাপাশি ৭টি লিডারশিপ র‍্যাংকে লক্ষ্য পূরণ করলে প্রতি মাসে ১ হাজার ৫০০ টাকা থেকে ১ লক্ষ টাকা পর্যন্ত ফিক্সড মাসিক বোনাস, এবং স্মার্ট ফোন, কক্সবাজার ট্যুর, গাড়ি ফান্ড, বাড়ি ফান্ড ও কোম্পানির প্রফিট শেয়ারের মতো বড় পুরস্কার জিততে পারবেন।
-
-এখন বলছি প্রতিদিন লাভ কীভাবে আপনার ব্যালেন্সে যোগ হয়। আপনার বিনিয়োগ অনুমোদিত হওয়ার পর থেকে প্রতি রাতে স্বয়ংক্রিয়ভাবে প্যাকেজের গড় মাসিক লাভকে ৩০ দিয়ে ভাগ করে আপনার মেম্বার পোর্টাল ব্যালেন্সে দৈনিক লাভ যোগ হতে থাকে। আপনি আপনার পোর্টালে মোট ব্যালেন্স, প্রতিদিনের লাভের হিসাব, গ্রাফ এবং প্রতিটি প্যাকেজের আলাদা লাভ লাইভ দেখতে পারবেন।
-
-সবশেষে বলছি কীভাবে রেজিস্ট্রেশন ও বিনিয়োগ করবেন এবং কর্তৃপক্ষ কীভাবে সেটি প্রসেস করে।
-প্রথম ধাপ: ওয়েবসাইটের রেজিস্ট্রেশন পেজে গিয়ে আপনার সঠিক মোবাইল নম্বর দিয়ে ওটিপি ভেরিফিকেশন করুন এবং জাতীয় পরিচয়পত্রের ছবি আপলোড করে অ্যাকাউন্ট খুলুন।
-দ্বিতীয় ধাপ: মেম্বার পোর্টালে লগইন করে আপনার পছন্দের প্যাকেজ ও অ্যামাউন্ট লিখে রিকোয়েস্ট পাঠান।
-তৃতীয় ধাপ: আমাদের কর্তৃপক্ষ আপনার রিকোয়েস্ট পর্যালোচনা করে ফোনে বা হোয়াটস অ্যাপে আপনার সাথে যোগাযোগ করবে এবং আপনার মেম্বার পোর্টালে ব্যাংক অথবা মোবাইল ব্যাংকিং তথ্য পাঠাবে। প্রতিটি ধাপে আপনার মোবাইলে বাংলা এস এম এস নোটিফিকেশন চলে যাবে।
-চতুর্থ ধাপ: আপনি সেই তথ্যে পেমেন্ট সম্পন্ন করে শুধু রসিদ বা স্ক্রিনশট আপলোড করলেই কর্তৃপক্ষ পেমেন্ট যাচাই করে আপনাকে প্রিন্টযোগ্য অফিসিয়াল ব্যাংক ও থার্মাল রসিদ প্রদান করবে এবং এস এম এস দিয়ে নিশ্চিত করবে।
-
-আজই রেজিস্ট্রেশন করুন অথবা নিচের হোয়াটস অ্যাপ চ্যাট বাটনে ক্লিক করে আমাদের সাথে সরাসরি কথা বলুন। ধন্যবাদ স্যার।`;
-        const en = `Hello Sir! Welcome to ${brandTitle}, PSP and PSH Entrepreneur Project. Here is your complete overview.
-First, Investment Packages with examples:
-Package 1 (1,000 to 50,000 Taka) earns 3 to 5 percent monthly. Investing 10,000 Taka gives 300 to 500 Taka monthly, about 13 Taka per day.
-Package 2 (50,000 to 150,000 Taka) earns 5 to 7 percent monthly. Investing 50,000 Taka gives 2,500 to 3,500 Taka monthly, about 100 Taka per day.
-Package 3 (150,000 Taka and above) earns 7 to 10 percent monthly. Investing 200,000 Taka gives 14,000 to 20,000 Taka monthly, about 567 Taka per day.
-Second, Team and Referral Commission example on 100,000 Taka team sales:
-Team Commission pays ${overviewTeam.enList} (total ${overviewTeam.totalPct} percent).
-Referral Commission pays ${overviewRef.enList} (total ${overviewRef.totalPct} percent).
-Third, Daily Profit Balance: Once approved, every day your package's average monthly profit divided by 30 is automatically added to your Member Portal balance with live per-package cards and growth charts.
-Finally, how to register and invest:
-Step 1: Register with your valid Bangladeshi phone number via OTP verification and upload your NID photo.
-Step 2: Log in to the Member Portal and submit a request for your preferred package and amount.
-Step 3: Our authority reviews your request, contacts you personally, and sends Bank or Mobile Banking payment cards directly to your portal, notifying you via Bangla SMS at every step.
-Step 4: Pay using the provided method and upload only your receipt or screenshot. Once verified, the authority confirms payment, issues your printable official bank and thermal receipt, and starts your daily profit balance. Thank you, Sir!`;
-        speakScript('overview', `${brandTitle} Complete Overview`, bn, en);
+        playTourSteps('overview', steps);
     }
 
     function playPackageVoice(pkgId) {
@@ -1516,6 +1672,16 @@ Step 4: Pay using the provided method and upload only your receipt or screenshot
             const left = Math.max(0, target.offsetLeft - (slider.clientWidth - target.offsetWidth) / 2);
             slider.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
             updateDots(idx);
+        }
+
+        if (slider.id) {
+            window.__mobileSliders[slider.id] = {
+                slideTo: (idx) => {
+                    stopAutoSlide();
+                    slideToCard(idx);
+                    startAutoSlide(10000);
+                },
+            };
         }
 
         function stopAutoSlide() {
