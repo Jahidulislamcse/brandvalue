@@ -35,7 +35,9 @@ class InvestmentPlanTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('PSP & PSH Entrepreneur Project');
         $response->assertSee('প্যাকেজ ১');
-        $response->assertSee('Sales Officer');
+        $response->assertSee('Marketing Officer');
+        $response->assertSee('Assistant General Manager');
+        $response->assertSee('Executive Director Club');
         $response->assertSee('PSP Agro');
         $response->assertSee('https://wa.me/8801700000000');
 

@@ -164,8 +164,8 @@ class InvestmentPlanSeeder extends Seeder
         if (LeadershipRank::count() === 0) {
             $ranks = [
                 [
-                    'rank_code' => '১. S.O',
-                    'rank_name' => 'Sales Officer',
+                    'rank_code' => '১. MO',
+                    'rank_name' => 'Marketing Officer',
                     'target_label' => '৫ লক্ষ মোট লক্ষ্য (২.৫L + ২.৫L)',
                     'monthly_bonus' => 1500,
                     'bonus_label' => '১,৫০০ টাকা',
@@ -173,8 +173,8 @@ class InvestmentPlanSeeder extends Seeder
                     'sort_order' => 1,
                 ],
                 [
-                    'rank_code' => '২. T.S.M',
-                    'rank_name' => 'Team Sales Manager',
+                    'rank_code' => '২. MEx',
+                    'rank_name' => 'Marketing Executive',
                     'target_label' => '১০ লক্ষ মোট লক্ষ্য (৫L + ৫L, min 5L single leg)',
                     'monthly_bonus' => 3000,
                     'bonus_label' => '৩,০০০ টাকা',
@@ -182,8 +182,8 @@ class InvestmentPlanSeeder extends Seeder
                     'sort_order' => 2,
                 ],
                 [
-                    'rank_code' => '৩. S.M',
-                    'rank_name' => 'Sales Manager',
+                    'rank_code' => '৩. MM',
+                    'rank_name' => 'Marketing Manager',
                     'target_label' => '২০ লক্ষ মোট লক্ষ্য (১০L + ১০L, min 10L single leg)',
                     'monthly_bonus' => 6000,
                     'bonus_label' => '৬,০০০ টাকা',
@@ -191,8 +191,8 @@ class InvestmentPlanSeeder extends Seeder
                     'sort_order' => 3,
                 ],
                 [
-                    'rank_code' => '৪. R.M',
-                    'rank_name' => 'Regional Manager',
+                    'rank_code' => '৪. AGM',
+                    'rank_name' => 'Assistant General Manager',
                     'target_label' => '৪০ লক্ষ মোট লক্ষ্য (২০L + ২০L)',
                     'monthly_bonus' => 12000,
                     'bonus_label' => '১২,০০০ টাকা',
@@ -200,8 +200,8 @@ class InvestmentPlanSeeder extends Seeder
                     'sort_order' => 4,
                 ],
                 [
-                    'rank_code' => '৫. N.S.M',
-                    'rank_name' => 'National Sales Manager',
+                    'rank_code' => '৫. DGD',
+                    'rank_name' => 'Deputy General Manager',
                     'target_label' => '১ কোটি মোট লক্ষ্য (৫০L + ৫০L)',
                     'monthly_bonus' => 25000,
                     'bonus_label' => '২৫,০০০ টাকা',
@@ -209,7 +209,7 @@ class InvestmentPlanSeeder extends Seeder
                     'sort_order' => 5,
                 ],
                 [
-                    'rank_code' => '৬. G.M',
+                    'rank_code' => '৬. GM',
                     'rank_name' => 'General Manager',
                     'target_label' => '২ কোটি মোট লক্ষ্য (১ কোটি + ১ কোটি)',
                     'monthly_bonus' => 50000,
@@ -218,8 +218,8 @@ class InvestmentPlanSeeder extends Seeder
                     'sort_order' => 6,
                 ],
                 [
-                    'rank_code' => '৭. E.D',
-                    'rank_name' => 'Executive Director',
+                    'rank_code' => '৭. EDC',
+                    'rank_name' => 'Executive Director Club',
                     'target_label' => '৫ কোটি মোট লক্ষ্য (২.৫ কোটি + ২.৫ কোটি)',
                     'monthly_bonus' => 100000,
                     'bonus_label' => '১,০০,০০০ টাকা (১ লক্ষ)',
@@ -297,7 +297,7 @@ class InvestmentPlanSeeder extends Seeder
                 [
                     'badge' => 'লিডারশিপ র‍্যাংক ও পুরস্কার',
                     'title' => 'মাসিক ফিক্সড বোনাস ও গাড়ি-বাড়ি ফান্ড জিতুন',
-                    'subtitle' => 'S.O থেকে E.D পর্যন্ত ৭টি র‍্যাংকে মাসে ১,৫০০ থেকে ১,০০,০০০ টাকা বোনাস ও বিশেষ পুরস্কার।',
+                    'subtitle' => 'MO থেকে EDC পর্যন্ত ৭টি র‍্যাংকে মাসে ১,৫০০ থেকে ১,০০,০০০ টাকা বোনাস ও বিশেষ পুরস্কার।',
                     'cta_text' => 'র‍্যাংক সুবিধা দেখুন',
                     'cta_link' => '#ranks',
                     'bg_gradient' => 'from-indigo-950 via-purple-950 to-navy-900',
